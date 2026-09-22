@@ -1,0 +1,7 @@
+.next
+node_modules
+coverage
+work
+outputs
+package-lock.json
+src/types/database.ts

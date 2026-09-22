@@ -1,0 +1,14 @@
+---
+description: Frontend and UI consistency rules for Teamo
+globs: "src/**/*.{ts,tsx,css}"
+alwaysApply: false
+---
+
+# Frontend rules
+
+- Prefer Server Components; use Client Components only for browser state/events.
+- Reuse `src/components/ui` and tokens from `src/app/globals.css`.
+- Do not add one-off colors, radii, spacing scales, or shadows.
+- Design loading, empty, error, disabled, and success states.
+- Keep keyboard access, focus visibility, semantic HTML, and 44px touch targets.
+- Test layouts at 375px, 768px, and 1280px.

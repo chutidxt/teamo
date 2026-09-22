@@ -1,0 +1,35 @@
+name: Feature
+description: เสนอ feature ที่อยู่ในขอบเขต MVP
+title: "[Feature]: "
+labels: ["feature"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      description: ใครต้องการทำอะไร และเพื่ออะไร
+      placeholder: ในฐานะ... ฉันต้องการ... เพื่อให้...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: เงื่อนไขที่ตรวจแล้วรู้ว่างานเสร็จ
+      placeholder: |
+        - [ ] Given / When / Then
+        - [ ] ครอบคลุม loading, empty และ error state
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Data / permission impact
+      description: ตาราง, RLS, migration หรือสิทธิ์ที่กระทบ ถ้าไม่มีให้เขียนว่าไม่มี
+    validations:
+      required: true
+  - type: textarea
+    id: design
+    attributes:
+      label: Design reference
+      description: ลิงก์ Figma, ภาพ หรือ component ที่ควร reuse

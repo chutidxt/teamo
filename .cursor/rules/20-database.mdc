@@ -1,0 +1,14 @@
+---
+description: Supabase schema, authorization, and migration rules for Teamo
+globs: "supabase/**/*.sql"
+alwaysApply: false
+---
+
+# Database rules
+
+- Add a new forward-only migration; do not edit applied migrations.
+- Keep authorization in RLS or a transactional database function.
+- Use `auth.uid()` for identity and never expose service-role keys to clients.
+- Keep Accept capacity checks and state changes in one transaction.
+- Regenerate `src/types/database.ts` after schema changes.
+- Do not add a table or resolve an open product decision without team approval.
