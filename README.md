@@ -4,7 +4,7 @@
 
 ## เริ่มต้นใน 5 นาที
 
-ต้องมี Node.js 20.9+ และ Docker Desktop (ใช้เมื่อรัน Supabase ในเครื่อง)
+ต้องมี Node.js 20.9+ (`.nvmrc` แนะนำ Node.js 24) และ Docker Desktop ที่เปิด WSL 2 backend สำหรับรัน Supabase ในเครื่อง
 
 ```bash
 git clone <repository-url>
@@ -18,22 +18,40 @@ npm run dev
 
 ```bash
 npm run db:start
+npm run db:status
 npm run db:reset
 npm run db:types
 ```
 
 นำค่าที่คำสั่ง `db:start` แสดงไปใส่ใน `.env.local` ห้าม commit key จริงทุกชนิด
 
+### Windows PowerShell
+
+หาก PowerShell แจ้งว่า `npm.ps1 cannot be loaded because running scripts is disabled` ให้ใช้ `npm.cmd` แทน เช่น `npm.cmd run dev` โดยไม่ต้องเปลี่ยน Execution Policy ของเครื่อง
+
+Supabase local ใช้พอร์ตชุดนี้เพื่อหลีกเลี่ยงช่วงที่ Windows/Hyper-V มักจองไว้:
+
+| Service    | URL / port               |
+| ---------- | ------------------------ |
+| API        | `http://127.0.0.1:46321` |
+| Database   | `46322`                  |
+| Studio     | `http://127.0.0.1:46323` |
+| Local SMTP | `http://127.0.0.1:46324` |
+| Analytics  | `46327`                  |
+
+ถ้าเริ่มระบบไม่สำเร็จ ให้ตรวจว่า Docker Desktop แสดง `Engine running` แล้วใช้ `npm run db:status` ดูสถานะก่อน ห้ามเปิด Docker API ผ่าน TCP แบบไม่มี TLS เพื่อแก้ปัญหาสิทธิ์
+
 ## คำสั่งหลัก
 
-| คำสั่ง             | ใช้ทำอะไร                                |
-| ------------------ | ---------------------------------------- |
-| `npm run dev`      | เปิดเว็บสำหรับพัฒนา                      |
-| `npm run check`    | ตรวจ format, lint, type และ test ทั้งหมด |
-| `npm run build`    | ตรวจว่า production build สำเร็จ          |
-| `npm run db:start` | เปิด Supabase local                      |
-| `npm run db:reset` | สร้างฐานข้อมูลใหม่จาก migration และ seed |
-| `npm run db:types` | สร้าง TypeScript types จาก schema ล่าสุด |
+| คำสั่ง              | ใช้ทำอะไร                                |
+| ------------------- | ---------------------------------------- |
+| `npm run dev`       | เปิดเว็บสำหรับพัฒนา                      |
+| `npm run check`     | ตรวจ format, lint, type และ test ทั้งหมด |
+| `npm run build`     | ตรวจว่า production build สำเร็จ          |
+| `npm run db:start`  | เปิด Supabase local                      |
+| `npm run db:status` | แสดง URL, keys และสถานะ Supabase local   |
+| `npm run db:reset`  | สร้างฐานข้อมูลใหม่จาก migration และ seed |
+| `npm run db:types`  | สร้าง TypeScript types จาก schema ล่าสุด |
 
 ## โครงสร้างสำคัญ
 

@@ -1,0 +1,37 @@
+name: Product decision
+description: ขอข้อสรุปสำหรับเรื่องที่ยังเป็น open decision ก่อนผูก business logic ถาวร
+title: "[Decision]: "
+labels: ["decision"]
+body:
+  - type: markdown
+    attributes:
+      value: ห้ามเริ่ม implementation ที่ขึ้นกับคำตอบจนกว่าทีมจะบันทึกข้อสรุปใน issue นี้และอัปเดต docs/open-decisions.md
+  - type: textarea
+    id: context
+    attributes:
+      label: บริบทและปัญหา
+      description: อธิบาย user flow หรือข้อจำกัดที่ทำให้ต้องตัดสินใจ
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: ตัวเลือก
+      description: ระบุตัวเลือก ข้อดี ข้อเสีย และผลกระทบต่อข้อมูล/สิทธิ์
+      placeholder: |
+        1. ตัวเลือก A — ข้อดี / ข้อเสีย
+        2. ตัวเลือก B — ข้อดี / ข้อเสีย
+    validations:
+      required: true
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: ข้อเสนอแนะ
+      description: ตัวเลือกที่เสนอและเหตุผล หากยังไม่มีให้เขียนว่ายังไม่มี
+    validations:
+      required: true
+  - type: textarea
+    id: decision
+    attributes:
+      label: ข้อสรุปของทีม
+      description: กรอกหลังทีมตกลง พร้อมวันที่และผู้ร่วมตัดสินใจ

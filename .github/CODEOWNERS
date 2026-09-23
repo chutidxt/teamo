@@ -1,0 +1,5 @@
+# Default owner until the rest of the team is invited and ownership is split.
+* @chutidxt
+
+# Keep repository policy and automation changes under the repository owner.
+/.github/ @chutidxt
