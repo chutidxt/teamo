@@ -3,7 +3,7 @@
 @theme inline {
   --font-sans: var(--font-thai), ui-sans-serif, system-ui, sans-serif;
   --font-display:
-    var(--font-display), var(--font-thai), ui-sans-serif, sans-serif;
+    var(--font-latin), var(--font-thai), ui-sans-serif, sans-serif;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -49,6 +49,7 @@
 }
 
 body {
+  font-family: var(--font-thai), ui-sans-serif, system-ui, sans-serif;
   min-height: 100vh;
   background: var(--background);
   color: var(--foreground);

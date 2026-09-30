@@ -384,12 +384,45 @@ export type Database = {
         Args: { target_application_id: string }
         Returns: undefined
       }
+      create_project: {
+        Args: { position_data: Json; project_data: Json }
+        Returns: string
+      }
       decide_application: {
         Args: {
           decision: Database["public"]["Enums"]["application_status"]
           target_application_id: string
         }
         Returns: undefined
+      }
+      position_counts: {
+        Args: never
+        Returns: {
+          accepted_count: number
+          project_position_id: string
+        }[]
+      }
+      save_profile: {
+        Args: { profile_data: Json; skill_data: Json }
+        Returns: undefined
+      }
+      save_project: {
+        Args: {
+          position_data: Json
+          project_data: Json
+          target_project_id: string
+        }
+        Returns: string
+      }
+      team_members: {
+        Args: { target_project_id: string }
+        Returns: {
+          contact_info: string
+          first_name: string
+          last_name: string
+          position_name: string
+          user_id: string
+        }[]
       }
     }
     Enums: {

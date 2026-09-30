@@ -4,6 +4,8 @@
 
 ## เริ่มต้นใน 5 นาที
 
+สำหรับตัวอย่าง MVP ที่มีบัญชีสมมติและโปรเจกต์พร้อมทดลอง ให้ใช้ [คู่มือ Demo](docs/demo-guide.md): `npm ci` → `npm run demo:start` → `npm run demo:seed` → `npm run dev` ฐาน demo แยกจากฐานเดิมและไม่ต้องกรอก key เอง
+
 ต้องมี Node.js 20.9+ (`.nvmrc` แนะนำ Node.js 24) และ Docker Desktop ที่เปิด WSL 2 backend สำหรับรัน Supabase ในเครื่อง
 
 ```bash

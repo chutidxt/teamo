@@ -25,3 +25,11 @@ Token ทั้งหมดอยู่ใน `src/app/globals.css` ห้าม
 - ออกแบบ mobile-first แล้วตรวจที่ 375, 768 และ 1280 px
 
 เมื่อ pattern ใหม่เกิดซ้ำอย่างน้อย 2 จุด ให้ย้ายเป็น reusable component และบันทึกการตัดสินใจในเอกสารนี้
+
+## MVP patterns
+
+- `Field`, `Input`, `Select`, `Textarea`: label, help text, minimum touch target และ focus ring เดียวกัน
+- `ActionForm` + `SubmitButton`: Server Action feedback กับ pending state โดย client state จำกัดอยู่ที่ฟอร์มและรายการตำแหน่งที่เพิ่ม/ลบได้
+- `PageHeading`, `ProjectCard`, `EmptyState`, `Notice`: โครงหน้า รายการ และข้อความสถานะที่ใช้ซ้ำ
+- Navigation จัดสองแถวบน mobile และเลื่อนเมนูได้โดยไม่ทำให้หน้า overflow; body ใช้ IBM Plex Sans Thai โดยตรงเพื่อให้ฟอนต์ไทยและละตินไม่ย้อนเป็น default ของ browser
+- ภาพตรวจหน้าจอ desktop/mobile อยู่ใน `docs/screenshots` และผล E2E สร้างใน `work/screenshots`
