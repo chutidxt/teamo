@@ -1,0 +1,173 @@
+{
+  "reference_time": "2026-10-14T05:00:00Z",
+  "tables": {
+    "departments": [
+      {
+        "department_id": "40000000-0000-4000-8000-000000000001",
+        "department_name": "ภาควิชาสาธิต",
+        "faculty_name": "คณะสาธิต",
+        "created_at": "2026-10-14T00:00:00Z"
+      }
+    ],
+    "users": [
+      {
+        "user_id": "10000000-0000-4000-8000-000000000001",
+        "email": "demo1@example.invalid",
+        "student_id": "DEMO-001",
+        "first_name": "ผู้ใช้สาธิต",
+        "last_name": "1",
+        "bio": null,
+        "contact_info": null,
+        "department_id": "40000000-0000-4000-8000-000000000001",
+        "created_at": "2026-10-14T00:00:00Z",
+        "updated_at": "2026-10-14T00:00:00Z"
+      },
+      {
+        "user_id": "10000000-0000-4000-8000-000000000002",
+        "email": "demo2@example.invalid",
+        "student_id": "DEMO-002",
+        "first_name": "ผู้ใช้สาธิต",
+        "last_name": "2",
+        "bio": null,
+        "contact_info": null,
+        "department_id": "40000000-0000-4000-8000-000000000001",
+        "created_at": "2026-10-14T00:00:00Z",
+        "updated_at": "2026-10-14T00:00:00Z"
+      },
+      {
+        "user_id": "10000000-0000-4000-8000-000000000003",
+        "email": "demo3@example.invalid",
+        "student_id": "DEMO-003",
+        "first_name": "ผู้ใช้สาธิต",
+        "last_name": "3",
+        "bio": null,
+        "contact_info": null,
+        "department_id": "40000000-0000-4000-8000-000000000001",
+        "created_at": "2026-10-14T00:00:00Z",
+        "updated_at": "2026-10-14T00:00:00Z"
+      }
+    ],
+    "project_types": [
+      {
+        "project_type_id": "20000000-0000-4000-8000-000000000001",
+        "type_name": "GENERAL",
+        "created_at": "2026-10-14T00:00:00Z"
+      },
+      {
+        "project_type_id": "20000000-0000-4000-8000-000000000002",
+        "type_name": "COMPETITION",
+        "created_at": "2026-10-14T00:00:00Z"
+      }
+    ],
+    "projects": [
+      {
+        "project_id": "30000000-0000-4000-8000-000000000001",
+        "owner_id": "10000000-0000-4000-8000-000000000001",
+        "project_type_id": "20000000-0000-4000-8000-000000000001",
+        "title": "โปรเจกต์สาธิต Teamo",
+        "description": "ข้อมูลสมมติสำหรับออกแบบและเชื่อมหน้าจอร่วมกัน",
+        "max_members": 3,
+        "deadline": "2026-11-30T16:59:59Z",
+        "project_status": "OPEN",
+        "created_at": "2026-10-14T00:00:00Z",
+        "updated_at": "2026-10-14T00:00:00Z"
+      }
+    ],
+    "positions": [
+      {
+        "position_id": "50000000-0000-4000-8000-000000000001",
+        "position_name": "Frontend Developer",
+        "created_at": "2026-10-14T00:00:00Z"
+      },
+      {
+        "position_id": "50000000-0000-4000-8000-000000000002",
+        "position_name": "Backend Developer",
+        "created_at": "2026-10-14T00:00:00Z"
+      }
+    ],
+    "project_positions": [
+      {
+        "project_position_id": "60000000-0000-4000-8000-000000000001",
+        "project_id": "30000000-0000-4000-8000-000000000001",
+        "position_id": "50000000-0000-4000-8000-000000000001",
+        "required_count": 1,
+        "position_status": "FULL",
+        "created_at": "2026-10-14T00:00:00Z",
+        "updated_at": "2026-10-14T00:00:00Z"
+      },
+      {
+        "project_position_id": "60000000-0000-4000-8000-000000000002",
+        "project_id": "30000000-0000-4000-8000-000000000001",
+        "position_id": "50000000-0000-4000-8000-000000000002",
+        "required_count": 1,
+        "position_status": "OPEN",
+        "created_at": "2026-10-14T00:00:00Z",
+        "updated_at": "2026-10-14T00:00:00Z"
+      }
+    ],
+    "applications": [
+      {
+        "application_id": "70000000-0000-4000-8000-000000000001",
+        "user_id": "10000000-0000-4000-8000-000000000002",
+        "project_position_id": "60000000-0000-4000-8000-000000000001",
+        "message": "ข้อความสมัครสาธิตสำหรับตำแหน่ง Frontend",
+        "application_status": "ACCEPTED",
+        "applied_at": "2026-10-14T04:20:00Z",
+        "accepted_at": "2026-10-14T04:40:00Z",
+        "created_at": "2026-10-14T04:20:00Z",
+        "updated_at": "2026-10-14T04:40:00Z"
+      },
+      {
+        "application_id": "70000000-0000-4000-8000-000000000002",
+        "user_id": "10000000-0000-4000-8000-000000000003",
+        "project_position_id": "60000000-0000-4000-8000-000000000002",
+        "message": "ข้อความสมัครสาธิตสำหรับตำแหน่ง Backend",
+        "application_status": "PENDING",
+        "applied_at": "2026-10-14T04:30:00Z",
+        "accepted_at": null,
+        "created_at": "2026-10-14T04:30:00Z",
+        "updated_at": "2026-10-14T04:30:00Z"
+      }
+    ],
+    "skills": [
+      {
+        "skill_id": "80000000-0000-4000-8000-000000000001",
+        "skill_name": "React",
+        "created_at": "2026-10-14T00:00:00Z"
+      },
+      {
+        "skill_id": "80000000-0000-4000-8000-000000000002",
+        "skill_name": "PostgreSQL",
+        "created_at": "2026-10-14T00:00:00Z"
+      }
+    ],
+    "user_skills": [
+      {
+        "user_id": "10000000-0000-4000-8000-000000000002",
+        "skill_id": "80000000-0000-4000-8000-000000000001",
+        "skill_level": "INTERMEDIATE",
+        "created_at": "2026-10-14T00:00:00Z",
+        "updated_at": "2026-10-14T00:00:00Z"
+      },
+      {
+        "user_id": "10000000-0000-4000-8000-000000000003",
+        "skill_id": "80000000-0000-4000-8000-000000000002",
+        "skill_level": "BEGINNER",
+        "created_at": "2026-10-14T00:00:00Z",
+        "updated_at": "2026-10-14T00:00:00Z"
+      }
+    ],
+    "project_position_skills": [
+      {
+        "project_position_id": "60000000-0000-4000-8000-000000000001",
+        "skill_id": "80000000-0000-4000-8000-000000000001",
+        "created_at": "2026-10-14T00:00:00Z"
+      },
+      {
+        "project_position_id": "60000000-0000-4000-8000-000000000002",
+        "skill_id": "80000000-0000-4000-8000-000000000002",
+        "created_at": "2026-10-14T00:00:00Z"
+      }
+    ]
+  }
+}

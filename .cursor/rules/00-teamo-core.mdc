@@ -1,14 +1,8 @@
 ---
-description: Core product and engineering rules for every Teamo task
+description: Teamo project agreement and current planning phase
 alwaysApply: true
 ---
 
 # Teamo core
 
-- Read `AGENTS.md` and the relevant docs before editing.
-- Users apply to a Project Position through an Application; never add direct project joining.
-- Membership comes from an `ACCEPTED` Application; never add a Member table in the MVP.
-- Keep the documented 10-table boundary unless the team explicitly approves a scope change.
-- Do not decide items in `docs/open-decisions.md` silently.
-- Validate authorization in Supabase RLS/functions, not only in the UI.
-- Run `npm run check` and `npm run build` before completion.
+Follow `AGENTS.md` and read the relevant docs before editing. Keep the repository documentation-only until the user requests implementation of an assigned task.

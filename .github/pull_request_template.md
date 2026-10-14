@@ -8,9 +8,9 @@
 
 ## วิธีตรวจ
 
-- [ ] `npm run check`
-- [ ] `npm run build`
-- [ ] ทดสอบ flow ที่เปลี่ยนด้วยตัวเอง
+- [ ] งานเอกสาร: ตรวจลิงก์และความสอดคล้องกับ scope/open decisions
+- [ ] งานโค้ด: `npm run check` และ `npm run build` ผ่าน เมื่อมี scripts นี้แล้ว
+- [ ] ทดสอบ flow ที่เปลี่ยนด้วยตัวเอง หากเป็นงานโค้ด
 - [ ] แนบภาพ desktop/mobile หากเป็นงาน UI
 - [ ] เพิ่ม migration, RLS และ regenerated types หาก schema เปลี่ยน
 - [ ] ไม่มี secret หรือข้อมูลนักศึกษาจริง

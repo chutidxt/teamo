@@ -6,7 +6,7 @@
 
 ## Tokens
 
-Token ทั้งหมดอยู่ใน `src/app/globals.css` ห้ามใส่ hex color หรือ shadow แบบเฉพาะหน้าใน feature component
+ปัจจุบันยังไม่มี tokens หรือ UI components ที่ implement แล้ว เมื่อเริ่มงาน UI ให้ทีมกำหนด tokens กลางใน `src/app/globals.css` และ components ใน `src/components/ui` ก่อนนำไปใช้กับฟีเจอร์ ห้ามใส่ hex color หรือ shadow แบบเฉพาะหน้าใน feature component
 
 - Primary: เขียวสำหรับ action, link และสถานะสำคัญ
 - Accent: เหลืองสำหรับจุดเน้นขนาดเล็ก
@@ -16,7 +16,7 @@ Token ทั้งหมดอยู่ใน `src/app/globals.css` ห้าม
 
 ## Component rules
 
-- เริ่มจาก primitive ใน `src/components/ui`
+- เมื่อมี primitive ใน `src/components/ui` แล้ว ให้ reuse ก่อนสร้างใหม่
 - ทุก interactive element ต้องใช้ keyboard ได้และมี visible focus
 - ปุ่มหลักหนึ่ง action ต่อ section; action รองใช้ `secondary`, `outline` หรือ `ghost`
 - ฟอร์มต้องมี label, help/error text และสถานะ loading/disabled

@@ -7,7 +7,7 @@ alwaysApply: false
 # Frontend rules
 
 - Prefer Server Components; use Client Components only for browser state/events.
-- Reuse `src/components/ui` and tokens from `src/app/globals.css`.
+- Follow `docs/design-system.md`. Reuse `src/components/ui` and tokens from `src/app/globals.css` once the team has established them.
 - Do not add one-off colors, radii, spacing scales, or shadows.
 - Design loading, empty, error, disabled, and success states.
 - Keep keyboard access, focus visibility, semantic HTML, and 44px touch targets.
