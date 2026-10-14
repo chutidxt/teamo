@@ -1,5 +1,7 @@
-# Default owner until the rest of the team is invited and ownership is split.
-* @chutidxt
+# Default reviewers with confirmed write access: Max and Opal.
+# BigC (@Tobiyoshi) will be added after accepting the invitation.
+# Feature ownership will be split after the owner assigns the work.
+* @chutidxt @orporpanggg
 
 # Keep repository policy and automation changes under the repository owner.
 /.github/ @chutidxt

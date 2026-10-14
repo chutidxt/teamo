@@ -18,6 +18,7 @@
 6. [การแบ่งงานและร่วมพัฒนา](CONTRIBUTING.md)
 7. [ข้อตกลงชื่อข้อมูลและจุดส่งต่อ](docs/data-contract.md) พร้อม [ข้อมูลจำลองกลาง](docs/mock-data.json)
 8. [การตั้งค่า GitHub](docs/github-workflow.md)
+9. [เริ่มงาน Max / BigC / Opal และ Issues ของทีม](docs/team-start.md)
 
 ## สิ่งที่เก็บไว้
 

@@ -6,20 +6,20 @@
 
 ## Branch and PR
 
-- `main` ต้องพร้อม demo เสมอและห้าม push ตรง
-- branch: `feat/...`, `fix/...`, `docs/...`, `chore/...`
+- `main` เก็บฉบับที่ทีมตรวจแล้วตาม phase ปัจจุบัน; ตอนนี้เป็นเอกสาร และงานปกติห้าม push ตรง
+- branch ตามงาน: `feat/...`, `fix/...`, `docs/...`, `chore/...`; branch ส่วนตัวที่สร้างไว้ใช้ `codex/...`
 - PR ทำเรื่องเดียว เชื่อม issue และต้องผ่าน CI เมื่อทีมตั้งค่าระบบตรวจโค้ดแล้ว
 - งาน UI แนบภาพ desktop/mobile
 - งาน schema อธิบาย migration, RLS และวิธี rollback
-- อย่างน้อย 1 approval ก่อน squash merge
+- อย่างน้อย 1 approval ก่อน merge; เลือกวิธี merge ตามอายุของ branch ตามหัวข้อด้านล่าง
 
 ## Branch สำหรับทีม
 
-- Max: `codex/max`
-- BigC: `codex/bigc`
-- Opal: `codex/opal`
+- Max (`chutidxt`): `codex/max`
+- BigC (`Tobiyoshi`): `codex/bigc`
+- Opal (`orporpanggg`): `codex/opal`
 
-ทั้งสาม branch เริ่มจาก `main` ฉบับเอกสารเดียวกัน ชื่อ branch ระบุผู้ใช้งาน ยังไม่ได้กำหนดว่าใครรับงานส่วนที่ 1–3 ใน `CONTRIBUTING.md` และไม่ได้ให้สิทธิ์เข้าถึง repository; ต้องเชิญด้วย GitHub username ของแต่ละคนแยกต่างหาก
+ทั้งสาม branch เริ่มจาก `main` ฉบับเอกสารเดียวกัน งานเตรียมส่วนที่ 1–3 อยู่ใน [คู่มือเริ่มงานทีม](team-start.md) เจ้าของจะระบุเองว่าใครรับส่วนไหน จึงยังไม่ตั้ง assignee ของงานฟีเจอร์ ชื่อ branch ไม่ได้ให้สิทธิ์เข้าถึง repository; BigC ยังต้องรับคำเชิญก่อนใช้งาน
 
 สำหรับคนที่ยังไม่มี repository ในเครื่อง ให้ clone ก่อน:
 
@@ -47,7 +47,9 @@ git push origin codex/max
 
 เปิด Pull Request จาก branch ของตนเองเข้า `main` เชื่อม Issue และให้เพื่อน review อย่างน้อย 1 คนก่อน merge หลัง merge ให้ทุกคนดึง `main` ล่าสุดด้วยขั้นตอนข้างต้น หากมี conflict ให้แก้และตรวจร่วมกับเจ้าของส่วนก่อนส่งต่อ เมื่อใช้ branch ส่วนตัวต่อเนื่อง ให้ใช้ merge commit สำหรับ PR เหล่านี้เพื่อให้ประวัติของ branch กับ `main` เชื่อมกัน; squash merge ใช้กับ branch แยกตามงานที่เลิกใช้หลัง merge
 
-การ sync ฉบับเอกสารขึ้น `main` โดยตรงครั้งนี้เป็นข้อยกเว้นตามคำสั่งเจ้าของ repository งานถัดไปใช้ Pull Request ตามกติกาปกติ
+การ sync ฉบับเอกสารและการจัดงานทีมขึ้น `main` โดยตรงเป็นข้อยกเว้นตามคำสั่งเจ้าของ repository งานถัดไปใช้ Pull Request ตามกติกาปกติ
+
+branch ตามงานที่เริ่มจาก `main` เช่น `docs/max/10-profile-flow` ให้ใช้ squash merge แล้วเลิกใช้ branch นั้น ส่วน branch `codex/max`, `codex/bigc`, `codex/opal` ที่ใช้ต่อเนื่องให้ใช้ merge commit และไม่ลบอัตโนมัติ ห้าม squash แล้วนำ branch เดิมกลับมาส่งงานซ้ำโดยไม่จัดประวัติใหม่
 
 ## Repository settings checklist
 
@@ -59,4 +61,14 @@ git push origin codex/max
 
 ## Suggested ownership
 
-ใช้ข้อเสนอแบ่งงาน 3 ส่วนใน `CONTRIBUTING.md` เป็นจุดเริ่มต้น และให้ทีมระบุเจ้าของงานกับผู้ review ในแต่ละ Issue ปัจจุบันยังไม่ได้กำหนดผู้รับผิดชอบจริงหรือตั้งค่า GitHub ผ่านเอกสารนี้
+ใช้แผนส่วนที่ 1–3 ใน `CONTRIBUTING.md` และ Issues ที่เชื่อมจาก [คู่มือเริ่มงานทีม](team-start.md) เป็นจุดเริ่มต้น รอเจ้าของจับคู่ชื่อกับงานและผู้ review; CODEOWNERS กลางระบุ Max/Opal ที่เข้าถึงแล้ว ส่วน BigC เพิ่มหลังรับคำเชิญและแบ่ง ownership
+
+## สถานะการป้องกัน main
+
+ตรวจเมื่อ 14 ตุลาคม 2026: repository เป็น Private และ GitHub ปฏิเสธการอ่าน/ตั้ง rulesets กับ branch protection ด้วยข้อจำกัดแพ็กเกจ จึงยังไม่มีการยืนยันว่ากฎบังคับใช้ได้จริง การสร้าง Ruleset ที่มีข้อความเตือนว่าจะไม่ enforce ไม่ถือว่าป้องกันแล้ว
+
+ติดตาม [Issue #16](https://github.com/chutidxt/teamo/issues/16) โดยเจ้าของเลือกแพ็กเกจที่รองรับ Private repo ก่อน ไม่เปลี่ยนเป็น Public หรือสมัครแพ็กเกจโดยอัตโนมัติ
+
+ค่าที่ต้องตั้งเมื่อเปิดใช้งานได้: target เฉพาะ `main`, enforcement `Active`, bypass ว่าง, บังคับ PR + 1 approval, ยกเลิก approval เก่าเมื่อมี commit เพิ่ม, resolve review threads ก่อน merge, ห้าม force push และลบ `main` ไม่บังคับ CODEOWNERS approval จนมีผู้ review ที่ยืนยันแล้ว และไม่เพิ่ม required check `quality` จน CI รันจริง
+
+ระหว่างรอ ให้ทีมปฏิบัติตาม PR/review ด้วยข้อตกลง; ยังไม่ใช่ข้อบังคับทางเทคนิค
