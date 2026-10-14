@@ -4,9 +4,20 @@
 
 ## สถานะปัจจุบัน
 
-โฟลเดอร์นี้เก็บเฉพาะเอกสารและข้อตกลงที่จำเป็นสำหรับแบ่งงาน ยังไม่มีโค้ดแอป ฐานข้อมูลที่ implement แล้ว หรือเครื่องมือ build ให้ติดตั้ง
+โฟลเดอร์นี้เก็บเอกสารแบ่งงานและโครง Supabase local ผ่าน Docker ที่เจ้าของมอบหมายให้ตั้งแล้ว ยังไม่มีโค้ดแอป ตารางผลิตภัณฑ์ หรือเครื่องมือ build ของ frontend
 
 เริ่มเขียนโค้ดเมื่อทีมตกลงเจ้าของงานและงานแรกแล้ว โดยเพิ่มเฉพาะไฟล์ที่งานนั้นต้องใช้
+
+## เปิดสภาพแวดล้อม local
+
+ติดตั้ง Node.js 24 และเปิด Docker Desktop แล้วรันจากโฟลเดอร์ repo:
+
+```sh
+npm ci
+npm run db:start
+```
+
+เปิด Supabase Studio ที่ http://127.0.0.1:55323 ใช้ `npm run db:stop` เมื่อเลิกทำงาน อ่าน [คู่มือ Docker/Supabase ของทีม](docs/local-development.md) ก่อน reset ข้อมูลหรือเริ่มงานฐานข้อมูลจริง
 
 ## อ่านก่อนแบ่งงาน
 
@@ -19,6 +30,7 @@
 7. [ข้อตกลงชื่อข้อมูลและจุดส่งต่อ](docs/data-contract.md) พร้อม [ข้อมูลจำลองกลาง](docs/mock-data.json)
 8. [การตั้งค่า GitHub](docs/github-workflow.md)
 9. [เริ่มงาน Max / BigC / Opal และ Issues ของทีม](docs/team-start.md)
+10. [Docker และ Supabase local](docs/local-development.md)
 
 ## สิ่งที่เก็บไว้
 
@@ -28,6 +40,9 @@
 - `.github/`: template ของ Issue และ Pull Request พร้อม CODEOWNERS ชั่วคราว
 - `.cursor/rules/`, `CLAUDE.md`, `.github/copilot-instructions.md`: ทางเข้ากติกาเดียวกันสำหรับเครื่องมือ AI
 - `.gitignore`, `.gitattributes`, `.editorconfig`: การตั้งค่าไฟล์พื้นฐาน
+- `package.json`, `package-lock.json`, `.nvmrc`: เวอร์ชันและคำสั่ง Supabase CLI กลาง ยังไม่มี dependencies ของ frontend
+- `supabase/`: config local และจุดเริ่ม migrations ที่ยังไม่มี SQL ของผลิตภัณฑ์
+- `.env.example`: ตัวอย่างสำหรับ frontend ในอนาคต ไม่มี key จริง
 
 ## หลักของผลิตภัณฑ์
 

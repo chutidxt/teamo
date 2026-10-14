@@ -5,4 +5,4 @@ alwaysApply: true
 
 # Teamo core
 
-Follow `AGENTS.md` and read the relevant docs before editing. Keep the repository documentation-only until the user requests implementation of an assigned task.
+Follow `AGENTS.md` and read the relevant docs before editing. The local Supabase bootstrap is established; add product implementation only when the user requests an assigned task.

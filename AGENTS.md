@@ -4,8 +4,9 @@ Read `docs/product-scope.md`, `docs/architecture.md`, and the relevant files bef
 
 ## Current phase
 
-- This repository contains planning documents and team agreements for 3 developers.
-- Keep it documentation-only until the user requests implementation of an assigned task. Add only the files required for that task.
+- This repository contains planning documents, team agreements, and a user-requested local Supabase bootstrap for 3 developers. Product application code and SQL migrations are not implemented yet.
+- Add product implementation only when the user requests an assigned task. Keep changes scoped to that task.
+- Before changing Docker, Supabase CLI, local configuration, or environment setup, read `docs/local-development.md`. Preserve existing stacks and local data; use this repository's `teamo-local` stack.
 - Treat implementation paths mentioned in the docs as future locations until those files exist.
 - Before designing shared data, implementing a feature, or changing fields, read `docs/data-contract.md`. Use `docs/mock-data.json` for UI examples; it does not grant database access or resolve open product decisions.
 
