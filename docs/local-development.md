@@ -52,10 +52,10 @@ Docker อาจ publish พอร์ตบนทุก network interface ตา
 - ปิด signups และ anonymous sign-ins ไว้ก่อน การรัน Auth service ไม่ได้เลือกวิธี Login หรือสรุป D-001 ให้ทีม
 - ปิด Analytics/Vector log collector, Realtime, Storage และ Edge Runtime ที่ยังไม่มีงานใช้ เปิดผ่าน PR เมื่อฟีเจอร์ที่มอบหมายต้องใช้
 - ตั้ง `api.auto_expose_new_tables = false` ตารางใหม่ต้องมี explicit grants และ RLS/database functions ตามข้อตกลงสิทธิ์ ก่อนเรียกผ่าน API
-- มีตำแหน่ง `supabase/migrations/` พร้อมคำแนะนำ แต่ยังไม่มี SQL migrations หรือ seed ของ 10 ตาราง
-- seed ปิดอยู่ `docs/mock-data.json` เป็นตัวอย่าง UI ไม่ใช่ seed ฐานข้อมูล
+- `supabase/migrations/` มี migrations ของ 10 ตาราง, RLS, views และฟังก์ชันแล้ว
+- seed เปิดอยู่ (`supabase/seed.sql`) มีเฉพาะข้อมูลกลาง ไม่มีผู้ใช้หรือข้อมูลนักศึกษา `docs/mock-data.json` เป็นตัวอย่าง UI ไม่ใช่ seed ฐานข้อมูล
 
-เมื่อทีมเริ่มงานฐานข้อมูล ให้เจ้าของแต่ละส่วนเพิ่ม migrations/RLS แล้วผู้ประสาน schema รวมตรวจตาม [contract](data-contract.md) และ [ข้อสรุปผลิตภัณฑ์](open-decisions.md) เพิ่ม seed สมมติที่ตรวจแล้ว และ regenerate database types เมื่อเริ่มมี app/types
+การเปลี่ยน schema ให้เพิ่ม migration ใหม่ผ่านคนที่ 2 ตาม [contract](data-contract.md) และ regenerate database types เมื่อมีแอปแล้ว
 
 หลังดึง migrations ของเพื่อน ใช้คำสั่งด้านล่างเฉพาะเมื่อตั้งใจสร้างฐานข้อมูล local ใหม่:
 
