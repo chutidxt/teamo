@@ -4,7 +4,7 @@
 
 ## สถานะปัจจุบัน
 
-โฟลเดอร์นี้เก็บเอกสารแบ่งงานและโครง Supabase local ผ่าน Docker ที่เจ้าของมอบหมายให้ตั้งแล้ว ยังไม่มีโค้ดแอป ตารางผลิตภัณฑ์ หรือเครื่องมือ build ของ frontend
+ฐานข้อมูลสร้างเสร็จแล้ว: 10 ตาราง, RLS, views, ฟังก์ชัน และข้อมูลกลางใน `supabase/` (ดู [data contract](docs/data-contract.md)) ยังไม่มีโค้ดแอป Next.js
 
 เริ่มเขียนโค้ดเมื่อทีมตกลงเจ้าของงานและงานแรกแล้ว โดยเพิ่มเฉพาะไฟล์ที่งานนั้นต้องใช้
 
@@ -41,7 +41,7 @@ npm run db:start
 - `.cursor/rules/`, `CLAUDE.md`, `.github/copilot-instructions.md`: ทางเข้ากติกาเดียวกันสำหรับเครื่องมือ AI
 - `.gitignore`, `.gitattributes`, `.editorconfig`: การตั้งค่าไฟล์พื้นฐาน
 - `package.json`, `package-lock.json`, `.nvmrc`: เวอร์ชันและคำสั่ง Supabase CLI กลาง ยังไม่มี dependencies ของ frontend
-- `supabase/`: config local และจุดเริ่ม migrations ที่ยังไม่มี SQL ของผลิตภัณฑ์
+- `supabase/`: config local, migrations ของฐานข้อมูล และ `seed.sql` ข้อมูลกลาง
 - `.env.example`: ตัวอย่างสำหรับ frontend ในอนาคต ไม่มี key จริง
 
 ## หลักของผลิตภัณฑ์

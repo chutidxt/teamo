@@ -2,7 +2,7 @@
 
 ## สถานะ
 
-เอกสารนี้เป็นแนวทางสำหรับเริ่มพัฒนา เจ้าของมอบหมายงานตั้ง Supabase local ผ่าน Docker แล้วเมื่อ 15 ตุลาคม 2026 จึงมี config/CLI กลางตาม [คู่มือ local](local-development.md) ยังไม่มีโค้ดแอปหรือ SQL migrations ของผลิตภัณฑ์ งานฟีเจอร์เริ่มเมื่อแบ่งงานและอนุญาต implementation ส่วนนั้น
+เอกสารนี้เป็นแนวทางสำหรับเริ่มพัฒนา เจ้าของมอบหมายงานตั้ง Supabase local ผ่าน Docker แล้วเมื่อ 15 ตุลาคม 2026 จึงมี config/CLI กลางตาม [คู่มือ local](local-development.md) ฐานข้อมูลสร้างแล้วเมื่อ 4 พฤศจิกายน 2026 (10 ตาราง, RLS, views และฟังก์ชันใน `supabase/migrations/`) ยังไม่มีโค้ดแอป Next.js
 
 ## Technology baseline
 
@@ -26,7 +26,7 @@
 - UI direction: `docs/design-system.md`
 - ชื่อข้อมูลและจุดส่งต่อระหว่างส่วน: [data-contract.md](data-contract.md); ใช้ [mock-data.json](mock-data.json) สำหรับพัฒนาหน้าจอคู่ขนานก่อนเชื่อมข้อมูลจริง
 
-เมื่อเริ่ม implementation ให้ใช้ SQL migrations ใน `supabase/migrations` เป็นต้นทาง schema (ตอนนี้มีเพียงคำแนะนำ ยังไม่มี SQL), `src/app/globals.css` สำหรับ tokens, `src/components/ui` สำหรับ UI กลาง และ `src/types/database.ts` สำหรับ generated database types เส้นทาง `src/` เหล่านี้ยังไม่มีในโฟลเดอร์ปัจจุบัน
+เมื่อเริ่ม implementation ให้ใช้ SQL migrations ใน `supabase/migrations` เป็นต้นทาง schema (มี SQL แล้ว), `src/app/globals.css` สำหรับ tokens, `src/components/ui` สำหรับ UI กลาง และ `src/types/database.ts` สำหรับ generated database types เส้นทาง `src/` เหล่านี้ยังไม่มีในโฟลเดอร์ปัจจุบัน
 
 ## Environment strategy
 
