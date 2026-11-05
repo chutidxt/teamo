@@ -1,0 +1,31 @@
+import Link from "next/link";
+import type { ComponentProps } from "react";
+import { cn } from "@/lib/cn";
+
+type Variant = "primary" | "secondary" | "outline" | "ghost";
+type Size = "md" | "sm";
+
+const base =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50";
+
+const variants: Record<Variant, string> = {
+  primary: "bg-primary text-pure-white hover:bg-light-orange",
+  secondary: "bg-navy text-pure-white hover:bg-navy/85",
+  outline: "border border-navy bg-pure-white text-navy hover:bg-gray-bg",
+  ghost: "text-navy hover:bg-gray-bg",
+};
+
+const sizes: Record<Size, string> = {
+  md: "",
+  sm: "min-h-9 px-3 text-xs",
+};
+
+type Style = { variant?: Variant; size?: Size };
+
+export function Button({ variant = "primary", size = "md", className, ...props }: ComponentProps<"button"> & Style) {
+  return <button className={cn(base, variants[variant], sizes[size], className)} {...props} />;
+}
+
+export function ButtonLink({ variant = "primary", size = "md", className, ...props }: ComponentProps<typeof Link> & Style) {
+  return <Link className={cn(base, variants[variant], sizes[size], className)} {...props} />;
+}

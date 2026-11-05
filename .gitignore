@@ -15,6 +15,7 @@
 # Supabase
 /supabase/.branches
 /supabase/.temp
+/supabase/snippets
 
 # tests and tooling
 /coverage

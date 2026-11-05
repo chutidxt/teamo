@@ -40,13 +40,16 @@ port = 55324
 [auth]
 enabled = true
 site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/auth/callback"]
-# Keep infrastructure available without choosing D-001 or allowing signups yet.
-enable_signup = false
+additional_redirect_urls = ["http://localhost:3000/**"]
+# D-001: email/password, signup open (email domain is checked in the sign-up form)
+enable_signup = true
 enable_anonymous_sign_ins = false
+minimum_password_length = 8
 
 [auth.email]
-enable_signup = false
+enable_signup = true
+# D-001: users must confirm their email. Local emails appear in Mailpit (port 55324).
+enable_confirmations = true
 
 # Enable additional services only when an assigned feature needs them.
 [realtime]
