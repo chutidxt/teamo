@@ -13,7 +13,7 @@ export default async function ApplicationsPage() {
   const { data: applications, error } = await supabase
     .from("applications")
     .select(`
-      application_id, application_status, applied_at, rejection_feedback,
+      application_id, application_status, applied_at, accepted_at, rejection_feedback,
       project_positions!inner(positions(position_name), projects!inner(project_id, title))
     `)
     .eq("user_id", userId)
@@ -65,6 +65,9 @@ export default async function ApplicationsPage() {
                   </div>
                   <p className="text-sm text-gray-text">
                     สมัครเมื่อ <time dateTime={application.applied_at}>{applicationDateFormat.format(new Date(application.applied_at))}</time>
+                    {status === "ACCEPTED" && application.accepted_at && (
+                      <> · ตอบรับเมื่อ <time dateTime={application.accepted_at}>{applicationDateFormat.format(new Date(application.accepted_at))}</time></>
+                    )}
                   </p>
                   {status === "REJECTED" && application.rejection_feedback && (
                     <div className="rounded-lg bg-gray-bg p-4 text-sm">

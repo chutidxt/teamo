@@ -10,6 +10,7 @@ export function ApplyForm({ projectId, positions }: { projectId: string; positio
 
   return (
     <form
+      action={action}
       className="flex flex-col gap-5"
       onSubmit={(event) => {
         event.preventDefault();
