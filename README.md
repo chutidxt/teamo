@@ -1,49 +1,79 @@
-# Teamo
+# TEAMO
 
-เว็บหาเพื่อนร่วมโปรเจกต์สำหรับนักศึกษา KMUTT พัฒนาโดยทีม 3 คน
+**See Talent. Build Teams.**
 
-## สถานะปัจจุบัน
+เว็บหาเพื่อนร่วมโปรเจกต์สำหรับนักศึกษา มจธ. (KMUTT) ช่วยให้นักศึกษาหาคนที่มีทักษะตรงกับตำแหน่งที่ทีมต้องการ ไม่ว่าจะเป็นงานแข่งขัน แฮกกาธอน หรือโปรเจกต์ส่วนตัว
 
-ฐานข้อมูลสร้างเสร็จแล้ว: 10 ตาราง, RLS, views, ฟังก์ชัน และข้อมูลกลางใน `supabase/` (ดู [data contract](docs/data-contract.md)) ยังไม่มีโค้ดแอป Next.js
+## ทำอะไรได้บ้าง
 
-เริ่มเขียนโค้ดเมื่อทีมตกลงเจ้าของงานและงานแรกแล้ว โดยเพิ่มเฉพาะไฟล์ที่งานนั้นต้องใช้
+- **สมัครด้วยอีเมลมหาวิทยาลัย** แล้วกรอกโปรไฟล์ ภาควิชา และ Skill ของตัวเอง
+- **ค้นหาโปรเจกต์** กรองตามประเภท ตำแหน่ง และ Skill
+- **สร้างโปรเจกต์** กำหนดตำแหน่งที่เปิดรับ จำนวนคน Skill ที่อยากได้ และวันปิดรับสมัคร
+- **สมัครตำแหน่ง** พร้อมข้อความแนะนำตัว และติดตามสถานะใบสมัคร
+- **เจ้าของโปรเจกต์รับหรือปฏิเสธผู้สมัคร** พร้อมให้เหตุผล คนที่ถูกรับจะเข้าเป็นสมาชิกทีมทันที
 
-## เปิดสภาพแวดล้อม local
+## เทคโนโลยี
 
-ติดตั้ง Node.js 24 และเปิด Docker Desktop แล้วรันจากโฟลเดอร์ repo:
+- **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS 4
+- **Backend:** Supabase (PostgreSQL, Auth, Row Level Security)
+
+## วิธีรันในเครื่อง
+
+ต้องมี Node.js 24 และ Docker Desktop (เปิดไว้ก่อนรันคำสั่ง)
+
+### ตั้งครั้งแรก
 
 ```sh
-npm ci
+npm install
 npm run db:start
+cp .env.example .env.local
+npm run dev
 ```
 
-เปิด Supabase Studio ที่ http://127.0.0.1:55323 ใช้ `npm run db:stop` เมื่อเลิกทำงาน อ่าน [คู่มือ Docker/Supabase ของทีม](docs/local-development.md) ก่อน reset ข้อมูลหรือเริ่มงานฐานข้อมูลจริง
+`db:start` ครั้งแรกจะสร้างฐานข้อมูลจาก migrations และใส่ข้อมูลตั้งต้นจาก `seed.sql` ให้เอง แล้วใส่ค่า Publishable key ใน `.env.local` โดยดูจากคำสั่ง `npm run db:status`
 
-## อ่านก่อนแบ่งงาน
+| ที่อยู่ | ใช้ทำอะไร |
+|---|---|
+| http://localhost:3000 | เว็บ |
+| http://127.0.0.1:55323 | Supabase Studio |
+| http://127.0.0.1:55324 | กล่องอีเมลทดสอบ (ใช้ยืนยันอีเมลตอนสมัคร) |
 
-1. [ขอบเขต MVP](docs/product-scope.md)
-2. [Requirement ต้นทาง](docs/reference/TEAMO_PROJECT_CONTEXT.md)
-3. [เรื่องที่ยังต้องตัดสินใจ](docs/open-decisions.md)
-4. [แนวทางสถาปัตยกรรม](docs/architecture.md)
-5. [แนวทาง UI](docs/design-system.md)
-6. [การแบ่งงานและร่วมพัฒนา](CONTRIBUTING.md)
-7. [ข้อตกลงชื่อข้อมูลและจุดส่งต่อ](docs/data-contract.md) พร้อม [ข้อมูลจำลองกลาง](docs/mock-data.json)
-8. [การตั้งค่า GitHub](docs/github-workflow.md)
-9. [เริ่มงาน Max / BigC / Opal และ Issues ของทีม](docs/team-start.md)
-10. [Docker และ Supabase local](docs/local-development.md)
+เลิกใช้งานด้วย `npm run db:stop` ข้อมูลยังอยู่
 
-## สิ่งที่เก็บไว้
+### หลังดึงโค้ดใหม่
 
-- `docs/`: ขอบเขต requirement แนวทางพัฒนา และประเด็นรอข้อสรุป
-- `CONTRIBUTING.md`: ตัวอย่างแบ่งงานสำหรับ 3 คน และวิธีส่งงานให้เพื่อนตรวจ
-- `AGENTS.md`: กติกาสำหรับ AI ที่ช่วยทีม
-- `.github/`: template ของ Issue และ Pull Request พร้อม CODEOWNERS ชั่วคราว
-- `.cursor/rules/`, `CLAUDE.md`, `.github/copilot-instructions.md`: ทางเข้ากติกาเดียวกันสำหรับเครื่องมือ AI
-- `.gitignore`, `.gitattributes`, `.editorconfig`: การตั้งค่าไฟล์พื้นฐาน
-- `package.json`, `package-lock.json`, `.nvmrc`: เวอร์ชันและคำสั่ง Supabase CLI กลาง ยังไม่มี dependencies ของ frontend
-- `supabase/`: config local, migrations ของฐานข้อมูล และ `seed.sql` ข้อมูลกลาง
-- `.env.example`: ตัวอย่างสำหรับ frontend ในอนาคต ไม่มี key จริง
+```sh
+npm install
+npm run db:migrate
+```
 
-## หลักของผลิตภัณฑ์
+`db:migrate` เพิ่มเฉพาะ migration ที่ยังไม่มี ข้อมูลทดลองในเครื่องยังอยู่ครบ ถ้า `supabase/config.toml` เปลี่ยน ให้รัน `npm run db:stop` แล้ว `npm run db:start` ก่อน
 
-ผู้ใช้สมัคร **ตำแหน่งในโปรเจกต์** ผ่าน Application เจ้าของโปรเจกต์เป็นผู้ Accept/Reject และสมาชิกทีมมาจากใบสมัครสถานะ `ACCEPTED` ขอบเขต MVP คงไว้ที่ 10 ตารางตามเอกสาร
+### ล้างฐานข้อมูลทดลอง
+
+```sh
+npm run db:reset
+```
+
+⚠️ **คำสั่งนี้ลบข้อมูลทั้งหมดในฐานข้อมูลบนเครื่อง** (บัญชี โปรไฟล์ โปรเจกต์ ใบสมัคร) แล้วสร้างใหม่จาก migrations และ `seed.sql` ใช้เฉพาะตอนตั้งใจล้างข้อมูลทดลองเท่านั้น
+
+## โครงสร้างโปรเจกต์
+
+```text
+src/
+├── app/          หน้าเว็บ
+├── components/   ส่วนประกอบหน้าตาที่ใช้ร่วมกัน
+├── lib/          การเชื่อมต่อ Supabase และฟังก์ชันช่วย
+└── types/        ชนิดข้อมูลของฐานข้อมูล
+supabase/
+├── migrations/   ตาราง กฎ และสิทธิ์ของฐานข้อมูล
+└── seed.sql      ข้อมูลตั้งต้น (ประเภทโปรเจกต์ ตำแหน่ง Skill คณะ/ภาควิชา)
+```
+
+## ทีมพัฒนา
+
+| ชื่อ | GitHub |
+|---|---|
+| Max | [@chutidxt](https://github.com/chutidxt) |
+| BigC | [@Tobiyoshi](https://github.com/Tobiyoshi) |
+| Opal | [@orporpanggg](https://github.com/orporpanggg) |
