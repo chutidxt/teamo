@@ -9,7 +9,7 @@ export type FormState = { error?: string };
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 
-/** Step 1: สร้างโปรไฟล์ (แถวในตาราง users) */
+//สร้างโปรไฟล์
 export async function saveProfile(_prev: FormState, formData: FormData): Promise<FormState> {
   const userId = await requireUser();
   const profile = {
@@ -33,17 +33,17 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
   redirect("/onboarding/skills");
 }
 
+//เลือก Skill และระดับ (อย่างน้อย 1 Skill)
 export async function saveSkills(_prev: FormState, formData: FormData): Promise<FormState> {
-  const userId = await requireUser();
-  const rows = [...formData.entries()]
+  await requireUser();
+  const skills = [...formData.entries()]
     .filter(([key, value]) => key.startsWith("skill:") && SKILL_LEVELS.includes(value as SkillLevel))
-    .map(([key, value]) => ({ user_id: userId, skill_id: key.slice("skill:".length), skill_level: String(value) }));
+    .map(([key, value]) => ({ skill_id: key.slice("skill:".length), skill_level: String(value) }));
 
-  if (rows.length === 0) return { error: "เลือกอย่างน้อย 1 Skill" };
+  if (skills.length === 0) return { error: "เลือกอย่างน้อย 1 Skill" };
 
   const supabase = await createClient();
-  const { error: deleteError } = await supabase.from("user_skills").delete().eq("user_id", userId);
-  const { error } = deleteError ? { error: deleteError } : await supabase.from("user_skills").insert(rows);
+  const { error } = await supabase.rpc("set_my_skills", { p_skills: skills });
   if (error) return { error: "บันทึก Skill ไม่สำเร็จ กรุณาลองใหม่" };
 
   redirect("/");

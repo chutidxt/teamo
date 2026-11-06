@@ -46,6 +46,11 @@ enable_signup = true
 enable_anonymous_sign_ins = false
 minimum_password_length = 8
 
+# D-001: reject sign-ups from non-KMUTT email domains (function in supabase/migrations)
+[auth.hook.before_user_created]
+enabled = true
+uri = "pg-functions://postgres/public/hook_restrict_signup_domain"
+
 [auth.email]
 enable_signup = true
 # D-001: users must confirm their email. Local emails appear in Mailpit (port 55324).

@@ -412,6 +412,9 @@ isOneToOne: false
 "has_applied_to_my_project":
 { Args: { "p_user_id": string }; Returns: boolean
                            },
+"hook_restrict_signup_domain":
+{ Args: { "event": Json }; Returns: Json
+                           },
 "is_past_deadline":
 { Args: { "p_deadline": string }; Returns: boolean
                            },
@@ -423,6 +426,9 @@ isOneToOne: false
                            },
 "require_profile":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"set_my_skills":
+{ Args: { "p_skills": Json }; Returns: undefined
                            },
 "submit_application":
 { Args: { "p_message"?: string,"p_project_position_id": string }; Returns: {

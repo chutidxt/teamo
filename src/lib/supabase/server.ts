@@ -5,8 +5,8 @@ import { SUPABASE_KEY, SUPABASE_URL, assertSupabaseEnv } from "./env";
 
 // Supabase สำหรับฝั่ง server: ใช้ใน Server Component, Server Action และ Route Handler
 export async function createClient() {
-  assertSupabaseEnv();
   const cookieStore = await cookies();
+  assertSupabaseEnv();
 
   return createServerClient<Database>(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {
@@ -19,7 +19,6 @@ export async function createClient() {
             cookieStore.set(name, value, options),
           );
         } catch {
-          // Server Component เขียน cookie ไม่ได้ ไม่เป็นไร เพราะ proxy.ts ต่ออายุ session ให้แล้ว
         }
       },
     },
