@@ -23,7 +23,6 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
   });
 
   if (error) {
-    // โดเมนอีเมลตรวจที่ Supabase Auth (hook ใน supabase/migrations) ที่เดียว
     if (error.message === "EMAIL_DOMAIN_NOT_ALLOWED") return { error: toThaiError(error) };
     if (error.code === "user_already_exists") return { error: "อีเมลนี้สมัครไว้แล้ว ลอง Log in ดูนะ" };
     return { error: "สมัครไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" };

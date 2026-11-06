@@ -1,5 +1,3 @@
-// แปลงรหัส error จากฐานข้อมูลเป็นข้อความภาษาไทย (ตาราง "รหัส error" ใน docs/data-contract.md)
-
 const MESSAGES: Record<string, string> = {
   UNAUTHENTICATED: "กรุณาเข้าสู่ระบบ",
   PROFILE_REQUIRED: "กรุณากรอกโปรไฟล์ก่อน",
@@ -18,7 +16,6 @@ const MESSAGES: Record<string, string> = {
   EMAIL_DOMAIN_NOT_ALLOWED: "ใช้ได้เฉพาะอีเมลนักศึกษา มจธ.",
 };
 
-/** รับ error จาก supabase แล้วคืนข้อความภาษาไทยที่แสดงให้ผู้ใช้เห็นได้ */
 export function toThaiError(error: { message?: string } | null | undefined): string {
   if (!error) return "";
   return MESSAGES[error.message ?? ""] ?? "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง";
