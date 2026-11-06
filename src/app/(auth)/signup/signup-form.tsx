@@ -25,7 +25,7 @@ export function SignUpForm() {
   return (
     <form action={action} className="flex flex-col gap-4">
       <FormError message={state.error} />
-      <Field label="Email" htmlFor="email" hint="ใช้อีเมล @kmutt.ac.th เท่านั้น">
+      <Field label="Email" htmlFor="email" hint="ใช้อีเมลนักศึกษา มจธ. เท่านั้น">
         <Input id="email" name="email" type="email" placeholder="name.surname@kmutt.ac.th" autoComplete="email" required />
       </Field>
       <Field label="Password" htmlFor="password" hint="อย่างน้อย 8 ตัวอักษร">
