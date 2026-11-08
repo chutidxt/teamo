@@ -22,11 +22,11 @@ export function CancelApplication({ applicationId }: { applicationId: string }) 
         disabled={pending}
         onClick={() => setConfirming(!confirming)}
       >
-        ยกเลิกใบสมัคร
+        Cancel application
       </Button>
       <div id={panelId} hidden={!confirming}>
         <form action={action} className="mt-3 flex flex-col gap-3 rounded-lg bg-gray-bg p-4">
-          <p className="text-sm">ยืนยันยกเลิกใบสมัครนี้ไหม? ใบสมัครจะยังอยู่ในประวัติของคุณ</p>
+          <p className="text-sm">Withdraw this application? It will remain in your history.</p>
           <FormError message={error ?? undefined} />
           <div className="flex flex-wrap gap-2">
             <Button
@@ -38,10 +38,10 @@ export function CancelApplication({ applicationId }: { applicationId: string }) 
                 trigger.current?.focus();
               }}
             >
-              กลับ
+              Keep application
             </Button>
             <Button type="submit" variant="secondary" disabled={pending}>
-              {pending ? "กำลังยกเลิก..." : "ยืนยันยกเลิก"}
+              {pending ? "Cancelling..." : "Confirm cancellation"}
             </Button>
           </div>
         </form>
