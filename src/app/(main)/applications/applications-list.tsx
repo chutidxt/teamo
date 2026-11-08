@@ -21,7 +21,16 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZ
 
 export function ApplicationsList({ applications }: { applications: Application[] }) {
   const [filter, setFilter] = useState("All");
+  const activeFilter = useRef<HTMLButtonElement>(null);
+  const previousApplications = useRef(applications);
   const visible = applications.filter((application) => filter === "All" || application.status === filter);
+
+  useEffect(() => {
+    const leftPending = previousApplications.current.some((old) => old.status === "PENDING"
+      && applications.some((application) => application.id === old.id && application.status !== "PENDING"));
+    previousApplications.current = applications;
+    if (filter === "PENDING" && leftPending) activeFilter.current?.focus();
+  }, [applications, filter]);
 
   return (
     <section aria-labelledby="applications-heading" className="flex flex-col gap-6">
@@ -34,7 +43,7 @@ export function ApplicationsList({ applications }: { applications: Application[]
       </header>
       <div role="group" aria-label="Filter applications" className="flex gap-6 overflow-x-auto border-b border-border">
         {filters.map(({ status, label }) => (
-          <button key={status} type="button" aria-pressed={filter === status} onClick={() => setFilter(status)}
+          <button key={status} ref={filter === status ? activeFilter : undefined} type="button" aria-pressed={filter === status} onClick={() => setFilter(status)}
             className={`flex min-h-12 shrink-0 items-center gap-2 border-b-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy ${filter === status ? "border-primary text-navy" : "border-transparent text-gray-text"}`}>
             {label}<span className="text-xs text-gray-text">{status === "All" ? applications.length : applications.filter((application) => application.status === status).length}</span>
           </button>
