@@ -20,3 +20,22 @@ export function toThaiError(error: { message?: string } | null | undefined): str
   if (!error) return "";
   return MESSAGES[error.message ?? ""] ?? "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง";
 }
+
+const ENGLISH_MESSAGES: Record<string, string> = {
+  UNAUTHENTICATED: "Log in to continue.",
+  PROFILE_REQUIRED: "Complete your profile to continue.",
+  FORBIDDEN: "You do not have permission to do this.",
+  NOT_FOUND: "This item is unavailable. Refresh this page to try again.",
+  VALIDATION_ERROR: "Check your information and try again.",
+  PROJECT_NOT_OPEN: "This project is no longer accepting applications.",
+  POSITION_NOT_OPEN: "This position is no longer accepting applications.",
+  POSITION_FULL: "This position is full. Choose another open position.",
+  DEADLINE_PASSED: "The application deadline has passed.",
+  ACTIVE_APPLICATION_EXISTS: "You already have an active application for this project. View it in My Applications.",
+  PREVIOUSLY_REJECTED: "You were previously declined for this position. Choose a different position.",
+};
+
+export function toEnglishError(error: { message?: string } | null | undefined): string {
+  if (!error) return "";
+  return ENGLISH_MESSAGES[error.message ?? ""] ?? "Something went wrong. Please try again.";
+}

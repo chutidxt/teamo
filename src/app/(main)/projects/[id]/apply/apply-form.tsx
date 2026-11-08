@@ -20,18 +20,18 @@ export function ApplyForm({ projectId, positions }: { projectId: string; positio
       }}
     >
       <FormError message={error ?? undefined} />
-      <Field label="ตำแหน่งที่ต้องการสมัคร" htmlFor="apply-position">
+      <Field label="Position" htmlFor="apply-position">
         <Select id="apply-position" name="position" required defaultValue="">
-          <option value="">เลือกตำแหน่ง</option>
+          <option value="">Choose a position</option>
           {positions.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
         </Select>
       </Field>
-      <Field label="ข้อความแนะนำตัว (ไม่บังคับ)" htmlFor="apply-message" hint="เจ้าของโปรเจกต์จะเห็นข้อความนี้ในใบสมัคร">
+      <Field label="Introduction (optional)" htmlFor="apply-message" hint="The project owner will see this introduction with your application.">
         <Textarea id="apply-message" name="message" />
       </Field>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>{pending ? "กำลังส่งใบสมัคร..." : "ส่งใบสมัคร"}</Button>
-        <ButtonLink variant="ghost" href={`/projects/${projectId}`}>กลับไปที่โปรเจกต์</ButtonLink>
+        <Button type="submit" disabled={pending}>{pending ? "Submitting..." : "Submit application"}</Button>
+        <ButtonLink variant="ghost" href={`/projects/${projectId}`}>Back to Project</ButtonLink>
       </div>
     </form>
   );

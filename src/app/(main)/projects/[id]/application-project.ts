@@ -10,10 +10,10 @@ export async function loadApplicationProject(id: string) {
   const supabase = await createClient();
   const [project, positions] = await Promise.all([
     supabase.from("project_summaries")
-      .select("title, description, created_by, project_status, is_past_deadline")
+      .select("title, description, created_by, project_status, is_past_deadline, type_name, deadline, max_members")
       .eq("project_id", id).maybeSingle(),
     supabase.from("position_availability")
-      .select("project_position_id, position_name, position_status, remaining_count")
+      .select("project_position_id, position_name, position_status, remaining_count, required_count, accepted_count")
       .eq("project_id", id).order("position_name"),
   ]);
 
