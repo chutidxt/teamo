@@ -1,0 +1,25 @@
+# Applications integration check
+
+Start the existing `teamo-local` Supabase stack with Docker Desktop running, then run from the repository root:
+
+```sh
+npm run check
+npm run build
+npm run test:applications
+```
+
+The check uses the installed dependencies and a temporary production Next.js server on `127.0.0.1:3012`. That port must be free. It reads local credentials from the Supabase CLI internally; do not copy keys into the script or share them.
+
+It creates three synthetic accounts and one project in the local stack. The applicant completes onboarding with a skill different from the position's preferred skill. Cleanup removes only IDs created by this run, including after a failed assertion. Existing demo accounts and projects are preserved. It does not reset, migrate, or connect to a cloud database.
+
+Coverage includes:
+
+- Login redirects and empty project lists.
+- Applying without preferred skills, blocking duplicate active applications, cancellation and reapplication history.
+- Owner-only decisions, full positions, and required rejection feedback.
+- Accepted applicants appearing in My Projects and the team roster.
+- Excluding pending and rejected applicants from membership and keeping private profile fields out of the public roster.
+
+This is an RPC and server-rendered page check. Browser interactions and Server Actions are checked separately by submitting the Apply form, accepting through Applicant Board, and confirming the applicant's Joined list. It does not replace browser testing.
+
+When changing this flow, also check cancellation and rejection in the browser, and inspect the pages at 375, 768 and 1280 px.
