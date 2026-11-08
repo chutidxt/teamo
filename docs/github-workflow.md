@@ -72,3 +72,7 @@ branch ตามงานที่เริ่มจาก `main` เช่น `
 ค่าที่ต้องตั้งเมื่อเปิดใช้งานได้: target เฉพาะ `main`, enforcement `Active`, bypass ว่าง, บังคับ PR + 1 approval, ยกเลิก approval เก่าเมื่อมี commit เพิ่ม, resolve review threads ก่อน merge, ห้าม force push และลบ `main` ไม่บังคับ CODEOWNERS approval จนมีผู้ review ที่ยืนยันแล้ว และไม่เพิ่ม required check `quality` จน CI รันจริง
 
 ระหว่างรอ ให้ทีมปฏิบัติตาม PR/review ด้วยข้อตกลง; ยังไม่ใช่ข้อบังคับทางเทคนิค
+
+## Automated quality check
+
+The [CI workflow](../.github/workflows/ci.yml) adds the `quality` check for TypeScript and production builds. See [continuous integration](continuous-integration.md) for triggers, scope and troubleshooting. Wait for a successful GitHub run and a supporting repository plan before making it a required status check. Peer approval remains required by the team agreement.
