@@ -1,0 +1,23 @@
+# Applications UI review evidence
+
+Captured from the local application on 9 November 2026 (Bangkok time), using synthetic accounts and projects only. Desktop captures use 1280 × 900; mobile captures use 375 × 812. These fixtures were removed after verification. The screenshots contain no real student data.
+
+- Applicant Board: [desktop](applicant-board-desktop.jpg), [mobile](applicant-board-mobile.jpg).
+- Project Details: [desktop](project-details-desktop.jpg), [mobile](project-details-mobile.jpg).
+- My Projects: [desktop](my-projects-desktop.jpg), [mobile](my-projects-mobile.jpg).
+
+## Review order
+
+1. `codex/applications-restart` → `main`: existing application flow and My Applications.
+2. `codex/applicant-board-ui`: English applicant list, filters and decisions.
+3. `codex/project-details-ui`: project overview, positions, public team roster and English Apply form.
+4. `codex/my-projects-ui`: owned/joined project directory.
+5. `codex/application-flow-check`: repeatable local integration check and this review evidence.
+
+Each later review initially compares against the preceding branch so its diff contains only its own changes. Merge in this order. After the preceding PR reaches `main`, retarget the next PR to `main`, sync it with `main` if needed, and confirm the diff is still scoped before merging. Merging a child PR into its initial branch target would instead add its changes to the parent branch.
+
+## Verification
+
+`npm run check`, `npm run build`, and `npm run test:applications` passed on the complete stack. The browser flow also passed: Apply form → Pending application → owner acceptance → Joined project and accepted team roster. Filters, empty states, owner-only controls and layouts at 375, 768 and 1280 px were checked during implementation.
+
+The automated check uses RPC calls and server-rendered pages; it does not automate browser interactions. See [the integration check guide](../../testing-applications.md) for prerequisites and repeatable commands.
