@@ -35,7 +35,7 @@ supabase/
 
 **อ่านข้อมูล:** `page.tsx` (Server Component) เรียก `createClient()` จาก `@/lib/supabase/server` แล้ว query ตารางหรือ view → Supabase ตรวจสิทธิ์ด้วย RLS → ส่งข้อมูลกลับมาเป็น HTML
 
-**บันทึกข้อมูล:** ฟอร์มส่งไป Server Action (`actions.ts`) → เรียก `supabase.rpc(...)` หรือ insert/update ที่ RLS อนุญาต → ถ้าผิดกฎจะได้รหัส error กลับมา แปลเป็นภาษาไทยด้วย `toThaiError()`
+**บันทึกข้อมูล:** ฟอร์มส่งไป Server Action (`actions.ts`) → เรียก `supabase.rpc(...)` หรือ insert/update ที่ RLS อนุญาต → ถ้าผิดกฎจะได้รหัส error กลับมา แปลเป็นข้อความภาษาอังกฤษด้วยฟังก์ชันใน `src/lib/errors.ts`
 
 **สิทธิ์การเข้าหน้า:**
 - ยังไม่ login → `proxy.ts` ส่งไป `/login`

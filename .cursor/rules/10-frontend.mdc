@@ -10,7 +10,7 @@ alwaysApply: false
 - Prefer Server Components; use Client Components only for browser state/events.
 - Follow `docs/design-system.md`. Reuse `src/components/ui` and color classes from `src/app/globals.css`.
 - Do not add one-off colors, radii, spacing scales, or shadows.
-- Show errors with `toThaiError()` from `src/lib/errors.ts`.
+- UI text and error messages are in English. Show errors through the helper in `src/lib/errors.ts`, never raw `error.message`.
 - Design loading, empty, error, disabled, and success states.
 - Keep keyboard access, focus visibility, semantic HTML, and 44px touch targets.
 - Test layouts at 375px, 768px, and 1280px.

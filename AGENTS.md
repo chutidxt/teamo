@@ -33,7 +33,7 @@ Read `docs/product-scope.md`, `docs/architecture.md`, and the relevant files bef
 - Read data with `createClient()` from `@/lib/supabase/server`. Write through Server Actions (`actions.ts`) or the RPC functions in `docs/data-contract.md`.
 - Pages under `src/app/(main)/` already require a profile via `requireProfile()` in the layout.
 - Reuse `src/components/ui` and the color classes from `globals.css`; never hardcode hex colors.
-- Show errors to users with `toThaiError()` from `@/lib/errors`, never raw `error.message`.
+- UI text, including error messages, is in English. Show errors to users through the helper in `@/lib/errors`, never raw `error.message`.
 - File names use kebab-case (`project-card.tsx`); component names use PascalCase.
 - Enforce authorization in Supabase RLS or database functions, not only in the UI.
 - Schema changes: add a new migration (never edit merged ones), then run `npm run db:reset` and `npm run db:types`.
