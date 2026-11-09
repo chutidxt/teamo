@@ -20,6 +20,3 @@ export async function loadApplicationProject(id: string) {
   return { project: project.data, positions: positions.data };
 }
 
-export function isOpenPosition(position: { position_status: string | null; remaining_count: number | null }) {
-  return position.position_status === "OPEN" && (position.remaining_count ?? 0) > 0;
-}

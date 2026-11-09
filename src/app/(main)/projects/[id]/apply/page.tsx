@@ -1,7 +1,8 @@
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
-import { isOpenPosition, loadApplicationProject } from "../application-project";
+import { isOpenPosition } from "@/lib/project-display";
+import { loadApplicationProject } from "../application-project";
 import { ApplyForm } from "./apply-form";
 
 export default async function ApplyPage({ params }: { params: Promise<{ id: string }> }) {
