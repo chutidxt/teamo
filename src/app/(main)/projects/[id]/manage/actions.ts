@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth";
 import { toThaiError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
-import { isUuid } from "../application-project";
+import { isUuid } from "@/lib/validation";
 
 export async function decideApplication(
   projectId: string,
