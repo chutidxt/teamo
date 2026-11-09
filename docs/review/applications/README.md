@@ -24,3 +24,11 @@ Each later review initially compares against the preceding branch so its diff co
 The automated check uses RPC calls and server-rendered pages; it does not automate browser interactions. See [the integration check guide](../../testing-applications.md) for prerequisites and repeatable commands.
 
 During final review, cancellation in the Pending filter was found to leave focus on the page body. The fix was verified in the browser: focus now returns to Pending, while cancellation under All keeps focus on the row's View Details control. [Keyboard focus evidence](cancellation-focus.jpg) uses synthetic local data.
+
+## Shared component refactor
+
+The active application branches now reuse `FilterTabs`, `InitialsAvatar`, and `PageHeader`, along with shared UUID validation, English application formatting and project recruitment display logic. Each feature keeps its own data filtering, authorization and focus recovery. No dependency or database contract changed.
+
+Every updated application branch passed TypeScript and production build checks. The complete stack also passed `test:shared`, `test:applications`, and browser cancellation/reapplication, Accept/Reject, capacity and focus checks. My Applications, Applicant Board, Project Details and My Projects were compared against the pre-refactor build using the same synthetic data: visible text and heading/button/avatar geometry matched at 375, 768 and 1280 px.
+
+Changes were propagated through the existing branch stack using normal merges. The independent CI branch contains no repeated feature code requiring this extraction and remains unchanged.
