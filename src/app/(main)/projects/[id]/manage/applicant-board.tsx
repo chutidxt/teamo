@@ -5,6 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/state";
+import { FilterTabs } from "@/components/ui/filter-tabs";
+import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { applicationDateFormat, applicationStatusLabels } from "@/lib/application-display";
 import { DecisionForm } from "./decision-form";
 
@@ -14,7 +16,7 @@ type Applicant = {
   contact: string | null; feedback: string | null; skills: { name: string; level: string }[];
 };
 type Position = { project_position_id: string | null; position_name: string | null; remaining_count: number | null };
-const statuses = ["All", "PENDING", "ACCEPTED", "REJECTED", "CANCELLED"];
+const statuses = ["All", ...Object.keys(applicationStatusLabels)];
 
 export function ApplicantBoard({ projectId, applications, positions, canDecide }: {
   projectId: string; applications: Applicant[]; positions: Position[]; canDecide: boolean;
@@ -52,14 +54,10 @@ export function ApplicantBoard({ projectId, applications, positions, canDecide }
         </div>
       </div>
       {!canDecide && <p className="border-l-2 border-border pl-4 text-sm text-gray-text">This project has ended. Applications are available for reference; decisions are closed.</p>}
-      <div role="group" aria-label="Filter applicants by status" className="flex flex-wrap gap-x-6 border-b border-border">
-        {statuses.map((value) => (
-          <button key={value} ref={status === value ? activeFilter : undefined} type="button" aria-pressed={status === value} onClick={() => setStatus(value)}
-            className={`flex min-h-12 items-center gap-2 border-b-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy ${status === value ? "border-primary text-navy" : "border-transparent text-gray-text"}`}>
-            {value === "All" ? "All" : applicationStatusLabels[value]}<span className="text-xs text-gray-text">{value === "All" ? forPosition.length : forPosition.filter((applicant) => applicant.status === value).length}</span>
-          </button>
-        ))}
-      </div>
+      <FilterTabs label="Filter applicants by status" value={status} onChange={setStatus}
+        options={statuses.map((value) => ({ value, label: value === "All" ? "All" : applicationStatusLabels[value],
+          count: value === "All" ? forPosition.length : forPosition.filter((applicant) => applicant.status === value).length,
+          ref: status === value ? activeFilter : undefined }))} />
       <div className="flex flex-wrap justify-between gap-2 text-sm text-gray-text">
         <p role="status" aria-atomic="true">Showing {visible.length} {visible.length === 1 ? "application" : "applications"} · {status === "All" ? "All statuses" : applicationStatusLabels[status]}</p>
         {selectedPosition && <p>{selectedPosition.remaining_count ?? 0} seats remaining for {selectedPosition.position_name}</p>}
@@ -90,14 +88,13 @@ function ApplicantRow({ applicant, position, projectId, canDecide }: {
     if (previousStatus.current === "PENDING" && applicant.status !== "PENDING") toggle.current?.focus();
     previousStatus.current = applicant.status;
   }, [applicant.status]);
-  const initials = applicant.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
   const remaining = position?.remaining_count ?? 0;
   const tone = applicant.status === "ACCEPTED" ? "success" : applicant.status === "REJECTED" ? "danger" : "neutral";
 
   return (
     <li className="min-w-0 rounded-xl border border-border bg-pure-white p-5 md:p-6">
       <div className="flex flex-wrap items-center gap-4">
-        <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-soft-peach text-sm font-bold">{initials}</span>
+        <InitialsAvatar name={applicant.name} className="size-12 rounded-full bg-soft-peach text-sm font-bold" />
         <div className="min-w-0 flex-1 basis-44">
           <h2 className="wrap-break-word text-lg font-semibold">{applicant.name}</h2>
           <p className="mt-1 text-sm text-gray-text">Position: {position?.position_name ?? "Unavailable"}</p>

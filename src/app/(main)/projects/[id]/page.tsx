@@ -6,12 +6,9 @@ import { EmptyState, LoadingState } from "@/components/ui/state";
 import { applicationDateFormat } from "@/lib/application-display";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { isOpenPosition, loadApplicationProject } from "./application-project";
+import { getProjectRecruitment, isOpenPosition } from "@/lib/project-display";
+import { loadApplicationProject } from "./application-project";
 import { ProjectMembers } from "./project-members";
-
-const projectStatusLabels: Record<string, string> = {
-  OPEN: "Recruiting", CLOSED: "Recruitment closed", COMPLETED: "Completed", CANCELLED: "Cancelled",
-};
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const userId = await requireUser();
@@ -37,16 +34,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   ]));
   const active = myApplications?.data?.find(({ application_status }) => application_status === "PENDING" || application_status === "ACCEPTED");
   const rejectedPositions = new Set(myApplications?.data?.filter(({ application_status }) => application_status === "REJECTED").map(({ project_position_id }) => project_position_id));
-  const isAccepting = project.project_status === "OPEN" && !project.is_past_deadline;
-  const openPositions = positions.filter(isOpenPosition);
+  const { isAccepting, openPositions, allFilled, recruiting, label: statusLabel } = getProjectRecruitment(project, positions);
   const canApply = isAccepting && !isOwner && !active && !myApplications?.error
     && openPositions.some((position) => position.project_position_id && !rejectedPositions.has(position.project_position_id));
-  const displayStatus = project.project_status === "OPEN" && project.is_past_deadline ? "CLOSED" : project.project_status;
-  const allFilled = positions.length > 0 && positions.every((position) => (position.remaining_count ?? 0) === 0);
-  const recruiting = isAccepting && openPositions.length > 0;
-  const statusLabel = displayStatus === "OPEN"
-    ? allFilled ? "All positions filled" : recruiting ? "Recruiting" : "No open positions"
-    : projectStatusLabels[displayStatus ?? ""] ?? "Status unavailable";
 
   return (
     <section className="flex flex-col gap-8">

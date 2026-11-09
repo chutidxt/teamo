@@ -3,11 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { isUuid } from "@/lib/validation";
 
 export async function cancelApplication(applicationId: string, _previousError: string | null): Promise<string | null> {
   await requireUser();
 
-  if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(applicationId)) {
+  if (!isUuid(applicationId)) {
     return "Application not found. Refresh this page and try again.";
   }
 
