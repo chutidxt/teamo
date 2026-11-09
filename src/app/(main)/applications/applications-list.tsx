@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/ui/state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { PageHeader } from "@/components/ui/page-header";
+import { applicationDateFormat as dateFormat, applicationStatusLabels } from "@/lib/application-display";
 import { CancelApplication } from "./cancel-application";
 
 type Application = {
@@ -15,12 +16,8 @@ type Application = {
 };
 const filters = [
   { status: "All", label: "All" },
-  { status: "PENDING", label: "Pending" },
-  { status: "ACCEPTED", label: "Accepted" },
-  { status: "REJECTED", label: "Rejected" },
-  { status: "CANCELLED", label: "Cancelled" },
+  ...Object.entries(applicationStatusLabels).map(([status, label]) => ({ status, label })),
 ];
-const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Bangkok" });
 
 export function ApplicationsList({ applications }: { applications: Application[] }) {
   const [filter, setFilter] = useState("All");
