@@ -1,9 +1,6 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-
-export function isUuid(value: string) {
-  return /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(value);
-}
+import { isUuid } from "@/lib/validation";
 
 export async function loadApplicationProject(id: string) {
   if (!isUuid(id)) notFound();
@@ -21,8 +18,4 @@ export async function loadApplicationProject(id: string) {
   if (!project.data) notFound();
 
   return { project: project.data, positions: positions.data };
-}
-
-export function isOpenPosition(position: { position_status: string | null; remaining_count: number | null }) {
-  return position.position_status === "OPEN" && (position.remaining_count ?? 0) > 0;
 }

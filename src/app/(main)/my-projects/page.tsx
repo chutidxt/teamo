@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { getProjectRecruitment } from "@/lib/project-display";
 import { ProjectsList } from "./projects-list";
 
 export default async function MyProjectsPage() {
@@ -31,10 +32,7 @@ export default async function MyProjectsPage() {
     if (!project.project_id) return [];
     const membership = byProject.get(project.project_id);
     const positions = availability?.data?.filter((position) => position.project_id === project.project_id) ?? [];
-    const open = positions.some((position) => position.position_status === "OPEN" && (position.remaining_count ?? 0) > 0);
-    const filled = positions.length > 0 && positions.every((position) => (position.remaining_count ?? 0) === 0);
-    const status = project.project_status === "OPEN" && project.is_past_deadline ? "CLOSED" : project.project_status;
-    const labels: Record<string, string> = { CLOSED: "Recruitment closed", COMPLETED: "Completed", CANCELLED: "Cancelled" };
+    const recruitment = getProjectRecruitment(project, positions);
     return [{
       id: project.project_id,
       title: project.title ?? "Untitled project",
@@ -43,8 +41,8 @@ export default async function MyProjectsPage() {
       type: project.type_name ?? "Project",
       members: positions.reduce((count, position) => count + (position.accepted_count ?? 0), 0),
       capacity: project.max_members,
-      status: status === "OPEN" ? filled ? "All positions filled" : open ? "Recruiting" : "No open positions" : labels[status ?? ""] ?? "Status unavailable",
-      recruiting: status === "OPEN" && open,
+      status: recruitment.label,
+      recruiting: recruitment.recruiting,
     }];
   })} />;
 }
