@@ -10,8 +10,7 @@ function decisionError(error: { message: string }) {
     case "APPLICATION_NOT_PENDING": return "This application has already been processed. Refresh to see its latest status.";
     case "POSITION_FULL": return "This position is full. Refresh to see the latest availability.";
     case "PROJECT_NOT_OPEN": return "This project has ended and no longer accepts decisions.";
-    case "NOT_FOUND":
-    case "FORBIDDEN": return "Application not found or you do not have permission to review it.";
+    case "NOT_FOUND": return "Application not found or you do not have permission to review it.";
     default: return "Could not save your decision. Please try again.";
   }
 }
