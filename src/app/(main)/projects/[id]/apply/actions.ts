@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { toEnglishError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
-import { isUuid } from "../application-project";
+import { isUuid } from "@/lib/validation";
 
 export async function submitApplication(projectId: string, _error: string | null, form: FormData): Promise<string | null> {
   await requireProfile();
