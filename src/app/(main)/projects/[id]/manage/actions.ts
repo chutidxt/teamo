@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { isUuid } from "../application-project";
+import { isUuid } from "@/lib/validation";
 
 function decisionError(error: { message: string }) {
   switch (error.message) {

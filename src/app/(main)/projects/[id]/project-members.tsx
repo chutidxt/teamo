@@ -2,6 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/state";
 import { createClient } from "@/lib/supabase/server";
+import { InitialsAvatar } from "@/components/ui/initials-avatar";
 
 export async function ProjectMembers({ projectId, maxMembers }: { projectId: string; maxMembers: number | null }) {
   const supabase = await createClient();
@@ -29,10 +30,9 @@ export async function ProjectMembers({ projectId, maxMembers }: { projectId: str
             {members.map((member) => {
               const profile = byUser.get(member.user_id);
               const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || "Team member";
-              const initials = name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
               return (
                 <li key={member.application_id} className="flex min-w-0 items-start gap-3 py-4">
-                  <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gray-bg text-xs font-semibold">{initials}</span>
+                  <InitialsAvatar name={name} className="size-10 rounded-full bg-gray-bg text-xs font-semibold" />
                   <div className="min-w-0 flex-1">
                     <h3 className="wrap-break-word text-sm font-semibold">{name}</h3>
                     <p className="mt-1 wrap-break-word text-xs leading-5 text-gray-text">Position: {member.position_name ?? "Not specified"}</p>
