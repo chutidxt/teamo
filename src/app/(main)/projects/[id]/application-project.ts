@@ -19,4 +19,3 @@ export async function loadApplicationProject(id: string) {
 
   return { project: project.data, positions: positions.data };
 }
-
