@@ -4,6 +4,9 @@ import { useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/state";
+import { FilterTabs } from "@/components/ui/filter-tabs";
+import { InitialsAvatar } from "@/components/ui/initials-avatar";
+import { PageHeader } from "@/components/ui/page-header";
 
 type Project = {
   id: string; title: string; position: string; owned: boolean; type: string;
@@ -22,21 +25,12 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
 
   return (
     <section aria-labelledby="my-projects-heading" className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 id="my-projects-heading" className="text-3xl font-bold tracking-tight md:text-4xl">My Projects</h1>
-          <p className="mt-3 text-gray-text">Your work, your teams, all in one place.</p>
-        </div>
+      <PageHeader headingId="my-projects-heading" title="My Projects" description="Your work, your teams, all in one place.">
         <p className="text-sm text-gray-text">{projects.length} {projects.length === 1 ? "project" : "projects"}</p>
-      </header>
-      <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-x-6 border-b border-border">
-        {filters.map(({ value, label }) => (
-          <button key={value} ref={value === "all" ? allButton : undefined} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
-            className={`flex min-h-12 items-center gap-2 border-b-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy ${filter === value ? "border-primary text-navy" : "border-transparent text-gray-text"}`}>
-            {label}<span className="text-xs text-gray-text">{value === "all" ? projects.length : projects.filter((project) => project.owned === (value === "owned")).length}</span>
-          </button>
-        ))}
-      </div>
+      </PageHeader>
+      <FilterTabs label="Filter projects" value={filter} onChange={setFilter}
+        options={filters.map(({ value, label }) => ({ value, label, count: value === "all" ? projects.length : projects.filter((project) => project.owned === (value === "owned")).length,
+          ref: value === "all" ? allButton : undefined }))} />
       <p role="status" aria-atomic="true" className="text-sm text-gray-text">Showing {visible.length} {visible.length === 1 ? "project" : "projects"} · {filters.find(({ value }) => value === filter)?.label}</p>
       {visible.length === 0 ? (
         <EmptyState title={projects.length === 0 ? "No projects yet" : filter === "owned" ? "No projects owned by you" : "No joined projects yet"}
@@ -45,10 +39,9 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
       ) : (
         <ul className="divide-y divide-border border-b border-border">
           {visible.map((project) => {
-            const initials = project.title.replace(/^\[DEMO\]\s*/i, "").split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
             return (
               <li key={project.id} className="flex min-w-0 flex-wrap items-center gap-4 py-6 md:gap-5 md:py-7">
-                <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-soft-peach text-sm font-bold md:size-14">{initials}</span>
+                <InitialsAvatar name={project.title.replace(/^\[DEMO\]\s*/i, "")} className="size-12 rounded-xl bg-soft-peach text-sm font-bold md:size-14" />
                 <div className="min-w-0 flex-1 basis-52">
                   <h2 className="wrap-break-word text-lg font-semibold">{project.title}</h2>
                   <p className="mt-1 wrap-break-word text-sm text-gray-text">Position: {project.position}</p>
