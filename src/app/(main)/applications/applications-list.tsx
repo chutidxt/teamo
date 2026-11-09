@@ -4,6 +4,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/state";
+import { FilterTabs } from "@/components/ui/filter-tabs";
+import { InitialsAvatar } from "@/components/ui/initials-avatar";
+import { PageHeader } from "@/components/ui/page-header";
 import { CancelApplication } from "./cancel-application";
 
 type Application = {
@@ -25,21 +28,11 @@ export function ApplicationsList({ applications }: { applications: Application[]
 
   return (
     <section aria-labelledby="applications-heading" className="flex flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 id="applications-heading" className="text-3xl font-bold tracking-tight md:text-4xl">My Applications</h1>
-          <p className="mt-3 text-gray-text">Keep track of your next team, from first hello to accepted.</p>
-        </div>
+      <PageHeader headingId="applications-heading" title="My Applications" description="Keep track of your next team, from first hello to accepted.">
         <p className="text-sm text-gray-text">{applications.length} {applications.length === 1 ? "application" : "applications"}</p>
-      </header>
-      <div role="group" aria-label="Filter applications" className="flex gap-6 overflow-x-auto border-b border-border">
-        {filters.map(({ status, label }) => (
-          <button key={status} type="button" aria-pressed={filter === status} onClick={() => setFilter(status)}
-            className={`flex min-h-12 shrink-0 items-center gap-2 border-b-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-navy ${filter === status ? "border-primary text-navy" : "border-transparent text-gray-text"}`}>
-            {label}<span className="text-xs text-gray-text">{status === "All" ? applications.length : applications.filter((application) => application.status === status).length}</span>
-          </button>
-        ))}
-      </div>
+      </PageHeader>
+      <FilterTabs label="Filter applications" value={filter} onChange={setFilter} wrap={false}
+        options={filters.map(({ status, label }) => ({ value: status, label, count: status === "All" ? applications.length : applications.filter((application) => application.status === status).length }))} />
       <span role="status" aria-live="polite" className="sr-only">{visible.length} {visible.length === 1 ? "application" : "applications"} shown. Filter: {filters.find(({ status }) => status === filter)?.label}.</span>
       {visible.length === 0 ? (
         <EmptyState title={applications.length ? "No applications with this status" : "No applications yet"}
@@ -62,12 +55,11 @@ function ApplicationCard({ application }: { application: Application }) {
   }, [application.status]);
   const label = filters.find(({ status }) => status === application.status)?.label ?? "Unknown status";
   const tone = application.status === "ACCEPTED" ? "success" : application.status === "REJECTED" ? "danger" : "neutral";
-  const initials = application.title.replace(/^\[DEMO\]\s*/i, "").split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
 
   return (
     <li className="min-w-0 rounded-xl border border-border bg-pure-white p-5 md:px-6">
       <div className="flex flex-wrap items-center gap-4">
-        <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-soft-peach text-sm font-bold">{initials}</span>
+        <InitialsAvatar name={application.title.replace(/^\[DEMO\]\s*/i, "")} className="size-12 rounded-xl bg-soft-peach text-sm font-bold" />
         <div className="min-w-0 flex-1 basis-44">
           <h2 className="wrap-break-word text-lg font-semibold">{application.title}</h2>
           <p className="mt-1 text-sm text-gray-text">Position: {application.position}</p>
