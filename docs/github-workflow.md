@@ -7,7 +7,7 @@
 ## Branch and PR
 
 - `main` เก็บฉบับที่ทีมตรวจแล้วตาม phase ปัจจุบัน; ตอนนี้เป็นเอกสาร และงานปกติห้าม push ตรง
-- branch ตามงาน: `feat/...`, `fix/...`, `docs/...`, `chore/...`; branch ส่วนตัวที่สร้างไว้ใช้ `codex/...`
+- branch ตามงาน: `feat/...`, `fix/...`, `docs/...`, `chore/...`; branch ส่วนตัวที่สร้างไว้ใช้ `max`, `bigc`, `opal`
 - PR ทำเรื่องเดียว เชื่อม issue และต้องผ่าน CI เมื่อทีมตั้งค่าระบบตรวจโค้ดแล้ว
 - งาน UI แนบภาพ desktop/mobile
 - งาน schema อธิบาย migration, RLS และวิธี rollback
@@ -15,9 +15,9 @@
 
 ## Branch สำหรับทีม
 
-- Max (`chutidxt`): `codex/max`
-- BigC (`Tobiyoshi`): `codex/bigc`
-- Opal (`orporpanggg`): `codex/opal`
+- Max (`chutidxt`): `max`
+- BigC (`Tobiyoshi`): `bigc`
+- Opal (`orporpanggg`): `opal`
 
 ทั้งสาม branch เริ่มจาก `main` ฉบับเอกสารเดียวกัน งานเตรียมส่วนที่ 1–3 อยู่ใน [คู่มือเริ่มงานทีม](team-start.md) เจ้าของจะระบุเองว่าใครรับส่วนไหน จึงยังไม่ตั้ง assignee ของงานฟีเจอร์ ชื่อ branch ไม่ได้ให้สิทธิ์เข้าถึง repository; BigC ยังต้องรับคำเชิญก่อนใช้งาน
 
@@ -32,7 +32,7 @@ cd teamo
 
 ```sh
 git fetch origin
-git switch codex/max
+git switch max
 git merge origin/main
 ```
 
@@ -42,14 +42,14 @@ git merge origin/main
 git status
 git add <file-path>
 git commit -m "docs: describe the change"
-git push origin codex/max
+git push origin max
 ```
 
 เปิด Pull Request จาก branch ของตนเองเข้า `main` เชื่อม Issue และให้เพื่อน review อย่างน้อย 1 คนก่อน merge หลัง merge ให้ทุกคนดึง `main` ล่าสุดด้วยขั้นตอนข้างต้น หากมี conflict ให้แก้และตรวจร่วมกับเจ้าของส่วนก่อนส่งต่อ เมื่อใช้ branch ส่วนตัวต่อเนื่อง ให้ใช้ merge commit สำหรับ PR เหล่านี้เพื่อให้ประวัติของ branch กับ `main` เชื่อมกัน; squash merge ใช้กับ branch แยกตามงานที่เลิกใช้หลัง merge
 
 การ sync ฉบับเอกสารและการจัดงานทีมขึ้น `main` โดยตรงเป็นข้อยกเว้นตามคำสั่งเจ้าของ repository งานถัดไปใช้ Pull Request ตามกติกาปกติ
 
-branch ตามงานที่เริ่มจาก `main` เช่น `docs/max/10-profile-flow` ให้ใช้ squash merge แล้วเลิกใช้ branch นั้น ส่วน branch `codex/max`, `codex/bigc`, `codex/opal` ที่ใช้ต่อเนื่องให้ใช้ merge commit และไม่ลบอัตโนมัติ ห้าม squash แล้วนำ branch เดิมกลับมาส่งงานซ้ำโดยไม่จัดประวัติใหม่
+branch ตามงานที่เริ่มจาก `main` เช่น `docs/max/10-profile-flow` ให้ใช้ squash merge แล้วเลิกใช้ branch นั้น ส่วน branch `max`, `bigc`, `opal` ที่ใช้ต่อเนื่องให้ใช้ merge commit และไม่ลบอัตโนมัติ ห้าม squash แล้วนำ branch เดิมกลับมาส่งงานซ้ำโดยไม่จัดประวัติใหม่
 
 ## Repository settings checklist
 

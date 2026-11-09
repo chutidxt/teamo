@@ -8,9 +8,9 @@
 
 เจ้าของยืนยันบัญชีสมาชิกแล้ว แต่จะระบุเองว่าใครรับงานส่วนที่ 1–3 จึงยังไม่จับคู่ชื่อกับงานหรือผู้ review ทุกคนทำทั้ง UI, logic, สิทธิ์และ tests ของส่วนตนตาม [แผนแบ่งงาน](../CONTRIBUTING.md)
 
-- **Max** — เจ้าของ repo `chutidxt`, branch `codex/max`
-- **BigC** — `Tobiyoshi`, branch `codex/bigc`
-- **Opal** — `orporpanggg`, branch `codex/opal`
+- **Max** — เจ้าของ repo `chutidxt`, branch `max`
+- **BigC** — `Tobiyoshi`, branch `bigc`
+- **Opal** — `orporpanggg`, branch `opal`
 
 - **ส่วนที่ 1 บัญชี/โปรไฟล์/ค้นหา** — งานแรก [#10](https://github.com/chutidxt/teamo/issues/10)
 - **ส่วนที่ 2 โปรเจกต์/ตำแหน่ง** — งานแรก [#11](https://github.com/chutidxt/teamo/issues/11)
