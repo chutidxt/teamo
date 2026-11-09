@@ -1,33 +1,54 @@
 # Architecture
 
-## สถานะ
+## ภาพรวม
 
-เอกสารนี้เป็นแนวทางสำหรับเริ่มพัฒนา เจ้าของมอบหมายงานตั้ง Supabase local ผ่าน Docker แล้วเมื่อ 15 ตุลาคม 2026 จึงมี config/CLI กลางตาม [คู่มือ local](local-development.md) ฐานข้อมูลสร้างแล้วเมื่อ 4 พฤศจิกายน 2026 (10 ตาราง, RLS, views และฟังก์ชันใน `supabase/migrations/`) ยังไม่มีโค้ดแอป Next.js
+```text
+Browser → Next.js (src/) → Supabase API → RLS + database functions → 10 ตาราง
+```
 
-## Technology baseline
+- **Next.js 16 (App Router) + TypeScript + Tailwind CSS 4** ทำหน้าเว็บ ดึงข้อมูลฝั่ง server และรับฟอร์มผ่าน Server Actions
+- **Supabase** เป็นทั้งฐานข้อมูล (Postgres), ระบบ login (Auth) และ API ที่สร้างจากตารางอัตโนมัติ
+- **กฎทางธุรกิจและสิทธิ์อยู่ในฐานข้อมูล** (RLS, triggers, database functions) หน้าเว็บจึงข้ามกฎไม่ได้ การนับที่นั่งและการ Accept อยู่ใน transaction เดียว
 
-- Next.js App Router + strict TypeScript
-- Tailwind CSS และ UI components ที่ใช้ร่วมกัน
-- Supabase Postgres, Auth, Row Level Security และ database functions
-- Business-rule tests และ GitHub Actions เมื่อเริ่มมีโค้ด
+ไม่มี backend server แยก และไม่ต้องเขียน API เอง
 
-โครง local ใช้ Node.js 24 (อ้างอิง 24.18.0), Supabase CLI 2.121.0 และ Postgres 17 ตาม package/config ที่ commit ส่วน dependencies/scripts ของแอปและ CI จะกำหนดในงานตั้ง Next.js ที่มอบหมายภายหลัง
+## โครงสร้างไฟล์
 
-## Boundaries
+```text
+src/
+├── proxy.ts            ต่ออายุ session และส่งคนที่ยังไม่ login ไป /login
+├── app/                หน้าเว็บ (ชื่อโฟลเดอร์ = URL)
+│   ├── (auth)/         login, signup, forgot/reset password, onboarding
+│   ├── (main)/         หน้าหลักที่มี Navbar และต้องมีโปรไฟล์แล้ว
+│   └── auth/callback/  รับลิงก์จากอีเมล
+├── components/ui/      ปุ่ม การ์ด badge ช่องกรอก
+├── components/layout/  navbar, โลโก้
+├── lib/supabase/       ตัวเชื่อม Supabase ฝั่ง server และ browser
+├── lib/                auth helpers, แปล error (errors.ts), ตัวช่วย className (cn.ts)
+└── types/              database.ts (สร้างอัตโนมัติ) และ app.ts
+supabase/
+├── migrations/         schema, กฎ, สิทธิ์, ฟังก์ชัน
+└── seed.sql            ข้อมูลกลาง
+```
 
-หน้าเว็บ → application logic → Supabase → RLS/database functions → 10 public tables
+## การทำงานของหน้าเว็บ
 
-ใช้ Server Component เป็นค่าเริ่มต้น อ่านข้อมูลใกล้ route ที่ใช้ และตรวจสิทธิ์ในฐานข้อมูล การนับที่นั่งและการ Accept ต้องอยู่ใน transaction เดียว
+**อ่านข้อมูล:** `page.tsx` (Server Component) เรียก `createClient()` จาก `@/lib/supabase/server` แล้ว query ตารางหรือ view → Supabase ตรวจสิทธิ์ด้วย RLS → ส่งข้อมูลกลับมาเป็น HTML
+
+**บันทึกข้อมูล:** ฟอร์มส่งไป Server Action (`actions.ts`) → เรียก `supabase.rpc(...)` หรือ insert/update ที่ RLS อนุญาต → ถ้าผิดกฎจะได้รหัส error กลับมา แปลเป็นภาษาไทยด้วย `toThaiError()`
+
+**สิทธิ์การเข้าหน้า:**
+- ยังไม่ login → `proxy.ts` ส่งไป `/login`
+- login แล้วแต่ยังไม่มีโปรไฟล์ → `(main)/layout.tsx` ส่งไป `/onboarding`
 
 ## Source of truth
 
-- Product rules: `docs/product-scope.md` และ `docs/open-decisions.md`
-- Requirement ต้นทาง: `docs/reference/TEAMO_PROJECT_CONTEXT.md`
-- UI direction: `docs/design-system.md`
-- ชื่อข้อมูลและจุดส่งต่อระหว่างส่วน: [data-contract.md](data-contract.md); ใช้ [mock-data.json](mock-data.json) สำหรับพัฒนาหน้าจอคู่ขนานก่อนเชื่อมข้อมูลจริง
+- Schema และกฎ: `supabase/migrations/` (ถ้าเอกสารไม่ตรง ให้เชื่อ migration)
+- ชื่อข้อมูล, views, ฟังก์ชัน, รหัส error: [data-contract.md](data-contract.md)
+- กฎของผลิตภัณฑ์: [product-scope.md](product-scope.md) และ [open-decisions.md](open-decisions.md)
+- หน้าตา: [design-system.md](design-system.md) และ `src/app/globals.css`
+- ข้อมูลตัวอย่างสำหรับทำหน้าจอ: [mock-data.json](mock-data.json)
 
-เมื่อเริ่ม implementation ให้ใช้ SQL migrations ใน `supabase/migrations` เป็นต้นทาง schema (มี SQL แล้ว), `src/app/globals.css` สำหรับ tokens, `src/components/ui` สำหรับ UI กลาง และ `src/types/database.ts` สำหรับ generated database types เส้นทาง `src/` เหล่านี้ยังไม่มีในโฟลเดอร์ปัจจุบัน
+## Environment
 
-## Environment strategy
-
-นักพัฒนาใช้ stack `teamo-local` ผ่านคำสั่งใน [คู่มือ local](local-development.md) โดยข้อมูลแต่ละเครื่องแยกกันและใช้ migrations ชุดเดียวกันเมื่อมี schema จริง การใช้ remote project ให้ทีมตกลงร่วมกันและแยก Development/Production ก่อนขึ้นระบบจริง ห้ามใช้ production data ในเครื่องและห้ามให้ service-role key กับ browser
+แต่ละคนรัน Supabase บนเครื่องตัวเองผ่าน Docker ตาม [คู่มือ local](local-development.md) ข้อมูลแต่ละเครื่องแยกกัน แต่ใช้ migrations ชุดเดียวกัน ถ้าจะขึ้น Supabase cloud ให้ทีมตกลงกันก่อน และห้ามใช้ secret/service-role key ในหน้าเว็บ

@@ -6,7 +6,7 @@
 
 ## Tokens
 
-เมื่อเริ่มงาน UI ให้กำหนดสีเป็นตัวแปรกลางใน `src/app/globals.css` และ components ใน `src/components/ui` ก่อนเอาไปใช้ ห้ามใส่ hex color หรือ shadow ตรง ๆ ในหน้าฟีเจอร์
+สีกำหนดไว้ใน `src/app/globals.css` ใช้ผ่าน class ของ Tailwind เช่น `bg-primary`, `text-navy`, `border-border` ห้ามใส่ hex color หรือ shadow ตรง ๆ ในหน้าฟีเจอร์
 
 ### สีหลักของเว็บไซต์ (พื้นหลัง)
 
@@ -37,7 +37,8 @@
 ### อื่น ๆ
 
 - Radius: ใช้ `rounded-md`, `rounded-lg`, `rounded-xl`
-- Typography: IBM Plex Sans Thai สำหรับเนื้อหา; Manrope สำหรับคำสั้น/หัวเรื่องละติน
+- Typography: Inter (ตัวอังกฤษ) + Noto Sans Thai (ตัวไทย) ตั้งไว้ทั้งเว็บใน `src/app/layout.tsx` แล้ว
+- โลโก้: `<Logo />` (ตัว T + TEAMO) และ `<LogoMark />` (ตัว T อย่างเดียว) ใน `src/components/layout/logo.tsx` เป็น SVG ที่ใช้สีจาก `globals.css`
 
 ## Component rules
 

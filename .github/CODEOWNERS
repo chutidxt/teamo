@@ -1,7 +1,5 @@
-# Default reviewers with confirmed write access: Max and Opal.
-# BigC (@Tobiyoshi) will be added after accepting the invitation.
-# Feature ownership will be split after the owner assigns the work.
-* @chutidxt @orporpanggg
+# ทุกคนเป็น reviewer ของทุกไฟล์
+* @chutidxt @orporpanggg @Tobiyoshi
 
-# Keep repository policy and automation changes under the repository owner.
+# การตั้งค่า GitHub ให้ Max ดูแล
 /.github/ @chutidxt
