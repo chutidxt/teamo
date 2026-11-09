@@ -4,11 +4,12 @@ Start the existing `teamo-local` Supabase stack with Docker Desktop running, the
 
 ```sh
 npm run check
+npm run test:shared
 npm run build
 npm run test:applications
 ```
 
-The check uses the installed dependencies and a temporary production Next.js server on `127.0.0.1:3012`. That port must be free. It reads local credentials from the Supabase CLI internally; do not copy keys into the script or share them.
+`test:shared` checks UUID input validation and the shared project recruitment states without a database. The application integration check uses the installed dependencies and a temporary production Next.js server on `127.0.0.1:3012`. That port must be free. It reads local credentials from the Supabase CLI internally; do not copy keys into the script or share them.
 
 It creates three synthetic accounts and one project in the local stack. The applicant completes onboarding with a skill different from the position's preferred skill. Cleanup removes only IDs created by this run, including after a failed assertion. Existing demo accounts and projects are preserved. It does not reset, migrate, or connect to a cloud database.
 
