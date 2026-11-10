@@ -61,3 +61,9 @@
 UUID validation is shared by the application actions and project loader in `src/lib/validation.ts`. Authorization remains in the existing Server Actions and database functions.
 
 `src/lib/project-display.ts` owns the shared recruitment label and open-position calculation. It uses the database's deadline flag and availability counts; it does not grant permission to submit or decide applications. `npm run test:shared` covers its status cases and UUID validation.
+
+## Dropdowns
+
+Use `Select` from `src/components/ui/field.tsx`. The shared `teamo-select` styles in `src/app/globals.css` provide a 48 px minimum control, rounded white picker, 44 px minimum option rows, peach selected state, checkmark, and a navy keyboard focus outline. Long labels wrap and long menus scroll within the viewport.
+
+Keep the native `<select>` and `<option>` elements, labels, refs, form names, validation and change handlers. Supporting browsers use CSS `appearance: base-select`; other browsers retain their system picker. This follows [MDN's progressive enhancement pattern](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Customizable_select). Do not add a second JavaScript dropdown implementation just for styling. Record browser checks and screenshots in the pull request.
