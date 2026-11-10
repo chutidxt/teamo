@@ -59,3 +59,5 @@
 `InitialsAvatar` renders the shared monogram span. Callers keep their existing size, shape and colors, and remove project-only prefixes before passing a name. `PageHeader` supplies the matching list-page title and description; feature-specific metadata remains in its children.
 
 UUID validation is shared by the application actions and project loader in `src/lib/validation.ts`. Authorization remains in the existing Server Actions and database functions.
+
+`src/lib/project-display.ts` owns the shared recruitment label and open-position calculation. It uses the database's deadline flag and availability counts; it does not grant permission to submit or decide applications. `npm run test:shared` covers its status cases and UUID validation.
