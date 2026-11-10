@@ -24,3 +24,5 @@ Coverage includes:
 This is an RPC and server-rendered page check. Browser interactions and Server Actions are checked separately by submitting the Apply form, accepting through Applicant Board, and confirming the applicant's Joined list. It does not replace browser testing.
 
 When changing this flow, also check cancellation and rejection in the browser, and inspect the pages at 375, 768 and 1280 px.
+
+For cancellation focus regression testing: filter My Applications to Pending, open View Details, and confirm cancellation. The row should leave Pending, the Cancelled count should increase, and keyboard focus should return to the Pending filter. Under All, focus should return to the cancelled row's View Details button. The cancelled application must remain in history.
