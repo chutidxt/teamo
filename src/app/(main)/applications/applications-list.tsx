@@ -1,0 +1,91 @@
+"use client";
+
+import { useEffect, useId, useRef, useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/state";
+import { FilterTabs } from "@/components/ui/filter-tabs";
+import { InitialsAvatar } from "@/components/ui/initials-avatar";
+import { PageHeader } from "@/components/ui/page-header";
+import { CancelApplication } from "./cancel-application";
+
+type Application = {
+  id: string; projectId: string; title: string; position: string; status: string;
+  appliedAt: string; acceptedAt: string | null; message: string | null; feedback: string | null;
+};
+const filters = [
+  { status: "All", label: "All" },
+  { status: "PENDING", label: "Pending" },
+  { status: "ACCEPTED", label: "Accepted" },
+  { status: "REJECTED", label: "Rejected" },
+  { status: "CANCELLED", label: "Cancelled" },
+];
+const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Asia/Bangkok" });
+
+export function ApplicationsList({ applications }: { applications: Application[] }) {
+  const [filter, setFilter] = useState("All");
+  const visible = applications.filter((application) => filter === "All" || application.status === filter);
+
+  return (
+    <section aria-labelledby="applications-heading" className="flex flex-col gap-6">
+      <PageHeader headingId="applications-heading" title="My Applications" description="Keep track of your next team, from first hello to accepted.">
+        <p className="text-sm text-gray-text">{applications.length} {applications.length === 1 ? "application" : "applications"}</p>
+      </PageHeader>
+      <FilterTabs label="Filter applications" value={filter} onChange={setFilter} wrap={false}
+        options={filters.map(({ status, label }) => ({ value: status, label, count: status === "All" ? applications.length : applications.filter((application) => application.status === status).length }))} />
+      <span role="status" aria-live="polite" className="sr-only">{visible.length} {visible.length === 1 ? "application" : "applications"} shown. Filter: {filters.find(({ status }) => status === filter)?.label}.</span>
+      {visible.length === 0 ? (
+        <EmptyState title={applications.length ? "No applications with this status" : "No applications yet"}
+          description={applications.length ? "Choose another filter to see your applications." : "Your applications will appear here after you apply for a position."} />
+      ) : (
+        <ul className="grid gap-3">{visible.map((application) => <ApplicationCard key={application.id} application={application} />)}</ul>
+      )}
+    </section>
+  );
+}
+
+function ApplicationCard({ application }: { application: Application }) {
+  const [expanded, setExpanded] = useState(false);
+  const panelId = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
+  const previousStatus = useRef(application.status);
+  useEffect(() => {
+    if (previousStatus.current === "PENDING" && application.status === "CANCELLED") toggle.current?.focus();
+    previousStatus.current = application.status;
+  }, [application.status]);
+  const label = filters.find(({ status }) => status === application.status)?.label ?? "Unknown status";
+  const tone = application.status === "ACCEPTED" ? "success" : application.status === "REJECTED" ? "danger" : "neutral";
+
+  return (
+    <li className="min-w-0 rounded-xl border border-border bg-pure-white p-5 md:px-6">
+      <div className="flex flex-wrap items-center gap-4">
+        <InitialsAvatar name={application.title.replace(/^\[DEMO\]\s*/i, "")} className="size-12 rounded-xl bg-soft-peach text-sm font-bold" />
+        <div className="min-w-0 flex-1 basis-44">
+          <h2 className="wrap-break-word text-lg font-semibold">{application.title}</h2>
+          <p className="mt-1 text-sm text-gray-text">Position: {application.position}</p>
+        </div>
+        <div className="flex flex-col items-start gap-2 md:items-end">
+          <span aria-live="polite" aria-atomic="true"><span className="sr-only">{application.title}: </span><Badge tone={tone}>{label}</Badge></span>
+          <p className="text-xs text-gray-text">Applied <time dateTime={application.appliedAt}>{dateFormat.format(new Date(application.appliedAt))}</time></p>
+        </div>
+        <Button ref={toggle} type="button" variant="outline" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}>
+          {expanded ? "Hide Details" : "View Details"}<span className="sr-only"> for {application.title}</span>
+        </Button>
+      </div>
+      {application.status === "ACCEPTED" && application.acceptedAt && (
+        <p className="mt-3 text-xs text-gray-text md:ml-16">Accepted on <time dateTime={application.acceptedAt}>{dateFormat.format(new Date(application.acceptedAt))}</time></p>
+      )}
+      <div id={panelId} hidden={!expanded} className="mt-5 max-w-2xl border-t border-border pt-5">
+        <div className="flex flex-col items-start gap-5">
+          {application.message && <div><h3 className="text-sm font-semibold">Your introduction</h3><p className="mt-2 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-gray-text">{application.message}</p></div>}
+          {application.status === "PENDING" && <p className="border-l-2 border-border pl-4 text-sm leading-6 text-gray-text">Your application is with the project owner. You'll see their decision here.</p>}
+          {application.status === "ACCEPTED" && <div className="border-l-2 border-success pl-4"><p className="text-sm font-semibold">You're on the team.</p><p className="mt-1 text-sm text-gray-text">This project is now available in My Projects.</p></div>}
+          {application.status === "REJECTED" && application.feedback && <div className="border-l-2 border-border pl-4"><h3 className="text-sm font-semibold">Feedback from the owner</h3><p className="mt-2 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-gray-text">{application.feedback}</p></div>}
+          {application.status === "CANCELLED" && <p className="text-sm text-gray-text">You withdrew this application. It stays in your history.</p>}
+          <ButtonLink variant="outline" href={`/projects/${application.projectId}`}>View Project</ButtonLink>
+          {application.status === "PENDING" && <CancelApplication applicationId={application.id} />}
+        </div>
+      </div>
+    </li>
+  );
+}
