@@ -36,7 +36,7 @@ Read `docs/product-scope.md`, `docs/architecture.md`, and the relevant files bef
 - UI text, including error messages, is in English. Show errors to users through the helper in `@/lib/errors`, never raw `error.message`.
 - File names use kebab-case (`project-card.tsx`); component names use PascalCase.
 - Enforce authorization in Supabase RLS or database functions, not only in the UI.
-- Schema changes: add a new migration (never edit merged ones), then run `npm run db:reset` and `npm run db:types`.
+- Schema changes: add a new migration (never edit merged ones), then run `npm run db:migrate` and `npm run db:types`. Use `db:reset` only for an intentional local rebuild after preserving needed data.
 - Run `npm run check` (and `npm run build` for larger changes) before opening a PR.
 
 ## Change discipline

@@ -9,6 +9,7 @@
 แตก branch ใหม่จาก `main` ทุกครั้งที่เริ่มงานชิ้นใหม่ ตั้งชื่อตามงานที่ทำ ไม่ใช้ branch ส่วนตัวแล้ว
 
 | ประเภท | ใช้เมื่อ | ตัวอย่าง |
+|---|---|---|
 | `feat/...` | เพิ่มหน้าหรือฟีเจอร์ | `feat/project-detail`, `feat/explore-filter` |
 | `fix/...` | แก้บั๊ก | `fix/login-error`, `fix/navbar-mobile` |
 | `docs/...` | แก้เอกสาร | `docs/update-readme` |
@@ -47,7 +48,7 @@ git push -u origin feat/project-detail
 
 **4. หลัง merge** ลบ branch นั้นทิ้ง แล้วเริ่มงานถัดไปจาก `main` ล่าสุด (กลับไปข้อ 1)
 
-ถ้า PR ที่ merge มี migration ใหม่ ทุกคนต้องรัน `npm run db:reset` หลัง `git pull`
+ถ้า PR ที่ merge มี migration ใหม่ ให้รัน `npm run db:migrate` หลัง `git pull` เพื่อเก็บข้อมูล local เดิม ส่วน `db:reset` ใช้เฉพาะเมื่อตั้งใจสร้างฐาน local ใหม่และเก็บข้อมูลที่ต้องการแล้ว ตาม [คู่มือ local](local-development.md)
 
 ## Commit message
 

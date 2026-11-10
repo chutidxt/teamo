@@ -21,7 +21,7 @@ node --version
 docker version
 npm install
 npm run db:start
-npm run db:reset
+npm run db:migrate
 ```
 
 `docker version` ต้องแสดงทั้ง Client และ Server ครั้งแรกอาจใช้เวลาขณะดาวน์โหลด images ไม่ต้องรัน `supabase init` อีก เพราะ repo มี config กลางแล้ว
@@ -65,7 +65,7 @@ Docker อาจ publish พอร์ตบนทุก network interface ตา
 - `supabase/migrations/` มี migrations ของ 10 ตาราง, RLS, views และฟังก์ชันแล้ว
 - seed เปิดอยู่ (`supabase/seed.sql`) มีเฉพาะข้อมูลกลาง ไม่มีผู้ใช้หรือข้อมูลนักศึกษา `docs/mock-data.json` เป็นตัวอย่าง UI ไม่ใช่ seed ฐานข้อมูล
 
-การเปลี่ยน schema ให้เพิ่ม migration ใหม่ผ่านคนที่ 2 ตาม [contract](data-contract.md) แล้วรัน `npm run db:reset` และ `npm run db:types` เพื่อสร้าง `src/types/database.ts` ใหม่
+การเปลี่ยน schema ให้เพิ่ม migration ใหม่ผ่านคนที่ 2 ตาม [contract](data-contract.md) แล้วรัน `npm run db:migrate` และ `npm run db:types` เพื่ออัปเดต schema โดยเก็บข้อมูล local เดิมและสร้าง `src/types/database.ts` ใหม่
 
 หลังดึง migrations ของเพื่อน ใช้คำสั่งด้านล่างเฉพาะเมื่อตั้งใจสร้างฐานข้อมูล local ใหม่:
 
