@@ -67,3 +67,7 @@ UUID validation is shared by the application actions and project loader in `src/
 Use `Select` from `src/components/ui/field.tsx`. The shared `teamo-select` styles in `src/app/globals.css` provide a 48 px minimum control, rounded white picker, 44 px minimum option rows, peach selected state, checkmark, and a navy keyboard focus outline. Long labels wrap and long menus scroll within the viewport.
 
 Keep the native `<select>` and `<option>` elements, labels, refs, form names, validation and change handlers. Supporting browsers use CSS `appearance: base-select`; other browsers retain their system picker. This follows [MDN's progressive enhancement pattern](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Customizable_select). Do not add a second JavaScript dropdown implementation just for styling. Record browser checks and screenshots in the pull request.
+
+## Project list actions
+
+On narrow screens, project rows keep the avatar beside the title and details, with recruitment status grouped below the metadata. Actions stack at full width with a 48 px minimum height. Owners see a filled navy `Manage applications` action first, followed by an outlined `View Details` action; members see only `View Details`. Visual and keyboard order match. Wider screens place the same links beside the project details. Reuse `ButtonLink`, `Badge`, and `InitialsAvatar`; keep owner visibility and destinations in the feature.

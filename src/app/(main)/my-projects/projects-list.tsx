@@ -40,17 +40,17 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
         <ul className="divide-y divide-border border-b border-border">
           {visible.map((project) => {
             return (
-              <li key={project.id} className="flex min-w-0 flex-wrap items-center gap-4 py-6 md:gap-5 md:py-7">
+              <li key={project.id} className="grid min-w-0 grid-cols-[3rem_minmax(0,1fr)] items-start gap-x-3 gap-y-5 py-6 sm:flex sm:flex-wrap sm:items-center md:gap-x-5 md:py-7">
                 <InitialsAvatar name={project.title.replace(/^\[DEMO\]\s*/i, "")} className="size-12 rounded-xl bg-soft-peach text-sm font-bold md:size-14" />
-                <div className="min-w-0 flex-1 basis-52">
-                  <h2 className="wrap-break-word text-lg font-semibold">{project.title}</h2>
-                  <p className="mt-1 wrap-break-word text-sm text-gray-text">Position: {project.position}</p>
+                <div className="min-w-0 flex-1 sm:basis-52">
+                  <h2 className="wrap-break-word text-lg font-semibold leading-7">{project.title}</h2>
+                  <p className="mt-1 wrap-break-word text-sm leading-6 text-gray-text">Position: {project.position}</p>
                   <p className="mt-2 wrap-break-word text-xs leading-5 text-gray-text">{project.owned ? "Owner" : "Member"} · {project.type} · {project.capacity !== null ? `${project.members}/${project.capacity} members` : `${project.members} ${project.members === 1 ? "member" : "members"}`}</p>
+                  <div className="mt-3"><Badge tone={project.recruiting ? "success" : "neutral"}>{project.status}</Badge></div>
                 </div>
-                <Badge tone={project.recruiting ? "success" : "neutral"}>{project.status}</Badge>
-                <div className="flex flex-wrap gap-2 lg:w-80 lg:shrink-0">
-                  <ButtonLink variant="outline" href={`/projects/${project.id}`}>View Details<span className="sr-only"> for {project.title}</span></ButtonLink>
-                  {project.owned && <ButtonLink variant="ghost" href={`/projects/${project.id}/manage`}>Manage applications<span className="sr-only"> for {project.title}</span></ButtonLink>}
+                <div className="col-span-2 grid w-full gap-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap sm:justify-end lg:w-88 lg:shrink-0">
+                  {project.owned && <ButtonLink variant="secondary" className="min-h-12" href={`/projects/${project.id}/manage`}>Manage applications<span aria-hidden="true">→</span><span className="sr-only"> for {project.title}</span></ButtonLink>}
+                  <ButtonLink variant="outline" className="min-h-12" href={`/projects/${project.id}`}>View Details<span className="sr-only"> for {project.title}</span></ButtonLink>
                 </div>
               </li>
             );
