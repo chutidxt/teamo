@@ -26,9 +26,9 @@ export function DecisionForm({ projectId, applicationId, hasSeat }: { projectId:
 
   return decision === null ? (
     <div className="flex flex-wrap gap-2">
-      <Button ref={acceptButton} type="button" variant="secondary" disabled={!hasSeat} onClick={() => setDecision("ACCEPTED")}>รับเข้าทีม</Button>
-      <Button ref={rejectButton} type="button" variant="outline" onClick={() => setDecision("REJECTED")}>ไม่รับผู้สมัคร</Button>
-      {!hasSeat && <p className="basis-full text-sm text-gray-text">ตำแหน่งนี้รับครบแล้ว</p>}
+      <Button ref={acceptButton} type="button" variant="secondary" disabled={!hasSeat} onClick={() => setDecision("ACCEPTED")}>Accept applicant</Button>
+      <Button ref={rejectButton} type="button" variant="outline" onClick={() => setDecision("REJECTED")}>Reject applicant</Button>
+      {!hasSeat && <p className="basis-full text-sm text-gray-text">This position is full. You can still review or reject pending applications.</p>}
     </div>
   ) : (
     <ConfirmDecision
@@ -53,6 +53,12 @@ function ConfirmDecision({ projectId, applicationId, decision, reasonId, onBack 
 }) {
   const [error, action, pending] = useActionState(decideApplication.bind(null, projectId, applicationId), null);
   const accepting = decision === "ACCEPTED";
+  const reasonInput = useRef<HTMLTextAreaElement>(null);
+  const confirmButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (error && !pending) (accepting ? confirmButton.current : reasonInput.current)?.focus();
+  }, [error, pending, accepting]);
 
   return (
     <form
@@ -66,17 +72,18 @@ function ConfirmDecision({ projectId, applicationId, decision, reasonId, onBack 
       }}
     >
       <input type="hidden" name="decision" value={decision} />
-      <p className="text-sm font-semibold">{accepting ? "ยืนยันรับผู้สมัครคนนี้เข้าทีมไหม?" : "ผู้สมัครจะเห็นเหตุผลที่คุณระบุใน My Applications"}</p>
+      <p className="text-sm font-semibold">{accepting ? "Accept this applicant into your team?" : "Reject this application?"}</p>
+      <p className="text-sm text-gray-text">{accepting ? "This will fill one seat in this position. This decision cannot be undone here." : "The applicant will see your feedback in My Applications. This decision cannot be undone here."}</p>
       {!accepting && (
-        <Field label="เหตุผลที่ไม่รับผู้สมัคร" htmlFor={reasonId}>
-          <Textarea id={reasonId} name="reason" required autoFocus />
+        <Field label="Rejection feedback (required)" htmlFor={reasonId}>
+          <Textarea ref={reasonInput} id={reasonId} name="reason" required autoFocus disabled={pending} />
         </Field>
       )}
       <FormError message={error ?? undefined} />
       <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="ghost" disabled={pending} onClick={onBack} autoFocus={accepting}>กลับ</Button>
-        <Button type="submit" variant="secondary" disabled={pending}>
-          {pending ? "กำลังบันทึก..." : accepting ? "ยืนยันรับเข้าทีม" : "ยืนยันไม่รับ"}
+        <Button type="button" variant="ghost" disabled={pending} onClick={onBack} autoFocus={accepting}>Back</Button>
+        <Button ref={confirmButton} type="submit" variant="secondary" disabled={pending}>
+          {pending ? "Saving..." : accepting ? "Confirm acceptance" : "Confirm rejection"}
         </Button>
       </div>
     </form>

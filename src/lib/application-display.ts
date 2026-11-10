@@ -1,11 +1,11 @@
 export const applicationStatusLabels: Record<string, string> = {
-  PENDING: "รอพิจารณา",
-  ACCEPTED: "ได้รับการตอบรับ",
-  REJECTED: "ไม่ได้รับการตอบรับ",
-  CANCELLED: "ยกเลิกแล้ว",
+  PENDING: "Pending",
+  ACCEPTED: "Accepted",
+  REJECTED: "Rejected",
+  CANCELLED: "Cancelled",
 };
 
-export const applicationDateFormat = new Intl.DateTimeFormat("th-TH", {
+export const applicationDateFormat = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",
   timeZone: "Asia/Bangkok",
 });
