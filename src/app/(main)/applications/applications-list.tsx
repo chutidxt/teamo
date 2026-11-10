@@ -21,7 +21,16 @@ const filters = [
 
 export function ApplicationsList({ applications }: { applications: Application[] }) {
   const [filter, setFilter] = useState("All");
+  const activeFilter = useRef<HTMLButtonElement>(null);
+  const previousApplications = useRef(applications);
   const visible = applications.filter((application) => filter === "All" || application.status === filter);
+
+  useEffect(() => {
+    const leftPending = previousApplications.current.some((old) => old.status === "PENDING"
+      && applications.some((application) => application.id === old.id && application.status !== "PENDING"));
+    previousApplications.current = applications;
+    if (filter === "PENDING" && leftPending) activeFilter.current?.focus();
+  }, [applications, filter]);
 
   return (
     <section aria-labelledby="applications-heading" className="flex flex-col gap-6">
@@ -29,7 +38,8 @@ export function ApplicationsList({ applications }: { applications: Application[]
         <p className="text-sm text-gray-text">{applications.length} {applications.length === 1 ? "application" : "applications"}</p>
       </PageHeader>
       <FilterTabs label="Filter applications" value={filter} onChange={setFilter} wrap={false}
-        options={filters.map(({ status, label }) => ({ value: status, label, count: status === "All" ? applications.length : applications.filter((application) => application.status === status).length }))} />
+        options={filters.map(({ status, label }) => ({ value: status, label, count: status === "All" ? applications.length : applications.filter((application) => application.status === status).length,
+          ref: filter === status ? activeFilter : undefined }))} />
       <span role="status" aria-live="polite" className="sr-only">{visible.length} {visible.length === 1 ? "application" : "applications"} shown. Filter: {filters.find(({ status }) => status === filter)?.label}.</span>
       {visible.length === 0 ? (
         <EmptyState title={applications.length ? "No applications with this status" : "No applications yet"}
