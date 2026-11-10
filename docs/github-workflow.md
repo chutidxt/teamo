@@ -1,74 +1,88 @@
 # GitHub workflow
 
-## Board
+## Issues
 
-ใช้ GitHub Issues เป็นหน่วยงานหนึ่งชิ้น แต่ละ issue ควรมี user story, acceptance criteria, งานฐานข้อมูลที่กระทบ และภาพ/reference สำหรับงาน UI
+ใช้ GitHub Issues เป็นหน่วยงานหนึ่งชิ้น แต่ละ issue ควรมีสิ่งที่ต้องทำ เกณฑ์ว่าเสร็จเมื่อไหร่ และภาพจาก Figma ถ้าเป็นงาน UI
 
-## Branch and PR
+## Branch
 
-- `main` เก็บฉบับที่ทีมตรวจแล้วตาม phase ปัจจุบัน; ตอนนี้เป็นเอกสาร และงานปกติห้าม push ตรง
-- branch ตามงาน: `feat/...`, `fix/...`, `docs/...`, `chore/...`; branch ส่วนตัวที่สร้างไว้ใช้ `codex/...`
-- PR ทำเรื่องเดียว เชื่อม issue และต้องผ่าน CI เมื่อทีมตั้งค่าระบบตรวจโค้ดแล้ว
-- งาน UI แนบภาพ desktop/mobile
-- งาน schema อธิบาย migration, RLS และวิธี rollback
-- อย่างน้อย 1 approval ก่อน merge; เลือกวิธี merge ตามอายุของ branch ตามหัวข้อด้านล่าง
+แตก branch ใหม่จาก `main` ทุกครั้งที่เริ่มงานชิ้นใหม่ ตั้งชื่อตามงานที่ทำ ไม่ใช้ branch ส่วนตัวแล้ว
 
-## Branch สำหรับทีม
+| ประเภท | ใช้เมื่อ | ตัวอย่าง |
+|---|---|---|
+| `feat/...` | เพิ่มหน้าหรือฟีเจอร์ | `feat/project-detail`, `feat/explore-filter` |
+| `fix/...` | แก้บั๊ก | `fix/login-error`, `fix/navbar-mobile` |
+| `docs/...` | แก้เอกสาร | `docs/update-readme` |
+| `chore/...` | งานอื่นที่ไม่ใช่ฟีเจอร์ เช่น ตั้งค่า, จัดไฟล์ | `chore/simplify-repo` |
 
-- Max (`chutidxt`): `codex/max`
-- BigC (`Tobiyoshi`): `codex/bigc`
-- Opal (`orporpanggg`): `codex/opal`
+ชื่อ branch ใช้ตัวพิมพ์เล็กคั่นด้วย `-` และสั้นพอให้รู้ว่าทำอะไร
 
-ทั้งสาม branch เริ่มจาก `main` ฉบับเอกสารเดียวกัน งานเตรียมส่วนที่ 1–3 อยู่ใน [คู่มือเริ่มงานทีม](team-start.md) เจ้าของจะระบุเองว่าใครรับส่วนไหน จึงยังไม่ตั้ง assignee ของงานฟีเจอร์ ชื่อ branch ไม่ได้ให้สิทธิ์เข้าถึง repository; BigC ยังต้องรับคำเชิญก่อนใช้งาน
+## ขั้นตอนทำงาน
 
-สำหรับคนที่ยังไม่มี repository ในเครื่อง ให้ clone ก่อน:
+**1. เริ่มงานใหม่**
 
 ```sh
-git clone https://github.com/chutidxt/teamo.git
-cd teamo
+git checkout main
+git pull
+git checkout -b feat/project-detail
 ```
 
-ก่อนเริ่มงาน ให้ตรวจว่าไม่มีงานค้างในเครื่อง แล้วดึง branch และสลับไป branch ของตนเอง ตัวอย่างสำหรับ Max (คนอื่นเปลี่ยนชื่อ branch):
-
-```sh
-git fetch origin
-git switch codex/max
-git merge origin/main
-```
-
-ทำงานตาม Issue ตรวจไฟล์ที่จะส่ง แล้ว commit และ push:
+**2. ระหว่างทำ** commit บ่อย ๆ ได้ ตรวจไฟล์ก่อนทุกครั้ง
 
 ```sh
 git status
-git add <file-path>
-git commit -m "docs: describe the change"
-git push origin codex/max
+git add <ชื่อไฟล์>
+git commit -m "feat: add project detail page"
 ```
 
-เปิด Pull Request จาก branch ของตนเองเข้า `main` เชื่อม Issue และให้เพื่อน review อย่างน้อย 1 คนก่อน merge หลัง merge ให้ทุกคนดึง `main` ล่าสุดด้วยขั้นตอนข้างต้น หากมี conflict ให้แก้และตรวจร่วมกับเจ้าของส่วนก่อนส่งต่อ เมื่อใช้ branch ส่วนตัวต่อเนื่อง ให้ใช้ merge commit สำหรับ PR เหล่านี้เพื่อให้ประวัติของ branch กับ `main` เชื่อมกัน; squash merge ใช้กับ branch แยกตามงานที่เลิกใช้หลัง merge
+ใช้ `git add ชื่อไฟล์` แทน `git add .` จะได้ไม่เผลอใส่ `.env.local` หรือไฟล์ที่ไม่เกี่ยว
 
-การ sync ฉบับเอกสารและการจัดงานทีมขึ้น `main` โดยตรงเป็นข้อยกเว้นตามคำสั่งเจ้าของ repository งานถัดไปใช้ Pull Request ตามกติกาปกติ
+**3. ส่งงาน**
 
-branch ตามงานที่เริ่มจาก `main` เช่น `docs/max/10-profile-flow` ให้ใช้ squash merge แล้วเลิกใช้ branch นั้น ส่วน branch `codex/max`, `codex/bigc`, `codex/opal` ที่ใช้ต่อเนื่องให้ใช้ merge commit และไม่ลบอัตโนมัติ ห้าม squash แล้วนำ branch เดิมกลับมาส่งงานซ้ำโดยไม่จัดประวัติใหม่
+```sh
+npm run check
+git push -u origin feat/project-detail
+```
 
-## Repository settings checklist
+แล้วเปิด Pull Request เข้า `main` บน GitHub
 
-- เชิญสมาชิกทีมด้วยสิทธิ์ Write เท่าที่จำเป็น
-- ป้องกัน `main` ด้วย ruleset: บังคับ Pull Request และอย่างน้อย 1 approval; เพิ่ม required check `quality` หลังทีมตั้งค่า CI ที่รันได้แล้ว
-- ห้าม force push และห้ามลบ `main`
-- ใช้ CODEOWNERS เป็นค่าเริ่มต้น และอัปเดตเมื่อแบ่ง ownership หลังเชิญสมาชิกครบ
-- เมื่อเริ่มมี dependencies ให้เปิด Dependabot security updates; major version upgrades ต้องเป็นงานที่ทีมตั้งใจทำและทดสอบแยก
+**4. หลัง merge** ลบ branch นั้นทิ้ง แล้วเริ่มงานถัดไปจาก `main` ล่าสุด (กลับไปข้อ 1)
 
-## Suggested ownership
+ถ้า PR ที่ merge มี migration ใหม่ ให้รัน `npm run db:migrate` หลัง `git pull` เพื่อเก็บข้อมูล local เดิม ส่วน `db:reset` ใช้เฉพาะเมื่อตั้งใจสร้างฐาน local ใหม่และเก็บข้อมูลที่ต้องการแล้ว ตาม [คู่มือ local](local-development.md)
 
-ใช้แผนส่วนที่ 1–3 ใน `CONTRIBUTING.md` และ Issues ที่เชื่อมจาก [คู่มือเริ่มงานทีม](team-start.md) เป็นจุดเริ่มต้น รอเจ้าของจับคู่ชื่อกับงานและผู้ review; CODEOWNERS กลางระบุ Max/Opal ที่เข้าถึงแล้ว ส่วน BigC เพิ่มหลังรับคำเชิญและแบ่ง ownership
+## Commit message
 
-## สถานะการป้องกัน main
+ขึ้นต้นด้วยประเภทเหมือนชื่อ branch แล้วตามด้วยสิ่งที่ทำเป็นภาษาอังกฤษ
 
-ตรวจเมื่อ 14 ตุลาคม 2026: repository เป็น Private และ GitHub ปฏิเสธการอ่าน/ตั้ง rulesets กับ branch protection ด้วยข้อจำกัดแพ็กเกจ จึงยังไม่มีการยืนยันว่ากฎบังคับใช้ได้จริง การสร้าง Ruleset ที่มีข้อความเตือนว่าจะไม่ enforce ไม่ถือว่าป้องกันแล้ว
+```text
+feat: add project card component
+fix: show error when email is already used
+docs: update local setup steps
+```
 
-ติดตาม [Issue #16](https://github.com/chutidxt/teamo/issues/16) โดยเจ้าของเลือกแพ็กเกจที่รองรับ Private repo ก่อน ไม่เปลี่ยนเป็น Public หรือสมัครแพ็กเกจโดยอัตโนมัติ
+## Pull Request
 
-ค่าที่ต้องตั้งเมื่อเปิดใช้งานได้: target เฉพาะ `main`, enforcement `Active`, bypass ว่าง, บังคับ PR + 1 approval, ยกเลิก approval เก่าเมื่อมี commit เพิ่ม, resolve review threads ก่อน merge, ห้าม force push และลบ `main` ไม่บังคับ CODEOWNERS approval จนมีผู้ review ที่ยืนยันแล้ว และไม่เพิ่ม required check `quality` จน CI รันจริง
+- PR หนึ่งอันทำเรื่องเดียว เชื่อม Issue ที่เกี่ยวข้อง (เช่น `Closes #12`)
+- `npm run check` ต้องผ่าน
+- งาน UI แนบภาพหน้าจอทั้งคอมและมือถือ
+- งานฐานข้อมูลบอกว่าเพิ่ม migration อะไร
+- ให้เพื่อน review อย่างน้อย 1 คน แล้วกด **Squash and merge**
 
-ระหว่างรอ ให้ทีมปฏิบัติตาม PR/review ด้วยข้อตกลง; ยังไม่ใช่ข้อบังคับทางเทคนิค
+## ถ้าเจอ conflict
+
+ดึง `main` ล่าสุดเข้า branch ของตัวเอง แล้วแก้ไฟล์ที่ชนกัน
+
+```sh
+git checkout main
+git pull
+git checkout feat/project-detail
+git merge main
+```
+
+ถ้าไฟล์ที่ชนเป็นงานของเพื่อน ให้คุยกับเจ้าของส่วนนั้นก่อนตัดสินใจว่าจะเก็บอันไหน
+
+## การตั้งค่า repository
+
+- สมาชิกทีมมีสิทธิ์ Write
+- ห้าม push ตรงเข้า `main` และห้าม force push `main`
+- ตอนนี้ repository เป็น Private และ GitHub แพ็กเกจฟรีตั้ง branch protection ไม่ได้ ([Issue #16](https://github.com/chutidxt/teamo/issues/16)) กติกาด้านบนจึงเป็นข้อตกลงของทีม ไม่ได้บังคับทางเทคนิค

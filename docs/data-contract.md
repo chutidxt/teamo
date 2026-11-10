@@ -107,24 +107,24 @@
 
 ## รหัส error
 
-เมื่อฟังก์ชันหรือกฎไม่ผ่าน `error.message` จะเป็นรหัสด้านล่าง ให้หน้าเว็บแปลเป็นข้อความภาษาไทย ไม่แสดงรหัสหรือรายละเอียดฐานข้อมูลให้ผู้ใช้เห็น
+เมื่อฟังก์ชันหรือกฎไม่ผ่าน `error.message` จะเป็นรหัสด้านล่าง ให้หน้าเว็บแปลเป็นข้อความภาษาอังกฤษ ไม่แสดงรหัสหรือรายละเอียดฐานข้อมูลให้ผู้ใช้เห็น
 
 | รหัส | ความหมาย | ตัวอย่างข้อความ |
 |---|---|---|
-| `UNAUTHENTICATED` | ยังไม่ login | กรุณาเข้าสู่ระบบ |
-| `PROFILE_REQUIRED` | ยังไม่กรอกโปรไฟล์ | กรุณากรอกโปรไฟล์ก่อน |
-| `FORBIDDEN` | ไม่มีสิทธิ์ | คุณไม่มีสิทธิ์ทำรายการนี้ |
-| `NOT_FOUND` | ไม่พบข้อมูล (หรือไม่มีสิทธิ์เห็น) | ไม่พบข้อมูล |
-| `VALIDATION_ERROR` | ข้อมูลไม่ถูกต้อง | กรุณาตรวจสอบข้อมูล |
-| `PROJECT_NOT_OPEN` | โปรเจกต์ไม่เปิดรับ | โปรเจกต์นี้ปิดรับแล้ว |
-| `POSITION_NOT_OPEN` | ตำแหน่งปิดรับ | ตำแหน่งนี้ปิดรับแล้ว |
-| `POSITION_FULL` | ตำแหน่งเต็ม | ตำแหน่งนี้รับครบแล้ว |
-| `DEADLINE_PASSED` | เลย deadline | หมดเวลารับสมัครแล้ว |
-| `ACTIVE_APPLICATION_EXISTS` | มีใบสมัครที่ยังดำเนินอยู่ในโปรเจกต์นี้ | คุณสมัครโปรเจกต์นี้อยู่แล้ว |
-| `PREVIOUSLY_REJECTED` | เคยถูกปฏิเสธตำแหน่งนี้ | คุณเคยสมัครตำแหน่งนี้แล้ว ลองตำแหน่งอื่น |
-| `APPLICATION_NOT_PENDING` | ใบสมัครไม่ได้อยู่ในสถานะรอ | ใบสมัครนี้ถูกดำเนินการแล้ว |
-| `CAPACITY_EXCEEDED` | จำนวนรับรวมเกิน `max_members` | จำนวนรับรวมเกินจำนวนสมาชิกสูงสุด |
-| `REQUIRED_BELOW_ACCEPTED` | ลดจำนวนรับต่ำกว่าคนที่รับแล้ว | ลดจำนวนรับต่ำกว่าคนที่รับแล้วไม่ได้ |
+| `UNAUTHENTICATED` | ยังไม่ login | Please log in. |
+| `PROFILE_REQUIRED` | ยังไม่กรอกโปรไฟล์ | Complete your profile first. |
+| `FORBIDDEN` | ไม่มีสิทธิ์ | You do not have permission to do this. |
+| `NOT_FOUND` | ไม่พบข้อมูล (หรือไม่มีสิทธิ์เห็น) | This item could not be found. |
+| `VALIDATION_ERROR` | ข้อมูลไม่ถูกต้อง | Check your information and try again. |
+| `PROJECT_NOT_OPEN` | โปรเจกต์ไม่เปิดรับ | This project is no longer recruiting. |
+| `POSITION_NOT_OPEN` | ตำแหน่งปิดรับ | This position is closed. |
+| `POSITION_FULL` | ตำแหน่งเต็ม | This position is full. |
+| `DEADLINE_PASSED` | เลย deadline | The application deadline has passed. |
+| `ACTIVE_APPLICATION_EXISTS` | มีใบสมัครที่ยังดำเนินอยู่ในโปรเจกต์นี้ | You already have an active application for this project. |
+| `PREVIOUSLY_REJECTED` | เคยถูกปฏิเสธตำแหน่งนี้ | Try another position in this project. |
+| `APPLICATION_NOT_PENDING` | ใบสมัครไม่ได้อยู่ในสถานะรอ | This application has already been processed. |
+| `CAPACITY_EXCEEDED` | จำนวนรับรวมเกิน `max_members` | Position capacity exceeds the project member limit. |
+| `REQUIRED_BELOW_ACCEPTED` | ลดจำนวนรับต่ำกว่าคนที่รับแล้ว | Capacity cannot be lower than the number of accepted members. |
 
 การแก้ตารางตรง (เช่น `update projects`) ที่ไม่มีสิทธิ์ จะไม่ขึ้น error แต่**ไม่มีแถวไหนถูกแก้** ให้ตรวจผลลัพธ์ด้วย `.select()` หลัง update
 

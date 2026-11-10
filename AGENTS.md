@@ -2,13 +2,21 @@
 
 Read `docs/product-scope.md`, `docs/architecture.md`, and the relevant files before making changes.
 
-## Current phase
+## Current state
 
-- The database is implemented in `supabase/migrations/` (10 tables, RLS, views, RPC functions) with reference data in `supabase/seed.sql`. The Next.js app is not created yet.
-- Add product implementation only when the user requests an assigned task. Keep changes scoped to that task.
-- Before changing Docker, Supabase CLI, local configuration, or environment setup, read `docs/local-development.md`. Preserve existing stacks and local data; use this repository's `teamo-local` stack.
-- Treat implementation paths mentioned in the docs as future locations until those files exist.
-- Before designing shared data, implementing a feature, or changing fields, read `docs/data-contract.md`; migrations are the source of truth. Never hardcode IDs (they change on every `db:reset`). Use `docs/mock-data.json` for UI examples; it does not grant database access or resolve open product decisions.
+- Database: `supabase/migrations/` (10 tables, RLS, views, RPC functions) and reference data in `supabase/seed.sql`.
+- Web app: Next.js 16 App Router in `src/`. Sign up, email confirmation, profile setup, and log in work. Other pages are placeholders that each owner builds.
+- Before designing shared data, implementing a feature, or changing fields, read `docs/data-contract.md`. Migrations are the source of truth. Never hardcode IDs (they change on every `db:reset`). Use `docs/mock-data.json` for UI examples only.
+- Before changing Docker, Supabase CLI, or local configuration, read `docs/local-development.md`.
+- Keep changes scoped to the assigned task.
+
+## Next.js 16 notes
+
+- Use `src/proxy.ts` (not `middleware.ts`). It refreshes the session and redirects logged-out users to `/login`.
+- `params`, `searchParams`, `cookies()`, and `headers()` are async; use the generated `PageProps<"/route">` type.
+- `cacheComponents` is not enabled.
+- Tailwind CSS 4 has no config file; design tokens live in `src/app/globals.css` (`@theme`).
+- Read `node_modules/next/dist/docs/` before using Next.js APIs.
 
 ## Product invariants
 
@@ -17,19 +25,31 @@ Read `docs/product-scope.md`, `docs/architecture.md`, and the relevant files bef
 - Only a project owner may accept or reject applicants.
 - Team membership is derived from `applications.application_status = 'ACCEPTED'`; the owner gets an ACCEPTED application automatically via `create_project()`. Do not add a members table.
 - Keep the MVP at the 10 documented public tables unless the team explicitly approves a scope change.
-- Treat items in `docs/open-decisions.md` as unresolved. Record team decisions before implementing dependent rules.
+- Treat items under "คำถามที่รอคำตอบ" in `docs/open-decisions.md` as unresolved.
 
-## When implementation starts
+## Code conventions
 
-- Use strict TypeScript and Next.js App Router patterns.
-- Prefer Server Components; add `"use client"` only for browser state or events.
-- Reuse UI components and design tokens once established; follow `docs/design-system.md`.
-- Validate untrusted input and enforce authorization in Supabase RLS or database functions.
-- Add a new migration for schema changes; never rewrite a migration that teammates may have applied.
-- Update docs and generated database types when contracts change.
-- Run `npm run check` and `npm run build` when those scripts exist. For documentation-only work, check links and consistency; do not introduce tooling merely to run these commands.
+- Strict TypeScript. Prefer Server Components; add `"use client"` only for browser state or events.
+- Read data with `createClient()` from `@/lib/supabase/server`. Write through Server Actions (`actions.ts`) or the RPC functions in `docs/data-contract.md`.
+- Pages under `src/app/(main)/` already require a profile via `requireProfile()` in the layout.
+- Reuse `src/components/ui` and the color classes from `globals.css`; never hardcode hex colors.
+- UI text, including error messages, is in English. Show errors to users through the helper in `@/lib/errors`, never raw `error.message`.
+- File names use kebab-case (`project-card.tsx`); component names use PascalCase.
+- Enforce authorization in Supabase RLS or database functions, not only in the UI.
+- Schema changes: add a new migration (never edit merged ones), then run `npm run db:migrate` and `npm run db:types`. Use `db:reset` only for an intentional local rebuild after preserving needed data.
+- Run `npm run check` (and `npm run build` for larger changes) before opening a PR.
 
 ## Change discipline
 
 - Keep changes focused and preserve unrelated work.
-- Never expose secrets, service-role keys, or real student data.
+- Never expose secrets, service-role keys, `.env.local`, or real student data.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
