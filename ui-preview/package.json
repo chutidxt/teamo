@@ -1,0 +1,9 @@
+{
+  "name": "teamo-ui-preview",
+  "private": true,
+  "scripts": {
+    "dev": "node ../node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3001",
+    "check": "node ../node_modules/next/dist/bin/next typegen && node ../node_modules/typescript/bin/tsc --noEmit",
+    "build": "node ../node_modules/next/dist/bin/next build"
+  }
+}

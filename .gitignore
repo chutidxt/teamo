@@ -34,3 +34,7 @@ Thumbs.db
 /work
 /outputs
 /docs/review/
+
+# Standalone design preview
+/ui-preview/.next
+/ui-preview/AGENTS.md
