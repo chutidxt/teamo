@@ -71,3 +71,11 @@ Keep the native `<select>` and `<option>` elements, labels, refs, form names, va
 ## Project list actions
 
 On narrow screens, project rows keep the avatar beside the title and details, with recruitment status grouped below the metadata. Actions stack at full width with a 48 px minimum height. Owners see a filled navy `Manage applications` action first, followed by an outlined `View Details` action; members see only `View Details`. Visual and keyboard order match. Wider screens place the same links beside the project details. Reuse `ButtonLink`, `Badge`, and `InitialsAvatar`; keep owner visibility and destinations in the feature.
+
+## Password and searchable inputs
+
+`PasswordInput` (`src/components/ui/password-input.tsx`) masks the password with dots and briefly shows the most recently typed character for 1 second. Its eye button toggles the password between visible and hidden. The real value is sent through a hidden input with the field's `name`. On touch devices it uses the system password field, which already reveals the last character and keeps keyboards from learning the password.
+
+`Combobox` (`src/components/ui/combobox.tsx`) is for long lists that need searching, such as departments and skills. Options can have a `group`; the search also matches the group name, and results are shown under group headings (for example, a department under its faculty). Use `Select` for short lists that do not need searching.
+
+Forms that must keep their values after a failed Server Action keep the values in React state and submit through `onSubmit` with `startTransition(() => action(formData))` instead of `<form action>`, because React resets uncontrolled form fields after a form action.

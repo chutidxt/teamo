@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { FormError, Select } from "@/components/ui/field";
 import { SKILL_LEVELS, type Row, type SkillLevel } from "@/types/app";
 import { saveSkills, type FormState } from "../actions";
@@ -17,7 +18,13 @@ export function SkillsForm({ skills, current }: { skills: Row<"skills">[]; curre
   const [level, setLevel] = useState<SkillLevel | "">("");
 
   const nameOf = (id: string) => skills.find((s) => s.skill_id === id)?.skill_name ?? "";
-  const available = skills.filter((s) => !selected.some((x) => x.skillId === s.skill_id));
+  const available = useMemo(
+    () =>
+      skills
+        .filter((s) => !selected.some((x) => x.skillId === s.skill_id))
+        .map((s) => ({ value: s.skill_id, label: s.skill_name })),
+    [skills, selected],
+  );
 
   function add() {
     if (!skillId || !level) return;
@@ -39,14 +46,15 @@ export function SkillsForm({ skills, current }: { skills: Row<"skills">[]; curre
           <label htmlFor="skill" className="text-sm font-semibold">
             Skill
           </label>
-          <Select id="skill" value={skillId} onChange={(e) => setSkillId(e.target.value)}>
-            <option value="">Select skill</option>
-            {available.map((s) => (
-              <option key={s.skill_id} value={s.skill_id}>
-                {s.skill_name}
-              </option>
-            ))}
-          </Select>
+          <Combobox
+            id="skill"
+            options={available}
+            value={skillId}
+            onValueChange={setSkillId}
+            placeholder="Search skills"
+            emptyMessage="No matching skills"
+            className="min-h-12 rounded-xl"
+          />
         </div>
         <div className="flex flex-col gap-1.5 sm:w-44">
           <label htmlFor="level" className="text-sm font-semibold">

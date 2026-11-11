@@ -4,17 +4,25 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import { SKILL_LEVELS, type SkillLevel } from "@/types/app";
+import { nameError, studentIdError, tidyName } from "@/lib/profile-validation";
+import { isUuid } from "@/lib/validation";
 
 export type FormState = { error?: string };
+
+export type ProfileFormState = {
+  error?: string;
+  /** error ของช่องรหัสนักศึกษา พร้อมรหัสที่ส่งมา เพื่อแสดงเฉพาะตอนยังไม่ได้แก้ */
+  studentIdError?: { message: string; studentId: string };
+};
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 
 //สร้างโปรไฟล์
-export async function saveProfile(_prev: FormState, formData: FormData): Promise<FormState> {
+export async function saveProfile(_prev: ProfileFormState, formData: FormData): Promise<ProfileFormState> {
   const userId = await requireUser();
   const profile = {
-    first_name: text(formData, "first_name"),
-    last_name: text(formData, "last_name"),
+    first_name: tidyName(text(formData, "first_name")),
+    last_name: tidyName(text(formData, "last_name")),
     student_id: text(formData, "student_id"),
     department_id: text(formData, "department_id"),
     bio: text(formData, "bio") || null,
@@ -23,11 +31,18 @@ export async function saveProfile(_prev: FormState, formData: FormData): Promise
   if (!profile.first_name || !profile.last_name || !profile.student_id || !profile.department_id) {
     return { error: "กรุณากรอกชื่อ นามสกุล รหัสนักศึกษา และภาควิชา" };
   }
+  const invalid = nameError(profile.first_name, "ชื่อ") ?? nameError(profile.last_name, "นามสกุล");
+  if (invalid) return { error: invalid };
+  const idInvalid = studentIdError(profile.student_id);
+  if (idInvalid) return { studentIdError: { message: idInvalid, studentId: profile.student_id } };
+  if (!isUuid(profile.department_id)) return { error: "กรุณาเลือกภาควิชาจากรายการ" };
 
   const supabase = await createClient();
   const { error } = await supabase.from("users").insert({ user_id: userId, ...profile });
   if (error) {
-    if (error.code === "23505") return { error: "รหัสนักศึกษานี้ถูกใช้ไปแล้ว" };
+    if (error.code === "23505") {
+      return { studentIdError: { message: "รหัสนักศึกษานี้ถูกใช้ไปแล้ว", studentId: profile.student_id } };
+    }
     return { error: "บันทึกโปรไฟล์ไม่สำเร็จ กรุณาลองใหม่" };
   }
   redirect("/onboarding/skills");
