@@ -43,6 +43,7 @@ Read `docs/product-scope.md`, `docs/architecture.md`, and the relevant files bef
 
 - Keep changes focused and preserve unrelated work.
 - Never expose secrets, service-role keys, `.env.local`, or real student data.
+- Image storage (Cloudflare R2): never use `NEXT_PUBLIC_` for `R2_*` keys, and never import `src/lib/storage/*` from a `"use client"` file. Images are uploaded only while saving a form, through `prepareImage()` / `undoPreparedImage()` / `finishImage()` (`src/lib/storage/image-field.ts`); take the current image URL from the database, never from the form, and delete an old image only after the new one is saved. Each environment sets its own `R2_ENV` and only touches its own images.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
