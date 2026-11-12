@@ -8,6 +8,8 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { getProjectRecruitment, isOpenPosition } from "@/lib/project-display";
 import { loadApplicationProject } from "./application-project";
+import { ProjectCover } from "@/components/projects/project-cover";
+import { fullName } from "@/lib/format";
 import { ProjectMembers } from "./project-members";
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -19,7 +21,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   const { project, positions } = data;
   const isOwner = project.created_by === userId;
   const supabase = await createClient();
-  const [preferredSkills, myApplications] = await Promise.all([
+  const [preferredSkills, myApplications, owner] = await Promise.all([
     supabase.from("project_positions")
       .select("project_position_id, project_position_skills(skills(skill_name))")
       .eq("project_id", id),
@@ -27,6 +29,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
       .select("project_position_id, application_status")
       .eq("project_id", id).eq("user_id", userId)
       .in("application_status", ["PENDING", "ACCEPTED", "REJECTED"]),
+    project.created_by
+      ? supabase.from("public_profiles").select("first_name, last_name").eq("user_id", project.created_by).maybeSingle()
+      : Promise.resolve(null),
   ]);
   const skillsByPosition = new Map(preferredSkills.data?.map((position) => [
     position.project_position_id,
@@ -41,6 +46,12 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   return (
     <section className="flex flex-col gap-8">
       <div><ButtonLink variant="ghost" className="-ml-4" href="/my-projects">← My Projects</ButtonLink></div>
+      <ProjectCover
+        imageUrl={project.image_url}
+        ownerName={fullName(owner?.data)}
+        projectId={id}
+        className="max-h-80 sm:aspect-21/9"
+      />
       <header className="flex flex-wrap items-start justify-between gap-6 border-b border-border pb-8">
         <div className="min-w-0 flex-1 basis-96">
           <div className="mb-4 flex flex-wrap items-center gap-3">
