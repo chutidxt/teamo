@@ -71,3 +71,9 @@ Keep the native `<select>` and `<option>` elements, labels, refs, form names, va
 ## Project list actions
 
 On narrow screens, project rows keep the avatar beside the title and details, with recruitment status grouped below the metadata. Actions stack at full width with a 48 px minimum height. Owners see a filled navy `Manage applications` action first, followed by an outlined `View Details` action; members see only `View Details`. Visual and keyboard order match. Wider screens place the same links beside the project details. Reuse `ButtonLink`, `Badge`, and `InitialsAvatar`; keep owner visibility and destinations in the feature.
+
+## Explore components
+
+Use `ProjectCover` for project images in cards and project details. When no image exists, `CoverFallback` reuses `InitialsAvatar` and selects a stable palette from the project ID. The `cover-1` through `cover-6` background/foreground pairs and the `slate` secondary-action color are shared tokens in `globals.css`; do not duplicate their color values in feature components.
+
+Use `Pagination` for URL-based page navigation. It preserves supplied filters, marks the current page with `aria-current`, and displays unavailable previous/next controls without links. Keep pagination targets and the search-clear button at least 44×44 px even when their glyphs are smaller. Explore search, sorting and filters keep their state in the URL so page links can retain the current selection.

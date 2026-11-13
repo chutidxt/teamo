@@ -16,6 +16,9 @@
   --color-navy: #101f33;
   --color-light-orange: #ff8a5b;
 
+  /* สีเทาเข้มสำหรับปุ่มรองและ badge */
+  --color-slate: #4b5563;
+
   /* สีประกอบ */
   --color-gray-bg: #f5f5f4;
   --color-gray-text: #64748b;
@@ -24,6 +27,20 @@
   /* สีสถานะ (ใช้กับ badge) */
   --color-success: #15803d;
   --color-danger: #b91c1c;
+
+  /* สีปกเริ่มต้นของโปรเจกต์ที่ไม่มีรูป: เลือกตามรหัสโปรเจกต์ */
+  --color-cover-1-bg: #f5ebce;
+  --color-cover-1-fg: #524000;
+  --color-cover-2-bg: #cef4f1;
+  --color-cover-2-fg: #004d4a;
+  --color-cover-3-bg: #d8effe;
+  --color-cover-3-fg: #014867;
+  --color-cover-4-bg: #e4ebff;
+  --color-cover-4-fg: #2c3c7c;
+  --color-cover-5-bg: #f0e6fe;
+  --color-cover-5-fg: #503070;
+  --color-cover-6-bg: #fee2f1;
+  --color-cover-6-fg: #692550;
 
   --shadow-picker: 0 12px 32px -8px rgb(16 31 51 / 16%), 0 2px 6px rgb(16 31 51 / 4%);
 
@@ -68,6 +85,15 @@ body {
     rotate: 45deg;
   }
 
+  .teamo-select selectedcontent {
+    display: block;
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .teamo-select:open {
     border-color: var(--color-primary);
   }
@@ -77,7 +103,8 @@ body {
   }
 
   .teamo-select::picker(select) {
-    inline-size: anchor-size(self-inline);
+    min-inline-size: anchor-size(self-inline);
+    inline-size: max-content;
     max-inline-size: calc(100dvw - 2rem);
     max-block-size: min(20rem, 40dvh);
     margin-block: 0.5rem;
@@ -102,7 +129,15 @@ body {
     font-weight: 400;
     line-height: 1.5;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+
+  .teamo-select-compact::picker(select) {
+    min-inline-size: max(anchor-size(self-inline), 10rem);
+  }
+
+  .teamo-select-compact option {
+    white-space: nowrap;
   }
 
   .teamo-select option:enabled:hover,

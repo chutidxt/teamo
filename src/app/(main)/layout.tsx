@@ -7,7 +7,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   return (
     <>
       <Navbar displayName={profile.first_name} avatarUrl={profile.profile_image_url} />
-      <main className="mx-auto w-full max-w-6xl px-4 py-10">{children}</main>
+      <main className="mx-auto w-full max-w-6xl px-5 py-10 min-[520px]:px-6 lg:px-8">{children}</main>
     </>
   );
 }
