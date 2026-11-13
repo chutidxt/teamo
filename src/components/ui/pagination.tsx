@@ -23,7 +23,7 @@ export function pageWindow(page: number, totalPages: number): (number | null)[] 
 }
 
 const item =
-  "inline-flex min-h-10 min-w-10 items-center justify-center rounded-md px-2 text-sm font-medium text-gray-text transition-colors hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-sm font-medium text-gray-text transition-colors hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 export function Pagination({ page, totalPages, basePath, params = {}, paramName = "page", label = "Pagination" }: Props) {
   if (totalPages <= 1) return null;
@@ -58,7 +58,7 @@ export function Pagination({ page, totalPages, basePath, params = {}, paramName 
         {pageWindow(page, totalPages).map((n, i) => (
           <li key={n ?? `gap-${i}`}>
             {n === null ? (
-              <span aria-hidden className="inline-flex min-h-10 min-w-10 items-center justify-center text-gray-text">
+              <span aria-hidden className="inline-flex min-h-11 min-w-11 items-center justify-center text-gray-text">
                 …
               </span>
             ) : n === page ? (

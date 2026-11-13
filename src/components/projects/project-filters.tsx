@@ -132,9 +132,11 @@ export function ProjectFilters({ values, types, positions, skills, mySkillIds }:
                 type="button"
                 aria-label="Clear search"
                 onClick={clearSearch}
-                className="absolute right-2.5 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full bg-gray-bg text-slate transition-colors hover:bg-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="group absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-slate focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
-                <CloseIcon className="size-3" />
+                <span className="flex size-5 items-center justify-center rounded-full bg-gray-bg transition-colors group-hover:bg-border">
+                  <CloseIcon className="size-3" />
+                </span>
               </button>
             )}
           </div>

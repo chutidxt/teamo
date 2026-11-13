@@ -74,6 +74,9 @@
 | `project_summaries` | ทุกฟิลด์ของ `projects` + `type_name`, `is_past_deadline` | การ์ดโปรเจกต์ หน้าค้นหา หน้า Detail |
 | `position_availability` | `project_position_id`, `project_id`, `position_id`, `position_name`, `position_status`, `required_count`, `accepted_count`, `remaining_count` | แสดงตำแหน่งพร้อมจำนวนที่ยังขาด |
 | `project_members` | `application_id`, `project_id`, `project_position_id`, `position_id`, `position_name`, `user_id`, `is_owner`, `accepted_at` | รายชื่อสมาชิกทีม (ไม่มีข้อความสมัคร) |
+| `project_applicant_counts` | `project_id`, `applicant_count` | จำนวนใบสมัครที่ยังดำเนินอยู่ต่อโปรเจกต์สำหรับการ์ด Explore |
+
+`project_applicant_counts` นับแถว `applications` ที่เป็น `PENDING` หรือ `ACCEPTED` เท่านั้น รวมใบ `ACCEPTED` ที่ระบบสร้างให้เจ้าของด้วย ไม่รวม `REJECTED`/`CANCELLED` และไม่คืนแถวสำหรับโปรเจกต์ที่ไม่มีใบสมัครที่เข้าเกณฑ์ (หน้าจอแสดงเป็น 0 เมื่อโหลด view สำเร็จ) ผู้ใช้ที่ล็อกอิน (`authenticated`) อ่านยอดรวมได้ทุกโปรเจกต์ ส่วน `anon` ไม่มีสิทธิ์ View ใช้สิทธิ์เจ้าของเพื่อคำนวณยอดรวมข้าม RLS ของใบสมัคร แต่ไม่เปิดตัวตน ข้อความสมัคร หรือข้อมูลติดต่อของผู้สมัคร และไม่เปลี่ยนสิทธิ์การอ่านตาราง `applications` ตาม D-009
 
 หน้าค้นหาซ่อนโปรเจกต์ที่เลย deadline โดยค่าเริ่มต้น: กรอง `is_past_deadline = false`
 

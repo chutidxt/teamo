@@ -7,6 +7,7 @@ import { ClosedToggle, ProjectFilters, SortSelect, type FilterValues } from "@/c
 import { getCurrentUserId } from "@/lib/auth";
 import { fullName } from "@/lib/format";
 import { isUuid } from "@/lib/validation";
+import { readRelated } from "@/lib/supabase/read-related";
 import { createClient } from "@/lib/supabase/server";
 
 const PAGE_SIZE = 12;
@@ -57,37 +58,21 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
     : (projects ?? []);
 
   const ids = projectRows.map((p) => p.project_id).filter((id): id is string => Boolean(id));
-  const [{ data: projectPositions }, { data: availability }] = ids.length
-    ? await Promise.all([
-        supabase
-          .from("project_positions")
-          .select("project_id, position_id, project_position_skills(skill_id, skills(skill_name))")
-          .in("project_id", ids),
-        supabase
-          .from("position_availability")
-          .select("project_id, position_id, position_name, accepted_count, remaining_count, position_status")
-          .in("project_id", ids),
-      ])
-    : [{ data: [] }, { data: [] }];
-
-  const ownerIds = [...new Set(projectRows.flatMap((p) => (p.created_by ? [p.created_by] : [])))];
-  const { data: owners } = ownerIds.length
-    ? await supabase.from("public_profiles").select("user_id, first_name, last_name").in("user_id", ownerIds)
-    : { data: [] };
-  const ownerById = new Map((owners ?? []).map((o) => [o.user_id, fullName(o)]));
-
-  const applicantById = new Map<string, number>();
-  let hasApplicantCounts = !ids.length;
-  if (ids.length) {
-    const { data: counts, error: countError } = await supabase
-      .from("project_applicant_counts")
-      .select("project_id, applicant_count")
-      .in("project_id", ids);
-    if (!countError) {
-      hasApplicantCounts = true;
-      for (const c of counts ?? []) if (c.project_id) applicantById.set(c.project_id, c.applicant_count ?? 0);
-    }
-  }
+  const [projectPositions, availability] = await Promise.all([
+    readRelated(ids, (batch, from, to) => supabase.from("project_positions")
+      .select("project_id, position_id, project_position_skills(skill_id, skills(skill_name))")
+      .in("project_id", batch).order("project_position_id").range(from, to)),
+    readRelated(ids, (batch, from, to) => supabase.from("position_availability")
+      .select("project_id, position_id, position_name, accepted_count, remaining_count, position_status")
+      .in("project_id", batch).order("project_position_id").range(from, to)),
+  ]);
+  const ownerIds = [...new Set(projectRows.flatMap((p) => p.created_by ? [p.created_by] : []))];
+  const owners = await readRelated(ownerIds, (batch, from, to) => supabase.from("public_profiles")
+    .select("user_id, first_name, last_name").in("user_id", batch).order("user_id").range(from, to));
+  const ownerById = new Map(owners.map((o) => [o.user_id, fullName(o)]));
+  const counts = await readRelated(ids, (batch, from, to) => supabase.from("project_applicant_counts")
+    .select("project_id, applicant_count").in("project_id", batch).order("project_id").range(from, to));
+  const applicantById = new Map(counts.map((c) => [c.project_id, c.applicant_count ?? 0]));
 
   type Extra = {
     positionIds: Set<string>;
@@ -106,7 +91,13 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
     }
     return e;
   };
-  for (const pp of projectPositions ?? []) {
+  const liveProjects = new Set(projectRows.filter(isLive).map((p) => p.project_id));
+  const recruitingPositions = new Set(availability.filter((a) => a.position_status === "OPEN" && (a.remaining_count ?? 0) > 0)
+    .map((a) => a.project_id + ":" + a.position_id));
+  const showPosition = (projectId: string, positionId: string) =>
+    !liveProjects.has(projectId) || recruitingPositions.has(projectId + ":" + positionId);
+  for (const pp of projectPositions) {
+    if (!showPosition(pp.project_id, pp.position_id)) continue;
     const e = extraOf(pp.project_id);
     e.positionIds.add(pp.position_id);
     for (const s of pp.project_position_skills) {
@@ -117,7 +108,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
   for (const a of availability ?? []) {
     if (!a.project_id) continue;
     const e = extraOf(a.project_id);
-    if (a.position_name) e.positionNames.add(a.position_name);
+    if (a.position_name && a.position_id && showPosition(a.project_id, a.position_id)) e.positionNames.add(a.position_name);
     e.accepted += a.accepted_count ?? 0;
     if (a.position_status === "OPEN") e.open += a.remaining_count ?? 0;
   }
@@ -146,7 +137,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
       deadline: p.deadline,
       acceptedCount: e?.accepted ?? 0,
       maxMembers: p.max_members ?? 0,
-      applicantCount: hasApplicantCounts ? (applicantById.get(p.project_id) ?? 0) : null,
+      applicantCount: applicantById.get(p.project_id) ?? 0,
       positions: [...(e?.positionNames ?? [])].sort(),
       skills: [...(e?.skillNames ?? [])].sort(),
       openSeats: e?.open ?? 0,
