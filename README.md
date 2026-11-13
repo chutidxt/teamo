@@ -77,3 +77,7 @@ supabase/
 | Max | [@chutidxt](https://github.com/chutidxt) |
 | BigC | [@Tobiyoshi](https://github.com/Tobiyoshi) |
 | Opal | [@orporpanggg](https://github.com/orporpanggg) |
+
+### Authentication email
+
+[Setup and test signup, confirmation, resend, login and password recovery](docs/auth-email.md). Local delivery uses Mailpit; real Outlook delivery requires a verified Resend sending domain and Supabase Custom SMTP settings.

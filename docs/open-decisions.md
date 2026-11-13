@@ -22,3 +22,7 @@
 ## คำถามที่รอคำตอบ
 
 ตอนนี้ไม่มี
+
+## Auth email delivery — authorized 13 November 2026
+
+Use Supabase Auth with Resend Custom SMTP for real delivery. Keep email/password, existing domain validation and product tables. Local tests use Mailpit and explicit POST confirmation pages for signup/recovery links. The team has no domain or Resend account yet, so external SMTP activation and delivery to KMUTT Outlook remain pending. See [Auth email setup and testing](auth-email.md).

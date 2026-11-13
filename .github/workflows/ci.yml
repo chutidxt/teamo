@@ -41,5 +41,7 @@ jobs:
         run: npm ci
       - name: Check TypeScript
         run: npm run check
+      - name: Check Auth validation
+        run: npm run test:auth
       - name: Build production application
         run: npm run build
