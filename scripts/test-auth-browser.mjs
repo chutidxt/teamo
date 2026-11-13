@@ -13,6 +13,35 @@ assert.ok(
   ["http://127.0.0.1:55321", "http://localhost:55321"].includes(configuredUrl),
   "Browser integration tests require teamo-local; refusing remote Supabase",
 );
+const { execFileSync } = require("node:child_process");
+const authEnv = JSON.parse(
+  execFileSync(
+    "docker",
+    [
+      "inspect",
+      "supabase_auth_teamo-local",
+      "--format",
+      "{{json .Config.Env}}",
+    ],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+  ),
+);
+assert.ok(
+  authEnv.includes("GOTRUE_SMTP_HOST=supabase_inbucket_teamo-local"),
+  "Refusing real SMTP: this test requires Mailpit.",
+);
+const local = JSON.parse(
+  execFileSync(
+    process.execPath,
+    ["node_modules/supabase/dist/supabase.js", "status", "-o", "json"],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
+  ),
+);
+assert.equal(local.API_URL, "http://127.0.0.1:55321");
+const { createClient } = require("@supabase/supabase-js");
+const admin = createClient(local.API_URL, local.SERVICE_ROLE_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
 const { chromium } = require(path.join(root, "node_modules/playwright"));
 (async () => {
   const browser = await chromium.launch({ channel: "msedge", headless: true });
@@ -228,7 +257,34 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
       fullPage: true,
     });
   } finally {
-    await browser.close();
+    try {
+      const { data, error } = await admin.auth.admin.listUsers({
+        perPage: 1000,
+      });
+      if (error)
+        throw new Error("Could not inspect this run's fixture for cleanup.");
+      for (const user of data.users.filter((user) => user.email === email)) {
+        const removed = await admin.auth.admin.deleteUser(user.id);
+        if (removed.error)
+          throw new Error("Could not remove this run's Auth fixture.");
+      }
+      const messages = await (
+        await fetch("http://127.0.0.1:55324/api/v1/messages")
+      ).json();
+      const ids = messages.messages
+        .filter((m) => m.To?.some((to) => to.Address === email))
+        .map((m) => m.ID);
+      if (ids.length) {
+        const removed = await fetch("http://127.0.0.1:55324/api/v1/messages", {
+          method: "DELETE",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ IDs: ids }),
+        });
+        assert.ok(removed.ok, "Could not remove this run's email fixtures.");
+      }
+    } finally {
+      await browser.close();
+    }
   }
 })().catch((e) => {
   console.error(

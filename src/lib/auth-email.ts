@@ -2,6 +2,15 @@ export function validEmail(email: string): boolean {
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+/** Unknown accounts stay neutral; transport and configuration failures do not. */
+export function emailDeliveryFailed(
+  error: { status?: number } | null,
+): boolean {
+  return Boolean(
+    error && (!error.status || error.status >= 500 || error.status === 401),
+  );
+}
+
 export function passwordError(
   password: string,
   confirm: string,

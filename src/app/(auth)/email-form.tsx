@@ -3,11 +3,15 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
-import { sendAuthEmail, type EmailState } from "./email-actions";
+import {
+  resendConfirmation,
+  sendPasswordReset,
+  type EmailState,
+} from "./email-actions";
 
 export function EmailForm({ kind }: { kind: "signup" | "recovery" }) {
   const [state, action, pending] = useActionState<EmailState, FormData>(
-    sendAuthEmail.bind(null, kind),
+    kind === "signup" ? resendConfirmation : sendPasswordReset,
     {},
   );
   return (

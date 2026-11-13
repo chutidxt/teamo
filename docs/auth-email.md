@@ -1,5 +1,21 @@
 # Authentication email and testing
 
+## Primary implementation
+
+Use `feat/auth-email` as the single Auth implementation. It continues the complete signup/recovery flows from commit `349db47` and incorporates the clean-URL/HttpOnly confirmation handoff and local-only fixture safeguards from `feat/email-verification`. The older branch is retained as a reference and must not be merged independently into this implementation. Main is unchanged until review and merge.
+
+On 13 November 2026 the owner delegated the provider choice; Resend Custom SMTP is the selected real-delivery setup. This does not require Gmail, Nodemailer or Google Cloud Console.
+
+### What the owner needs to prepare
+
+1. A Resend account, including any account verification/terms required by the service.
+2. A domain the team controls, and access to its DNS settings. If the team has no domain, choose one and arrange registration; do not use `kmutt.ac.th` as the sender domain without university authorization. The university address is the recipient, not the project's sender identity.
+3. Add the sending domain/subdomain to Resend and publish its displayed DNS records until verified. Choose a sender such as `noreply@<your-domain>` and create a sending API key. Keep the key in a local secret/environment or Supabase SMTP settings; never put it in chat or git.
+4. An owned KMUTT Outlook account to perform the final real-delivery signup/recovery check. Local Mailpit tests do not prove external delivery.
+5. For an online launch, decide the hosted app/Supabase project and exact HTTPS URL. These choices are not needed for the local trial.
+
+SMTP configuration, DNS values and callbacks can be checked together once the account/domain exist. Domain registration and account-specific approvals are owner actions, not completed by this code change.
+
 Teamo keeps Supabase email/password Auth. Resend is the SMTP delivery service; no Nodemailer, Google Cloud project, OAuth credentials, custom verification database, or service-role key is needed in the web app. The database Auth hook remains the only university-domain allowlist.
 
 ## Current readiness
@@ -44,7 +60,7 @@ To test Resend against local Supabase instead, use the commented SMTP block in s
 
 ## Security and compatibility
 
-Email links have short-lived, one-time token hashes; do not log/share URLs or include them in screenshots. The confirmation page sets no-referrer/no-index metadata. Legacy PKCE links still work through /auth/callback in the original browser, with fixed redirect destinations only; old expired links lead to /auth/error. Use newly generated emails after switching templates.
+Email links have short-lived, one-time token hashes; do not log/share URLs or include them in screenshots. `/auth/confirm` stores the hash/type in a short-lived HttpOnly cookie and redirects to a clean `/auth/continue` URL. Only its explicit POST consumes the token; signup and recovery share this mechanism. The clean page never serializes the token into HTML or client props. The confirmation page sets no-referrer/no-index metadata. Legacy PKCE links still work through /auth/callback in the original browser, with fixed redirect destinations only; old expired links lead to /auth/error. Use newly generated emails after switching templates.
 
 Reset uses Supabase's verified user session, updates only that account, and requests global sign-out afterwards. Already-issued access tokens can remain valid until their expiry even after refresh tokens are revoked. A sign-out failure is reported rather than silently claiming complete success.
 
@@ -54,12 +70,14 @@ APP_URL is validated as an origin and is never derived from the form's Origin he
 
 Run npm run test:auth, npm run check and npm run build. Auth checks cover email/password validation, trusted URL restrictions, fixed redirects, supported confirmation types and safe errors. They do not prove SMTP delivery or an external provider's settings. Browser/local integration verification is recorded in the branch delivery notes.
 
+After building, `npm run test:auth:flow` exercises real Server Actions against Mailpit and the preserved local stack on a temporary production server (port 3015). It covers domain rejection, unconfirmed login, scanner GETs, clean-cookie handoff, confirmation in a new cookie jar, reused links, password recovery, mismatch validation, old/new passwords and usable sessions. Tests refuse to send fixture mail if local Auth uses real SMTP, and remove only their own account/messages. Network/configuration errors are reported as delivery failures rather than success. Each public email action has a stable exported reference, so progressively enhanced HTML form submission works without the bound-action hang found during consolidation.
+
 Sources: [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp), [email templates](https://supabase.com/docs/guides/auth/auth-email-templates), [Resend SMTP integration](https://resend.com/docs/send-with-supabase-smtp).
 
-Optional browser integration test: with the local stack and app running at localhost:3000, run npm run test:auth:browser. It uses installed Microsoft Edge in headless mode (install a Playwright-supported Edge if absent), exercises the actual UI and Mailpit, and checks resend cooldown plus expired links. It creates unique fictional auth/profile fixtures in teamo-local, changes only its own new account confirmation timestamp to simulate expiry, and does not delete existing users or messages. Never point this test at a remote service. Its screenshot is written to the operating system temporary directory, not the repository.
+Optional browser integration test: with the local stack and app running at localhost:3000, run npm run test:auth:browser. It uses installed Microsoft Edge in headless mode (install a Playwright-supported Edge if absent), exercises the actual UI and Mailpit, and checks resend cooldown plus expired links. It refuses real SMTP before creating fixtures. It creates unique fictional auth/profile fixtures in teamo-local, changes only its own new account confirmation timestamp to simulate expiry, then removes only its own account/messages. Never point this test at a remote service. Its screenshot is written to the operating system temporary directory, not the repository.
 
 Development logging omits Auth confirmation/callback URLs and Server Action arguments. Configure production hosting/access logs to redact auth query strings too; Next.js development logging settings do not control hosting logs.
 
 ## Verification recorded 13 November 2026
 
-On codex/resend-auth, against the preserved teamo-local database and Mailpit: TypeScript check, production build, Auth unit checks, shared checks and storage checks passed. Headless Edge exercised signup, domain rejection, malformed/expired/superseded/reused links, resend cooldown and delivery, cross-browser confirmation with scanner GET/reload, unconfirmed login rejection, protected pages, password recovery with mismatch validation, old/new password behavior, profile/skills completion, logout, neutral unknown-account reset response and overflow checks at 375/768/1280 px. No external email was sent. Resend DNS/SMTP and actual university Outlook delivery are still pending.
+For the original `349db47` implementation, against the preserved teamo-local database and Mailpit: TypeScript check, production build, Auth unit checks, shared checks and storage checks passed. Its recorded Headless Edge pass covered signup, domain rejection, malformed/expired/superseded/reused links, resend cooldown and delivery, cross-browser confirmation with scanner GET/reload, unconfirmed login rejection, protected pages, password recovery with mismatch validation, old/new password behavior, profile/skills completion, logout, neutral unknown-account reset response and overflow checks at 375/768/1280 px. After consolidation, the Auth unit checks and actual Server Action flow test were rerun, including the clean-cookie handoff and reset flow. The browser script was updated but its full Edge run has not been repeated after consolidation. No external email was sent. Resend DNS/SMTP and actual university Outlook delivery are still pending.

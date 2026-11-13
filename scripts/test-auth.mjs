@@ -6,8 +6,14 @@ import {
   passwordError,
   validEmail,
   validConfirmationToken,
+  emailDeliveryFailed,
 } from "../src/lib/auth-email.ts";
 import { authError } from "../src/lib/errors.ts";
+assert.equal(emailDeliveryFailed(null), false);
+for (const error of [{ status: 0 }, {}, { status: 500 }, { status: 401 }])
+  assert.equal(emailDeliveryFailed(error), true);
+for (const status of [400, 404, 422, 429])
+  assert.equal(emailDeliveryFailed({ status }), false);
 assert.equal(validEmail("student@mail.kmutt.ac.th"), true);
 for (const email of [
   "",

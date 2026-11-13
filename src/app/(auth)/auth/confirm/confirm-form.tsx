@@ -11,17 +11,9 @@ function Submit() {
   );
 }
 // Email scanners can GET the page without consuming its one-time token.
-export function ConfirmForm({
-  type,
-  token,
-}: {
-  type: "signup" | "recovery";
-  token: string;
-}) {
+export function ConfirmForm() {
   return (
     <form action={confirmEmail} className="flex flex-col gap-4">
-      <input type="hidden" name="type" value={type} />
-      <input type="hidden" name="token_hash" value={token} />
       <Submit />
     </form>
   );

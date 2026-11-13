@@ -1,11 +1,11 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { appUrl, validEmail } from "@/lib/auth-email";
+import { appUrl, validEmail, emailDeliveryFailed } from "@/lib/auth-email";
 import { authError } from "@/lib/errors";
 
 export type EmailState = { error?: string; message?: string };
-export async function sendAuthEmail(
+async function sendAuthEmail(
   kind: "signup" | "recovery",
   _previous: EmailState,
   form: FormData,
@@ -33,7 +33,7 @@ export async function sendAuthEmail(
     )
   )
     return { error: authError(error) };
-  if (error && (error.status ?? 0) >= 500)
+  if (emailDeliveryFailed(error))
     return { error: "We could not send the email. Please try again later." };
   // Do not disclose whether an account exists or has already been confirmed.
   return {
@@ -42,4 +42,18 @@ export async function sendAuthEmail(
         ? "If this account is waiting for confirmation, a new link has been sent. Check your inbox and junk folder."
         : "If this email has an account, a password reset link has been sent. Check your inbox and junk folder.",
   };
+}
+
+export async function resendConfirmation(
+  previous: EmailState,
+  form: FormData,
+): Promise<EmailState> {
+  return sendAuthEmail("signup", previous, form);
+}
+
+export async function sendPasswordReset(
+  previous: EmailState,
+  form: FormData,
+): Promise<EmailState> {
+  return sendAuthEmail("recovery", previous, form);
 }
