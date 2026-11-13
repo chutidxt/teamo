@@ -40,8 +40,8 @@ port = 55324
 [auth]
 enabled = true
 site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/**"]
-# D-001: email/password, signup open (email domain is checked in the sign-up form)
+additional_redirect_urls = ["http://localhost:3000/**", "http://localhost:3002/auth/callback"]
+# D-001: email/password, signup open (email domain is checked by the Auth hook)
 enable_signup = true
 enable_anonymous_sign_ins = false
 minimum_password_length = 8
@@ -55,6 +55,21 @@ uri = "pg-functions://postgres/public/hook_restrict_signup_domain"
 enable_signup = true
 # D-001: users must confirm their email. Local emails appear in Mailpit (port 55324).
 enable_confirmations = true
+
+[auth.email.template.confirmation]
+subject = "Confirm your TEAMO university email"
+content_path = "./supabase/templates/confirmation.html"
+
+# Optional real delivery, enabled deliberately after configuring a sender.
+# Keep these lines commented for Mailpit. Never put a password in this file.
+# [auth.email.smtp]
+# enabled = true
+# host = "smtp.gmail.com"
+# port = 587
+# user = "env(TEAMO_SMTP_USER)"
+# pass = "env(TEAMO_SMTP_PASS)"
+# admin_email = "env(TEAMO_SMTP_USER)"
+# sender_name = "TEAMO"
 
 # Enable additional services only when an assigned feature needs them.
 [realtime]

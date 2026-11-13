@@ -22,6 +22,17 @@ export function toThaiError(error: { message?: string } | null | undefined): str
 }
 
 const ENGLISH_MESSAGES: Record<string, string> = {
+  EMAIL_DOMAIN_NOT_ALLOWED: "Use your KMUTT university email address.",
+  INVALID_EMAIL: "Enter a valid email address.",
+  PASSWORD_TOO_SHORT: "Use a password with at least 8 characters.",
+  PASSWORD_MISMATCH: "The passwords do not match.",
+  INVALID_CREDENTIALS: "The email or password is incorrect.",
+  EMAIL_SEND_FAILED: "We could not send the email. Please try again later.",
+  EMAIL_CONFIRMATION_DISABLED:
+    "Registration is unavailable because email verification is not configured. Please contact the site administrator.",
+  EMAIL_RATE_LIMIT: "Please wait a minute before requesting another email.",
+  VERIFICATION_FAILED:
+    "We could not confirm this link. It may have expired or already been used. Request a new confirmation email.",
   UNAUTHENTICATED: "Log in to continue.",
   PROFILE_REQUIRED: "Complete your profile to continue.",
   FORBIDDEN: "You do not have permission to do this.",

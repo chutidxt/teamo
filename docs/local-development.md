@@ -1,5 +1,7 @@
 # Docker และ Supabase local สำหรับทีม
 
+ขั้นตอนยืนยันอีเมลใหม่, ทดลองบนพอร์ต 3002 และการเปิดส่งเมลจริงผ่าน Gmail ดู [email-verification.md](email-verification.md) ค่าเริ่มต้นยังใช้ Mailpit และไม่ต้องมีบัญชี Gmail เพื่อทดสอบ local
+
 คู่มือรันเว็บและ Supabase บนเครื่องตัวเอง ใช้ Supabase CLI จัดการ containers จึงไม่ต้องเขียน Dockerfile/Compose เอง
 
 ## สิ่งที่แต่ละคนต้องมี
