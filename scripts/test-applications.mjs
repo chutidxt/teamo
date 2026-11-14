@@ -87,6 +87,22 @@ try {
   assert.equal(emptyProjects.response.status, 200);
   assert.ok(emptyProjects.html.includes("No projects yet"));
 
+  const cardLabel = `aria-label="View project: ${title}"`;
+  const explorePath = "/explore?q=" + encodeURIComponent(title);
+  const explore = await page(applicant, explorePath);
+  assert.equal(explore.response.status, 200);
+  assert.ok(explore.html.includes(cardLabel) && explore.html.includes("1/2 members"));
+  assert.ok((await page(applicant, explorePath + "&position=" + roles[1].position_id)).html.includes(cardLabel));
+  assert.ok(!(await page(applicant, explorePath + "&position=" + roles[0].position_id)).html.includes(cardLabel), "Filled owner role must not advertise an open position");
+  assert.ok((await page(applicant, explorePath + "&skill=" + skill.skill_id)).html.includes(cardLabel));
+  assert.ok(!(await page(applicant, "/explore?q=unmatched-" + run)).html.includes(cardLabel));
+  const counts = data(await applicant.client.from("project_applicant_counts").select("applicant_count").eq("project_id", projectId).single(), "Read aggregate count");
+  assert.equal(counts.applicant_count, 1);
+  const anonymous = createClient(api, local.PUBLISHABLE_KEY);
+  assert.ok((await anonymous.from("project_applicant_counts").select("*")).error, "Anonymous users must not read counts");
+  assert.ok(!explore.html.includes("Private bio " + run) && !explore.html.includes("Private contact " + run));
+  console.log("PASS: Explore search, open-role/skill filters, complete member counts and aggregate privacy");
+
   const submit = (viewer) => viewer.client.rpc("submit_application", { p_project_position_id: position.project_position_id, p_message: "Synthetic introduction" });
   const first = data(await submit(applicant), "Apply without preferred skills");
   assert.equal((await submit(applicant)).error?.message, "ACTIVE_APPLICATION_EXISTS");
@@ -118,6 +134,10 @@ try {
   assert.ok(!(await page(other, "/my-projects")).html.includes(title));
   assert.ok((await page(other, "/applications")).html.includes("Synthetic feedback"));
   assert.ok((await page(applicant, "/applications")).html.includes("Accepted on"));
+  data(await owner.client.from("projects").update({ deadline: "2000-01-01" }).eq("project_id", projectId), "Expire synthetic project");
+  assert.ok(!(await page(applicant, explorePath)).html.includes(cardLabel), "Past deadlines are hidden by default");
+  assert.ok((await page(applicant, explorePath + "&closed=1")).html.includes(cardLabel), "Closed toggle includes expired projects");
+  console.log("PASS: Explore deadline default and closed toggle");
   console.log("PASS: capacity, rejection feedback, accepted membership, public roster and private data isolation");
 } finally {
   if (web && web.exitCode === null) {

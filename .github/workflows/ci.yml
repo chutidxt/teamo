@@ -39,6 +39,8 @@ jobs:
           npm --version
       - name: Install locked dependencies
         run: npm ci
+      - name: Check Explore query batching
+        run: npm run test:explore
       - name: Check TypeScript
         run: npm run check
       - name: Build production application

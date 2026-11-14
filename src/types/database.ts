@@ -276,6 +276,14 @@ isOneToOne: false
       referencedColumns: ["project_id"]
     }
                   ]
+                },"project_applicant_counts": {
+                  Row: {
+                    "applicant_count": number | null,"project_id": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
                 },"project_members": {
                   Row: {
                     "accepted_at": string | null,"application_id": string | null,"is_owner": boolean | null,"position_id": string | null,"position_name": string | null,"project_id": string | null,"project_position_id": string | null,"user_id": string | null
