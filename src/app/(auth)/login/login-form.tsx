@@ -21,11 +21,12 @@ export function LoginForm() {
       <Link href="/forgot-password" className="self-end text-xs text-gray-text underline">
         Forgot Password?
       </Link>
+      <Link href="/verify-email" className="text-sm underline">Resend confirmation email</Link>
       <Button type="submit" variant="secondary" disabled={pending}>
-        {pending ? "กำลังเข้าสู่ระบบ..." : "Log in"}
+        {pending ? "Logging in…" : "Log in"}
       </Button>
       <p className="text-center text-sm text-gray-text">
-        ยังไม่มีบัญชี?{" "}
+        New to Teamo?{" "}
         <Link href="/signup" className="font-semibold text-navy underline">
           Sign up
         </Link>

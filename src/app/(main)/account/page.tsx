@@ -3,7 +3,8 @@ import { Card } from "@/components/ui/card";
 import { requireProfile } from "@/lib/auth";
 import { signOut } from "./actions";
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: PageProps<"/account">) {
+  const params = await searchParams;
   const profile = await requireProfile();
 
   return (
@@ -29,6 +30,7 @@ export default async function AccountPage() {
         </ButtonLink>
       </Card>
 
+      {params.logout === "failed" && <p role="alert" className="text-sm text-danger">We could not log you out. Please try again.</p>}
       <form action={signOut}>
         <Button type="submit" variant="outline">
           Log out
