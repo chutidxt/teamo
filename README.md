@@ -19,6 +19,8 @@
 
 ## วิธีรันในเครื่อง
 
+การขึ้นเว็บที่ `teamo.chutidxt.com`: ดู [คู่มือ hosted demo](docs/deployment.md)
+
 ต้องมี Node.js 24 และ Docker Desktop (เปิดไว้ก่อนรันคำสั่ง)
 
 ### ตั้งครั้งแรก
