@@ -2,6 +2,15 @@
 
 Target: `https://teamo.chutidxt.com` on Vercel with a separate Supabase Cloud project. Cloud accounts and application records are separate from `teamo-local`. Deploy repository migrations and reference seed data; do not copy local accounts, student records, passwords or Docker volumes.
 
+## Deployed 14 November 2026
+
+- Public site: `https://teamo.chutidxt.com` (Vercel project `teamo`, team `teamo-4df7`). Production tracks `chutidxt/debug-kmutt-email-login` until the team deliberately changes it after merging.
+- Supabase project: `teamo-demo`, ref `yutcqhjqaqdkmumkgsek`, Free/Nano in Seoul (`ap-northeast-2`). All 8 migrations and reference seed data are applied: 10 public tables with RLS, 50 departments, 10 positions and 14 skills.
+- Cloudflare has a DNS-only `teamo` CNAME using Vercel's displayed target. Public HTTPS signup/login return 200; anonymous Explore redirects to login.
+- Hosted Auth configuration was applied and read back successfully: Gmail SMTP, confirmed email required, KMUTT database hook and scanner-safe confirmation/recovery templates.
+- A disposable admin-created account (no email sent) verified unconfirmed/wrong-password denial, real login Server Action, profile and skill writes, authenticated Explore/account reads and real logout. Only that fixture account/profile/skills were removed afterward. The local database was not reset or copied.
+- Real hosted signup and receipt/click-through in the owner's KMUTT Outlook mailbox still need confirmation. Configuration and provider acceptance alone do not prove Inbox delivery. R2 image uploads are not configured for this deployment.
+
 ## Supabase Cloud
 
 Create a dedicated Teamo demo project (Singapore is a suitable nearby region). Keep its database password private. Authenticate the pinned Supabase CLI, then select that specific project:
@@ -16,6 +25,8 @@ npx supabase db push --linked --include-seed
 These commands target the selected cloud database. Keep the existing local `db:*` npm scripts unchanged; do not reset either database. All 8 repository migrations are required, including the 10 public tables, RLS, functions, KMUTT signup hook and Explore view. If the cloud project already contains product tables or migration history from another app, use a fresh project instead of overwriting them.
 
 In a private, git-ignored `.env.deploy` set `SUPABASE_PROJECT_REF` and a `SUPABASE_ACCESS_TOKEN` from your Supabase account. The management token is for the local setup script only; never put it in Vercel or any `NEXT_PUBLIC_*` variable. Keep `GMAIL_USER` and `GMAIL_APP_PASSWORD` in private `.env.smtp`.
+
+The setup credential is scoped to this Supabase project and expires after 7 days. Required fine-grained permissions: Project Settings read-write (the Auth PATCH endpoint requires `project_admin_write`), Database read-write, Migrations read-write, API Keys read, and Auth Config read-write. Renew it through Account → Access Tokens when further administrative setup is needed; the running site uses its own publishable key and does not depend on this token.
 
 ```powershell
 node scripts/configure-hosted-auth.mjs --plan
