@@ -6,9 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { describedById, Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
+import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
 import { signUp, type SignUpState } from "./actions";
-
-const MIN_PASSWORD = 8;
 
 export function SignUpForm() {
   const [state, action, pending] = useActionState<SignUpState, FormData>(signUp, {});
@@ -20,10 +19,14 @@ export function SignUpForm() {
   const [submitted, setSubmitted] = useState(false);
 
   const passwordError =
-    password.length > 0 && password.length < MIN_PASSWORD ? `รหัสผ่านต้องยาวอย่างน้อย ${MIN_PASSWORD} ตัวอักษร` : undefined;
+    password.length > 0 && password.length < PASSWORD_MIN ? `รหัสผ่านต้องมีอย่างน้อย ${PASSWORD_MIN} ตัวอักษร` : undefined;
   const confirmError = confirm.length > 0 && confirm !== password ? "รหัสผ่านทั้งสองช่องไม่ตรงกัน" : undefined;
   const showPasswordError = (touched.password || submitted) && passwordError;
   const showConfirmError = (touched.confirm || submitted) && confirmError;
+  // รหัสไม่ตรงกันให้ไฮไลต์ทั้งสองช่อง (ข้อความแสดงใต้ช่องยืนยันช่องเดียว)
+  const passwordInvalid = Boolean(showPasswordError || showConfirmError);
+  // ช่องที่มี error แสดงวงแดงด้านในตลอด ไม่ใช่เฉพาะตอนเลือกช่อง ทั้งสองช่องจึงดูเด่นเท่ากัน
+  const invalidRing = "aria-invalid:ring-2 aria-invalid:ring-inset aria-invalid:ring-danger/20";
 
   if (state.sentTo) {
     return (
@@ -67,7 +70,7 @@ export function SignUpForm() {
       <Field
         label="Password"
         htmlFor="password"
-        hint={`อย่างน้อย ${MIN_PASSWORD} ตัวอักษร`}
+        hint={`ความยาว ${PASSWORD_MIN}–${PASSWORD_MAX} ตัวอักษร`}
         error={showPasswordError || undefined}
       >
         <PasswordInput
@@ -75,10 +78,12 @@ export function SignUpForm() {
           name="password"
           autoComplete="new-password"
           required
+          maxLength={PASSWORD_MAX}
           value={password}
           onValueChange={setPassword}
           onBlur={() => setTouched((t) => ({ ...t, password: true }))}
-          aria-invalid={showPasswordError ? true : undefined}
+          aria-invalid={passwordInvalid || undefined}
+          className={invalidRing}
           aria-describedby={describedById("password")}
         />
       </Field>
@@ -88,10 +93,12 @@ export function SignUpForm() {
           name="confirm"
           autoComplete="new-password"
           required
+          maxLength={PASSWORD_MAX}
           value={confirm}
           onValueChange={setConfirm}
           onBlur={() => setTouched((t) => ({ ...t, confirm: true }))}
           aria-invalid={showConfirmError ? true : undefined}
+          className={invalidRing}
           aria-describedby={describedById("confirm")}
         />
       </Field>

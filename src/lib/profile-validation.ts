@@ -17,6 +17,9 @@ export function sanitizeStudentId(raw: string) {
   return raw.replace(/[๐-๙]/g, (d) => String(THAI_DIGITS.indexOf(d))).replace(/\D/g, "");
 }
 
+/** ช่องค้นหาภาควิชา: เหลือเฉพาะตัวอักษร สระ/วรรณยุกต์ และเว้นวรรค (กติกาเดียวกับชื่อ) */
+export const sanitizeLetters = sanitizeName;
+
 /** ตัดช่องว่างหัวท้ายและช่องว่างซ้อน */
 export function tidyName(name: string) {
   return name.trim().replace(/ {2,}/g, " ");
@@ -32,11 +35,6 @@ export function nameError(name: string, label: string): string | undefined {
 export function studentIdError(id: string): string | undefined {
   if (!id) return "กรุณากรอกรหัสนักศึกษา";
   if (!/^\d+$/.test(id)) return "รหัสนักศึกษาใส่ได้เฉพาะตัวเลขเท่านั้น";
-  if (id.length < STUDENT_ID_LENGTH) {
-    return `รหัสนักศึกษาต้องมี ${STUDENT_ID_LENGTH} หลัก (ใส่ไป ${id.length} หลัก ขาดอีก ${STUDENT_ID_LENGTH - id.length} หลัก)`;
-  }
-  if (id.length > STUDENT_ID_LENGTH) {
-    return `รหัสนักศึกษาต้องมี ${STUDENT_ID_LENGTH} หลัก (ใส่ไป ${id.length} หลัก เกินมา ${id.length - STUDENT_ID_LENGTH} หลัก)`;
-  }
+  if (id.length !== STUDENT_ID_LENGTH) return `รหัสนักศึกษาต้องมี ${STUDENT_ID_LENGTH} หลัก`;
   return undefined;
 }

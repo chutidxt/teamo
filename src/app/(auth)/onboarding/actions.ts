@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { SKILL_LEVELS, type SkillLevel } from "@/types/app";
 import { nameError, studentIdError, tidyName } from "@/lib/profile-validation";
 import { isUuid } from "@/lib/validation";
+import { validateContactInfoText } from "@/lib/contact-info";
 
 export type FormState = { error?: string };
 
@@ -36,6 +37,8 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
   const idInvalid = studentIdError(profile.student_id);
   if (idInvalid) return { studentIdError: { message: idInvalid, studentId: profile.student_id } };
   if (!isUuid(profile.department_id)) return { error: "กรุณาเลือกภาควิชาจากรายการ" };
+  const contactInvalid = validateContactInfoText(profile.contact_info ?? "");
+  if (contactInvalid) return { error: contactInvalid };
 
   const supabase = await createClient();
   const { error } = await supabase.from("users").insert({ user_id: userId, ...profile });

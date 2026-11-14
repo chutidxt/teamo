@@ -3,9 +3,12 @@
 import { startTransition, useActionState, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
+import { ContactInfoInput } from "@/components/ui/contact-info-input";
 import { describedById, Field, FormError, Input, Textarea } from "@/components/ui/field";
+import { contactInfoError, contactRowError, emptyContactRow, type ContactRow } from "@/lib/contact-info";
 import {
   nameError,
+  sanitizeLetters,
   sanitizeName,
   sanitizeStudentId,
   STUDENT_ID_LENGTH,
@@ -20,16 +23,17 @@ type Values = {
   student_id: string;
   department_id: string;
   bio: string;
-  contact_info: string;
 };
 type Key = keyof Values;
 
-const EMPTY: Values = { first_name: "", last_name: "", student_id: "", department_id: "", bio: "", contact_info: "" };
+const EMPTY: Values = { first_name: "", last_name: "", student_id: "", department_id: "", bio: "" };
+const LETTERS_ONLY = "ใส่ได้เฉพาะตัวอักษร (ไม่รับตัวเลขและอักขระพิเศษ)";
 const ORDER: Key[] = ["first_name", "last_name", "student_id", "department_id"];
 
 export function ProfileForm({ departments }: { departments: Row<"departments">[] }) {
   const [state, action, pending] = useActionState<ProfileFormState, FormData>(saveProfile, {});
   const [values, setValues] = useState<Values>(EMPTY);
+  const [contacts, setContacts] = useState<ContactRow[]>([emptyContactRow()]);
   const [touched, setTouched] = useState<Partial<Record<Key, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   // แจ้งเตือนชั่วคราวเมื่อพิมพ์ตัวอักษรที่ไม่อนุญาต
@@ -47,6 +51,9 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
     student_id: studentIdError(values.student_id),
     department_id: values.department_id ? undefined : "กรุณาเลือกภาควิชาจากรายการ",
   };
+  // แถวที่กรอกไม่ครบแสดง error ใต้แถวนั้นเอง ส่วนความยาวรวมแสดงใต้ช่อง Contact info
+  const contactsIncomplete = contacts.some((row) => contactRowError(row));
+  const contactsTooLong = contactInfoError(contacts);
   // รหัสซ้ำ (จาก server) แสดงจนกว่าจะแก้รหัส
   const serverIdError =
     state.studentIdError && state.studentIdError.studentId === values.student_id ? state.studentIdError.message : undefined;
@@ -94,6 +101,10 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
       formRef.current?.querySelector<HTMLElement>(`#${firstInvalid}`)?.focus();
       return;
     }
+    if (contactsIncomplete || contactsTooLong) {
+      formRef.current?.querySelector<HTMLElement>("#contact_info")?.focus();
+      return;
+    }
     const formData = new FormData(e.currentTarget);
     startTransition(() => action(formData));
   }
@@ -108,7 +119,7 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
             name="first_name"
             autoComplete="given-name"
             value={values.first_name}
-            onChange={filtered("first_name", sanitizeName, "ใส่ได้เฉพาะตัวอักษร (ไม่รับตัวเลขและอักขระพิเศษ)")}
+            onChange={filtered("first_name", sanitizeName, LETTERS_ONLY)}
             onBlur={touch("first_name")}
             aria-invalid={invalid("first_name")}
             aria-describedby={describedById("first_name")}
@@ -121,7 +132,7 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
             name="last_name"
             autoComplete="family-name"
             value={values.last_name}
-            onChange={filtered("last_name", sanitizeName, "ใส่ได้เฉพาะตัวอักษร (ไม่รับตัวเลขและอักขระพิเศษ)")}
+            onChange={filtered("last_name", sanitizeName, LETTERS_ONLY)}
             onBlur={touch("last_name")}
             aria-invalid={invalid("last_name")}
             aria-describedby={describedById("last_name")}
@@ -157,6 +168,10 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
           options={departmentOptions}
           value={values.department_id}
           onValueChange={(v) => set("department_id", v)}
+          sanitize={sanitizeLetters}
+          onInputFiltered={(rejected) =>
+            setNotice((n) => ({ ...n, department_id: rejected ? LETTERS_ONLY : undefined }))
+          }
           onBlur={touch("department_id")}
           placeholder="ค้นหาภาควิชาหรือคณะ"
           emptyMessage="ไม่พบภาควิชาหรือคณะที่ค้นหา"
@@ -174,13 +189,19 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
           onChange={(e) => set("bio", e.target.value)}
         />
       </Field>
-      <Field label="Contact info" htmlFor="contact_info" hint="เห็นได้เฉพาะเจ้าของโปรเจกต์ที่คุณสมัครไป">
-        <Input
+      <Field
+        label="Contact info"
+        htmlFor="contact_info"
+        error={contactsTooLong}
+        hint="เห็นได้เฉพาะเจ้าของโปรเจกต์ที่คุณสมัครไป"
+      >
+        <ContactInfoInput
           id="contact_info"
           name="contact_info"
-          placeholder="Line ID, Discord, GitHub..."
-          value={values.contact_info}
-          onChange={(e) => set("contact_info", e.target.value)}
+          rows={contacts}
+          onRowsChange={setContacts}
+          showErrors={submitted}
+          aria-describedby={describedById("contact_info")}
         />
       </Field>
       <Button type="submit" variant="secondary" disabled={pending}>

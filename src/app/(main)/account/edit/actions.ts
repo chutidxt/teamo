@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { validateContactInfoText } from "@/lib/contact-info";
 import { finishImage, prepareImage, undoPreparedImage } from "@/lib/storage/image-field";
 
 export type FormState = { error?: string; saved?: boolean };
@@ -22,6 +23,8 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   if (!values.first_name || !values.last_name || !values.department_id) {
     return { error: "Enter your first name, last name and department." };
   }
+  const contactInvalid = validateContactInfoText(values.contact_info ?? "");
+  if (contactInvalid) return { error: contactInvalid };
 
   const image = await prepareImage(formData, "profile_image", profile.profile_image_url);
   if ("error" in image) return { error: image.error };

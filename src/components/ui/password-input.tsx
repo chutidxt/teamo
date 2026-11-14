@@ -43,7 +43,7 @@ type Props = Omit<ComponentProps<"input">, "type" | "value" | "defaultValue" | "
   onValueChange: (value: string) => void;
 };
 
-export function PasswordInput({ name, value, onValueChange, className, onBlur, ...props }: Props) {
+export function PasswordInput({ name, value, onValueChange, className, onBlur, maxLength, ...props }: Props) {
   const [visible, setVisible] = useState(false);
   const [reveal, setReveal] = useState<Range | null>(null);
   // จอสัมผัส (มือถือ) ใช้ช่องรหัสผ่านของระบบ ซึ่งแสดงตัวล่าสุดชั่วขณะอยู่แล้ว
@@ -83,16 +83,19 @@ export function PasswordInput({ name, value, onValueChange, className, onBlur, .
   function handleChange(e: ChangeEvent<HTMLInputElement>) {
     const next = e.currentTarget.value;
     rememberCaret();
+    // กันไว้อีกชั้นนอกจาก maxLength ของ <input> (เช่น autofill ที่ไม่สน maxLength)
+    const clamp = (s: string) => (maxLength !== undefined && maxLength >= 0 ? s.slice(0, maxLength) : s);
     if (!masked) {
-      onValueChange(next);
+      onValueChange(clamp(next));
       return;
     }
 
-    const { value: nextValue, inserted } = applyMaskedEdit(value, display, next);
+    const { value: edited, inserted } = applyMaskedEdit(value, display, next);
+    const nextValue = clamp(edited);
     onValueChange(nextValue);
     clearTimeout(timer.current);
     // แสดงเฉพาะตอนพิมพ์ทีละตัว (ไม่แสดงตอนวางข้อความยาว)
-    if (inserted && Array.from(inserted.text).length === 1) {
+    if (inserted && Array.from(inserted.text).length === 1 && nextValue === edited) {
       setReveal({ start: inserted.start, end: inserted.start + inserted.text.length });
       timer.current = setTimeout(hideReveal, REVEAL_MS);
     } else {
@@ -112,6 +115,7 @@ export function PasswordInput({ name, value, onValueChange, className, onBlur, .
       <input
         {...props}
         ref={inputRef}
+        maxLength={maxLength}
         type={native && !visible ? "password" : "text"}
         value={display}
         onChange={handleChange}

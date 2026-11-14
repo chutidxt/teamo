@@ -32,6 +32,10 @@ type Props = Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange"
   /** ชื่อที่ส่งไปกับฟอร์ม (ค่าอยู่ใน hidden input) */
   name?: string;
   emptyMessage?: string;
+  /** กรองข้อความที่พิมพ์ในช่องค้นหา (เช่น ให้เหลือเฉพาะตัวอักษร) */
+  sanitize?: (raw: string) => string;
+  /** เรียกทุกครั้งที่พิมพ์: true เมื่อมีตัวอักษรถูกตัดออกโดย sanitize */
+  onInputFiltered?: (rejected: boolean) => void;
 };
 
 export function Combobox({
@@ -41,6 +45,8 @@ export function Combobox({
   onValueChange,
   name,
   emptyMessage = "No results",
+  sanitize,
+  onInputFiltered,
   className,
   onBlur,
   onFocus,
@@ -145,7 +151,16 @@ export function Combobox({
         value={query}
         className={cn(controlClass, "pr-11", className)}
         onChange={(e) => {
-          setQuery(e.target.value);
+          const el = e.currentTarget;
+          const raw = el.value;
+          const next = sanitize ? sanitize(raw) : raw;
+          onInputFiltered?.(next !== raw);
+          if (sanitize && next !== raw) {
+            // คืนตำแหน่ง cursor หลังตัดตัวอักษรที่ไม่อนุญาตออก
+            const caret = sanitize(raw.slice(0, el.selectionStart ?? raw.length)).length;
+            queueMicrotask(() => el.setSelectionRange(caret, caret));
+          }
+          setQuery(next);
           if (value) emit("");
           setOpen(true);
           setActive(0);
