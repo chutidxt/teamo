@@ -4,7 +4,7 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promi
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
-export async function resizeImage(file: File, maxSide: number): Promise<Blob> {
+export async function resizeImage(file: Blob, maxSide: number): Promise<Blob> {
   if (file.size > MAX_INPUT_BYTES) throw new Error("FILE_TOO_LARGE");
 
   const bitmap = await createImageBitmap(file);
