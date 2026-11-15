@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "slate" | "outline" | "ghost";
+type Variant = "primary" | "secondary" | "slate" | "outline" | "ghost" | "danger";
 type Size = "md" | "sm";
 
 const base =
@@ -14,6 +14,7 @@ const variants: Record<Variant, string> = {
   slate: "bg-slate text-pure-white hover:bg-slate/85",
   outline: "border border-navy bg-pure-white text-navy hover:bg-gray-bg",
   ghost: "text-navy hover:bg-gray-bg",
+  danger: "bg-danger text-pure-white hover:bg-danger/85",
 };
 
 const sizes: Record<Size, string> = {
