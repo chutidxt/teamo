@@ -96,6 +96,17 @@
 | `p_description`, `p_deadline`, `p_image_url` | | `p_deadline` ต้องไม่ใช่วันที่ผ่านมาแล้ว |
 | `p_event_name`, `p_event_description`, `p_organizer`, `p_event_date`, `p_event_location`, `p_prize`, `p_event_url` | | |
 
+### `update_project` → คืน `void`
+
+เฉพาะเจ้าของ (ไม่ใช่เจ้าของหรือไม่พบ id → `NOT_FOUND`) แก้โปรเจกต์และตำแหน่งใน transaction เดียว ทุกคอลัมน์ถูกแทนที่ด้วยพารามิเตอร์ (ส่ง `null` เพื่อล้างฟิลด์ไม่บังคับ)
+
+| พารามิเตอร์ | บังคับ | หมายเหตุ |
+|---|---|---|
+| `p_project_id`, `p_title`, `p_project_type_id`, `p_max_members` | ✓ | |
+| `p_positions` | ✓ | รายการตำแหน่ง **ทั้งหมด** ที่โปรเจกต์ควรมี (รูปแบบเดียวกับ `create_project`) ตำแหน่งที่ไม่อยู่ในรายการจะถูกลบ แต่ลบได้เฉพาะตำแหน่งที่ไม่เคยมีใบสมัครเลย (`POSITION_HAS_APPLICATIONS`) ตำแหน่งของเจ้าของต้องอยู่ในรายการ (`VALIDATION_ERROR`) ลด `required_count` ต่ำกว่าคนที่รับแล้วไม่ได้ (`REQUIRED_BELOW_ACCEPTED`) ผลรวมเกิน `p_max_members` ไม่ได้ (`CAPACITY_EXCEEDED`) |
+| `p_project_status` | ✓ | เปลี่ยนได้เฉพาะ `OPEN` ↔ `CLOSED` โปรเจกต์ `COMPLETED`/`CANCELLED` ต้องส่งค่าเดิม |
+| `p_description`, `p_deadline`, `p_image_url`, `p_event_*`, `p_organizer`, `p_prize` | | `p_deadline` ต้องไม่เป็นวันที่ผ่านมาแล้ว **ยกเว้นเท่ากับค่าที่บันทึกไว้เดิม** (วัน Event/Apply by ที่ผ่านไปแล้วไม่บล็อกการแก้ฟิลด์อื่น) |
+
 ### `submit_application(p_project_position_id, p_message)` → คืนแถว `applications`
 
 ### `cancel_application(p_application_id)` → คืนแถว `applications`
