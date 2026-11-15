@@ -5,35 +5,11 @@ import { RedirectType, redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { bangkokToday } from "@/lib/dates";
 import { toEnglishError } from "@/lib/errors";
-import { validateProject, type FieldErrors } from "@/lib/project-validation";
+import { optional, parsePositions, text } from "@/lib/project-form-data";
+import { validateProject, type FormState } from "@/lib/project-validation";
 import { finishImage, prepareImage, undoPreparedImage } from "@/lib/storage/image-field";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation";
-
-export type FormState = { error?: string; fieldErrors?: FieldErrors };
-
-const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
-const optional = (formData: FormData, key: string) => text(formData, key) || undefined;
-
-type Position = { position_id: string; required_count: number; skill_ids: string[] };
-
-function parsePositions(raw: string): Position[] | null {
-  try {
-    const list: unknown = JSON.parse(raw || "[]");
-    if (!Array.isArray(list)) return null;
-    const positions: Position[] = [];
-    for (const item of list) {
-      const { position_id, required_count, skill_ids } = item ?? {};
-      if (typeof position_id !== "string" || !isUuid(position_id)) return null;
-      if (!Number.isInteger(required_count) || required_count < 1) return null;
-      if (!Array.isArray(skill_ids) || !skill_ids.every((id) => typeof id === "string" && isUuid(id))) return null;
-      positions.push({ position_id, required_count, skill_ids: [...new Set(skill_ids as string[])] });
-    }
-    return new Set(positions.map((p) => p.position_id)).size === positions.length ? positions : null;
-  } catch {
-    return null;
-  }
-}
 
 export async function createProject(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireProfile();

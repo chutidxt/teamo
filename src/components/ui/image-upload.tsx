@@ -15,6 +15,8 @@ type Props = {
   maxSide?: number;
   shape?: "circle" | "cover";
   crop?: boolean;
+  hint?: string;
+  onChange?: () => void;
 };
 
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
@@ -22,7 +24,7 @@ const ACCEPT = "image/jpeg,image/png,image/webp";
 const IMAGE_BUTTON =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-navy bg-pure-white px-3 text-sm font-semibold text-navy transition-colors group-hover:border-primary group-hover:bg-soft-peach group-hover:text-primary";
 
-export function ImageUpload({ name, initialUrl, label, optional = false, maxSide = 512, shape = "circle", crop = false }: Props) {
+export function ImageUpload({ name, initialUrl, label, optional = false, maxSide = 512, shape = "circle", crop = false, hint = "Saved when you publish.", onChange }: Props) {
   const fileInput = useRef<HTMLInputElement>(null);
   const resized = useRef<File | null>(null);
   const [chosenUrl, setChosenUrl] = useState<string | null>(null);
@@ -67,6 +69,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
       resized.current = resizedFile;
       setChosenUrl(URL.createObjectURL(blob));
       setRemoved(false);
+      onChange?.();
     } catch (err) {
       if (fileInput.current) fileInput.current.value = "";
       resized.current = null;
@@ -109,6 +112,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
     setChosenUrl(null);
     setRemoved(true);
     setError(undefined);
+    onChange?.();
   }
 
   const errorText = error && (
@@ -188,7 +192,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
           </button>
         )}
         </div>
-        <p className="text-xs text-gray-text">JPEG, PNG or WebP, up to 20 MB. Saved when you publish.</p>
+        <p className="text-xs text-gray-text">JPEG, PNG or WebP, up to 20 MB. {hint}</p>
         {errorText}
         {cropModal}
         <input type="hidden" name={`${name}_remove`} value={removed ? "1" : "0"} />

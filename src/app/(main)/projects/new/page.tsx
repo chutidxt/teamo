@@ -2,7 +2,8 @@ import { requireProfile } from "@/lib/auth";
 import { bangkokToday } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { ButtonLink } from "@/components/ui/button";
-import { CreateProjectForm } from "./create-project-form";
+import { ProjectForm } from "@/components/projects/project-form";
+import { createProject } from "./actions";
 
 const BACK = {
   explore: { href: "/explore", label: "← Explore" },
@@ -33,7 +34,8 @@ export default async function CreateProjectPage({ searchParams }: PageProps<"/pr
         <h1 className="text-4xl font-bold">Create new project</h1>
         <p className="mt-2 text-gray-text">Describe your project and the people you need.</p>
       </div>
-      <CreateProjectForm
+      <ProjectForm
+        action={createProject}
         today={bangkokToday()}
         backHref={back.href}
         types={(types.data ?? []).map((t) => ({ id: t.project_type_id, name: t.type_name }))}
