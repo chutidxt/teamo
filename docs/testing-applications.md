@@ -5,6 +5,7 @@ Start the existing `teamo-local` Supabase stack with Docker Desktop running, the
 ```sh
 npm run check
 npm run test:shared
+npm run test:home
 npm run build
 npm run test:applications
 ```

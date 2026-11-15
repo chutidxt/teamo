@@ -21,7 +21,8 @@
     "db:reset": "supabase db reset --local",
     "db:migrate": "supabase migration up --local",
     "db:types": "supabase gen types typescript --local --schema public > src/types/database.ts",
-    "test:explore": "node scripts/test-explore.mjs"
+    "test:explore": "node scripts/test-explore.mjs",
+    "test:home": "node scripts/test-home.mjs"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
