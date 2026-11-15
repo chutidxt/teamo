@@ -8,10 +8,10 @@ import { CloseIcon, TrashIcon } from "@/components/ui/icons";
 const STEP_BUTTON =
   "flex size-9 items-center justify-center text-lg text-navy hover:bg-gray-bg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:text-gray-text/40 disabled:hover:bg-transparent sm:size-11";
 
-function Stepper({ value, onChange, label, canIncrease }: { value: number; onChange: (value: number) => void; label: string; canIncrease: boolean }) {
+function Stepper({ value, onChange, label, canIncrease, min = 1 }: { value: number; onChange: (value: number) => void; label: string; canIncrease: boolean; min?: number }) {
   return (
     <div role="group" aria-label={label} className="inline-flex items-center overflow-hidden rounded-xl border border-border bg-pure-white">
-      <button type="button" aria-label={`Decrease ${label}`} disabled={value <= 1} onClick={() => onChange(value - 1)} className={STEP_BUTTON}>
+      <button type="button" aria-label={`Decrease ${label}`} disabled={value <= min} onClick={() => onChange(value - 1)} className={STEP_BUTTON}>
         −
       </button>
       <output aria-live="polite" className="min-w-8 text-center font-semibold tabular-nums">
@@ -24,7 +24,7 @@ function Stepper({ value, onChange, label, canIncrease }: { value: number; onCha
   );
 }
 
-export type RoleRow = { positionId: string; count: number; skillIds: string[] };
+export type RoleRow = { positionId: string; count: number; skillIds: string[]; minCount?: number; locked?: boolean };
 type Option = { id: string; name: string };
 
 const COLUMNS = "sm:grid-cols-[minmax(0,1.1fr)_9.5rem_minmax(0,1.8fr)_2.75rem]";
@@ -123,6 +123,7 @@ export function PositionTable({
           const isOwner = row.positionId === ownerPositionId;
           const name = nameOf(positions, row.positionId);
           const unpicked = skills.filter((skill) => !row.skillIds.includes(skill.id));
+          const canRemove = !isOwner && !row.locked;
           const remove = () => onChange(value.filter((item) => item.positionId !== row.positionId));
           return (
             <div key={row.positionId} className={`grid gap-3 rounded-xl border border-border p-3 sm:items-start sm:rounded-none sm:border-0 sm:border-b sm:px-0 sm:py-4 ${COLUMNS}`}>
@@ -131,7 +132,7 @@ export function PositionTable({
                   <span className="font-semibold">{name}</span>
                   {isOwner && <span className="rounded-full bg-soft-peach px-2.5 py-0.5 text-xs font-semibold text-navy">You</span>}
                 </div>
-                {!isOwner && (
+                {canRemove && (
                   <button
                     type="button"
                     aria-label={`Remove ${name}`}
@@ -149,11 +150,18 @@ export function PositionTable({
                   label={`${name} openings`}
                   value={row.count}
                   canIncrease={!full}
+                  min={Math.max(1, row.minCount ?? 1)}
                   onChange={(count) => update(row.positionId, { count })}
                 />
               </div>
 
               <div className="flex flex-col gap-2">
+                {row.locked && !isOwner && (
+                  <p className="text-xs text-gray-text">
+                    {row.minCount ? `${row.minCount} accepted. ` : ""}Has applications, so it can&apos;t be removed.
+                  </p>
+                )}
+                {isOwner && row.minCount !== undefined && <p className="text-xs text-gray-text">Your position can&apos;t be changed or removed.</p>}
                 <span className="text-sm text-gray-text sm:hidden">Recommended skills (optional)</span>
                 <div className="flex flex-wrap items-center gap-2 sm:min-h-11">
                   {row.skillIds.map((skillId) => (
@@ -184,7 +192,7 @@ export function PositionTable({
               </div>
 
               <div className="hidden sm:flex sm:justify-end">
-                {!isOwner && (
+                {canRemove && (
                   <button
                     type="button"
                     aria-label={`Remove ${name}`}

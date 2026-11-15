@@ -23,19 +23,23 @@ function hostOf(value: string): string | null {
   }
 }
 
+export type EventInitial = { url: string; name: string; organizer: string; prize: string; location: string };
+
 export function EventFields({
   today,
   errors,
   date,
   onDateChange,
+  initial,
 }: {
+  initial?: EventInitial;
   today: string;
   errors: Record<string, string | undefined>;
   date: string;
   onDateChange: (value: string) => void;
 }) {
-  const [link, setLink] = useState("");
-  const [location, setLocation] = useState("");
+  const [link, setLink] = useState(initial?.url ?? "");
+  const [location, setLocation] = useState(initial?.location ?? "");
   const locationInput = useRef<HTMLInputElement>(null);
   const trimmed = link.trim();
   const host = trimmed ? hostOf(trimmed) : null;
@@ -77,16 +81,16 @@ export function EventFields({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Event name" htmlFor="event_name" mark="optional" error={errors.event_name}>
-          <Input id="event_name" name="event_name" placeholder="e.g. KMUTT Hackathon 2026" maxLength={150} aria-invalid={Boolean(errors.event_name) || undefined} />
+          <Input id="event_name" name="event_name" defaultValue={initial?.name} placeholder="e.g. KMUTT Hackathon 2026" maxLength={150} aria-invalid={Boolean(errors.event_name) || undefined} />
         </Field>
         <Field label="Organizer" htmlFor="organizer" mark="optional" error={errors.organizer}>
-          <Input id="organizer" name="organizer" placeholder="e.g. Faculty of Science" maxLength={150} aria-invalid={Boolean(errors.organizer) || undefined} />
+          <Input id="organizer" name="organizer" defaultValue={initial?.organizer} placeholder="e.g. Faculty of Science" maxLength={150} aria-invalid={Boolean(errors.organizer) || undefined} />
         </Field>
         <Field label="Event date" htmlFor="event_date" mark="optional" error={errors.event_date}>
           <DatePicker id="event_date" name="event_date" today={today} value={date} onChange={onDateChange} invalid={Boolean(errors.event_date)} />
         </Field>
         <Field label="Prize" htmlFor="prize" mark="optional" error={errors.prize}>
-          <Input id="prize" name="prize" placeholder="e.g. Cash prize or internship" maxLength={255} aria-invalid={Boolean(errors.prize) || undefined} />
+          <Input id="prize" name="prize" defaultValue={initial?.prize} placeholder="e.g. Cash prize or internship" maxLength={255} aria-invalid={Boolean(errors.prize) || undefined} />
         </Field>
       </div>
 
