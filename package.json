@@ -14,6 +14,7 @@
     "check": "next typegen && tsc --noEmit",
     "test:applications": "node scripts/test-applications.mjs",
     "test:project-rules": "node scripts/test-project-rules.mjs",
+    "test:project-edit": "node scripts/test-project-edit.mjs",
     "test:storage": "node scripts/test-storage.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",

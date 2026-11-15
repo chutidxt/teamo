@@ -18,7 +18,7 @@ export async function editProject(projectId: string, _prev: FormState, formData:
   const supabase = await createClient();
   const { data: project } = await supabase
     .from("projects")
-    .select("created_by, image_url, event_date, deadline, project_status")
+    .select("created_by, image_url, event_date, deadline, project_status, event_description")
     .eq("project_id", projectId)
     .maybeSingle();
   if (!project || project.created_by !== userId) return { error: "Only the project owner can edit this project." };
@@ -82,7 +82,8 @@ export async function editProject(projectId: string, _prev: FormState, formData:
     p_deadline: deadline || undefined,
     p_image_url: image.url ?? undefined,
     p_event_name: optional(formData, "event_name"),
-    p_event_description: optional(formData, "event_description"),
+    // The editor has no description field; retain it unless the event section was removed.
+    p_event_description: formData.has("event_name") ? project.event_description ?? undefined : undefined,
     p_organizer: optional(formData, "organizer"),
     p_event_date: eventDate || undefined,
     p_event_location: optional(formData, "event_location"),
