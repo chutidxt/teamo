@@ -26,6 +26,8 @@ const LETTERS_ONLY = "Letters only. Numbers and special characters are not allow
 const ORDER: RequiredKey[] = ["first_name", "last_name", "department_id"];
 
 type Props = AccountProfileProps & {
+  /** บอกหน้าแม่ว่ามีการแก้ที่ยังไม่ได้บันทึกหรือไม่ (ใช้กับ leave guard) */
+  onDirtyChange: (dirty: boolean) => void;
   /** ออกจากโหมดแก้ไขโดยไม่บันทึก */
   onCancel: () => void;
   /** บันทึกสำเร็จ */
@@ -33,7 +35,7 @@ type Props = AccountProfileProps & {
 };
 
 /** โหมดแก้ไขของหน้า My Account: ช่องเดียวกับโหมดดู แต่แก้ได้ และปุ่มด้านขวาเป็น Save changes */
-export function EditProfileForm({ profile, departments, skills, mySkills, onCancel, onSaved }: Props) {
+export function EditProfileForm({ profile, departments, skills, mySkills, onDirtyChange, onCancel, onSaved }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateProfile, {});
 
   // ค่าตอนเริ่มแก้ ใช้เทียบว่ามีอะไรเปลี่ยนหรือยัง
@@ -91,6 +93,10 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onCanc
     serializeContactInfo(contacts) !== serializeContactInfo(initial.contacts) ||
     selected.length !== initial.skills.length ||
     selected.some((x) => initial.skills.find((s) => s.skillId === x.skillId)?.level !== x.level);
+
+  useEffect(() => {
+    onDirtyChange(dirty);
+  }, [dirty, onDirtyChange]);
 
   const errorFor = (key: RequiredKey) => (submitted || touched[key] ? errors[key] : undefined);
   const shown = (key: RequiredKey) => errorFor(key) ?? notice[key];

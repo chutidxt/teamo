@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import type { SelectedSkill } from "@/components/ui/skills-input";
 import { cn } from "@/lib/cn";
 import { parseContactInfo } from "@/lib/contact-info";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import type { Row } from "@/types/app";
 import { ACCOUNT_HEADING_ID, EditProfileForm } from "./edit-profile-form";
 
@@ -29,6 +30,8 @@ const emptyBox = `${box} text-gray-text`;
 export function AccountProfile(props: AccountProfileProps) {
   const [editing, setEditing] = useState(false);
   const [justSaved, setJustSaved] = useState(false);
+  // โหมดแก้ไขมีการแก้ที่ยังไม่ได้บันทึก
+  const [dirty, setDirty] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
 
@@ -39,14 +42,32 @@ export function AccountProfile(props: AccountProfileProps) {
     editButton.current?.focus();
   }, [editing]);
 
+  // เตือนก่อนออกจากหน้าเมื่อแก้ไปแล้วแต่ยังไม่ได้บันทึก (แบบเดียวกับ sign up และ create project):
+  // กดลิงก์ไปหน้าอื่น, Back, F5 / Ctrl-Cmd+R ถามด้วย modal ของเรา ส่วนปุ่ม reload และการปิดแท็บใช้คำเตือนของเบราว์เซอร์
+  // เรียกที่นี่ (ไม่ใช่ในฟอร์ม) เพื่อให้ทั้งหน้าใช้ guard ตัวเดียว แม้เข้าออกโหมดแก้ไขหลายรอบ
+  const { dialog: leaveDialog } = useLeaveGuard({
+    dirty: editing && dirty,
+    href: "/account",
+    title: "Discard changes?",
+    description: "Your edits to your profile won't be saved.",
+    confirmLabel: "Discard",
+    cancelLabel: "Keep editing",
+  });
+
   function leaveEdit(saved: boolean) {
     returnFocus.current = true;
+    setDirty(false);
     setJustSaved(saved);
     setEditing(false);
   }
 
   if (editing) {
-    return <EditProfileForm {...props} onCancel={() => leaveEdit(false)} onSaved={() => leaveEdit(true)} />;
+    return (
+      <>
+        <EditProfileForm {...props} onDirtyChange={setDirty} onCancel={() => leaveEdit(false)} onSaved={() => leaveEdit(true)} />
+        {leaveDialog}
+      </>
+    );
   }
 
   return (
