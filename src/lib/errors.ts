@@ -35,6 +35,7 @@ const ENGLISH_MESSAGES: Record<string, string> = {
   PREVIOUSLY_REJECTED: "You were previously declined for this position. Choose a different position.",
   CAPACITY_EXCEEDED: "Your team is bigger than the max size. Raise max members or remove an opening.",
   REQUIRED_BELOW_ACCEPTED: "A position can't have fewer openings than the people already accepted into it.",
+  EMAIL_DOMAIN_NOT_ALLOWED: "Only KMUTT student email addresses can sign up.",
   POSITION_HAS_APPLICATIONS: "A position that already has applications can't be removed. Refresh this page to see the latest positions.",
 };
 

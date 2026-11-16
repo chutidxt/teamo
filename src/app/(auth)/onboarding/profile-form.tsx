@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { startTransition, useActionState, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import { ContactInfoInput } from "@/components/ui/contact-info-input";
@@ -14,6 +14,7 @@ import {
   STUDENT_ID_LENGTH,
   studentIdError,
 } from "@/lib/profile-validation";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import type { Row } from "@/types/app";
 import { saveProfile, type ProfileFormState } from "./actions";
 
@@ -27,7 +28,7 @@ type Values = {
 type Key = keyof Values;
 
 const EMPTY: Values = { first_name: "", last_name: "", student_id: "", department_id: "", bio: "" };
-const LETTERS_ONLY = "ใส่ได้เฉพาะตัวอักษร (ไม่รับตัวเลขและอักขระพิเศษ)";
+const LETTERS_ONLY = "Letters only. Numbers and special characters are not allowed.";
 const ORDER: Key[] = ["first_name", "last_name", "student_id", "department_id"];
 
 export function ProfileForm({ departments }: { departments: Row<"departments">[] }) {
@@ -46,10 +47,10 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
   );
 
   const errors: Partial<Record<Key, string>> = {
-    first_name: nameError(values.first_name, "ชื่อ"),
-    last_name: nameError(values.last_name, "นามสกุล"),
+    first_name: nameError(values.first_name, "first name"),
+    last_name: nameError(values.last_name, "last name"),
     student_id: studentIdError(values.student_id),
-    department_id: values.department_id ? undefined : "กรุณาเลือกภาควิชาจากรายการ",
+    department_id: values.department_id ? undefined : "Select a department from the list.",
   };
   // แถวที่กรอกไม่ครบแสดง error ใต้แถวนั้นเอง ส่วนความยาวรวมแสดงใต้ช่อง Contact info
   const contactsIncomplete = contacts.some((row) => contactRowError(row));
@@ -57,6 +58,21 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
   // รหัสซ้ำ (จาก server) แสดงจนกว่าจะแก้รหัส
   const serverIdError =
     state.studentIdError && state.studentIdError.studentId === values.student_id ? state.studentIdError.message : undefined;
+
+  // เตือนก่อนออกจากหน้าเมื่อกรอกไปแล้ว (แบบเดียวกับ create project)
+  const dirty = Object.values(values).some(Boolean) || contacts.some((row) => row.platform || row.value);
+  const { dialog: leaveDialog, releaseGuard, rearmGuard } = useLeaveGuard({
+    dirty,
+    href: "/onboarding",
+    title: "Leave profile setup?",
+    description: "Everything you entered will be lost.",
+    confirmLabel: "Leave",
+    cancelLabel: "Keep editing",
+  });
+  // บันทึกไม่สำเร็จ: กลับมาเตือนตามเดิม
+  useEffect(() => {
+    if (state.error || state.studentIdError) rearmGuard();
+  }, [state, rearmGuard]);
 
   /** error จริงที่ต้องแสดงในตอนนี้ */
   function errorFor(key: Key) {
@@ -106,6 +122,8 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
       return;
     }
     const formData = new FormData(e.currentTarget);
+    // กำลังไปหน้าถัดไปเอง ไม่ต้องเตือน
+    releaseGuard();
     startTransition(() => action(formData));
   }
 
@@ -145,7 +163,7 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
         htmlFor="student_id"
         required
         error={shown("student_id")}
-        hint={`ตัวเลข ${STUDENT_ID_LENGTH} หลัก (${values.student_id.length}/${STUDENT_ID_LENGTH})`}
+        hint={`${STUDENT_ID_LENGTH} digits (${values.student_id.length}/${STUDENT_ID_LENGTH})`}
       >
         <Input
           id="student_id"
@@ -154,14 +172,14 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
           autoComplete="off"
           placeholder="e.g. 680xxxxxxxx"
           value={values.student_id}
-          onChange={filtered("student_id", sanitizeStudentId, "ใส่ได้เฉพาะตัวเลขเท่านั้น")}
+          onChange={filtered("student_id", sanitizeStudentId, "Numbers only.")}
           onBlur={touch("student_id")}
           aria-invalid={invalid("student_id")}
           aria-describedby={describedById("student_id")}
           aria-required="true"
         />
       </Field>
-      <Field label="Department" htmlFor="department_id" required error={shown("department_id")} hint="ค้นหาด้วยชื่อภาควิชาหรือชื่อคณะ">
+      <Field label="Department" htmlFor="department_id" required error={shown("department_id")} hint="Search by department or faculty name.">
         <Combobox
           id="department_id"
           name="department_id"
@@ -173,8 +191,8 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
             setNotice((n) => ({ ...n, department_id: rejected ? LETTERS_ONLY : undefined }))
           }
           onBlur={touch("department_id")}
-          placeholder="ค้นหาภาควิชาหรือคณะ"
-          emptyMessage="ไม่พบภาควิชาหรือคณะที่ค้นหา"
+          placeholder="Search department or faculty"
+          emptyMessage="No matching department or faculty"
           aria-invalid={invalid("department_id")}
           aria-describedby={describedById("department_id")}
           aria-required="true"
@@ -193,7 +211,7 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
         label="Contact info"
         htmlFor="contact_info"
         error={contactsTooLong}
-        hint="เห็นได้เฉพาะเจ้าของโปรเจกต์ที่คุณสมัครไป"
+        hint="Only owners of projects you apply to can see this."
       >
         <ContactInfoInput
           id="contact_info"
@@ -204,9 +222,10 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
           aria-describedby={describedById("contact_info")}
         />
       </Field>
-      <Button type="submit" variant="secondary" disabled={pending}>
-        {pending ? "กำลังบันทึก..." : "Continue"}
+      <Button type="submit" disabled={pending}>
+        {pending ? "Saving..." : "Continue"}
       </Button>
+      {leaveDialog}
     </form>
   );
 }

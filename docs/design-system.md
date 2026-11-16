@@ -95,3 +95,11 @@ The create form can only be published when the positions fill every team member 
 `Combobox` (`src/components/ui/combobox.tsx`) is for long lists that need searching, such as departments and skills. Options can have a `group`; the search also matches the group name, and results are shown under group headings (for example, a department under its faculty). Use `Select` for short lists that do not need searching.
 
 Forms that must keep their values after a failed Server Action keep the values in React state and submit through `onSubmit` with `startTransition(() => action(formData))` instead of `<form action>`, because React resets uncontrolled form fields after a form action.
+
+## Sign up and onboarding
+
+The sign-up form and both onboarding steps use `useLeaveGuard` like the project form: once the user has typed something, link clicks, Back, F5 / Ctrl-Cmd+R ask with our modal, and the toolbar reload button or closing the tab shows the browser's own prompt. The onboarding forms call `releaseGuard()` before submitting and `rearmGuard()` when the action returns an error; their actions redirect with `RedirectType.replace`.
+
+`OnboardingHeader` (`src/app/(auth)/onboarding/onboarding-header.tsx`) is the shared heading of both steps: a `brand` badge with the step, an orange progress bar, and the title with an orange left rule. The onboarding submit button is the one `primary` action on each step; selected skills are peach chips with a Light Orange border and navy text.
+
+`ContactInfoInput` (`src/components/ui/contact-info-input.tsx`) edits contact info as rows of a channel name plus a username or link. Both are plain text inputs (no suggestion list). On phones each row is a bordered group with the channel and remove button on the first line and the username or link on its own full-width line; from `sm` up the three sit on one line. The rows are saved in `users.contact_info` as one `Channel: value` line each.

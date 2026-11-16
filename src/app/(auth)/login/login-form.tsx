@@ -51,10 +51,10 @@ export function LoginForm() {
         Forgot Password?
       </Link>
       <Button type="submit" variant="secondary" disabled={pending}>
-        {pending ? "กำลังเข้าสู่ระบบ..." : "Log in"}
+        {pending ? "Logging in..." : "Log in"}
       </Button>
       <p className="text-center text-sm text-gray-text">
-        ยังไม่มีบัญชี?{" "}
+        Don&apos;t have an account?{" "}
         <Link href="/signup" className="font-semibold text-navy underline">
           Sign up
         </Link>

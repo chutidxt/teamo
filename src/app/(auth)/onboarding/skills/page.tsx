@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getMyProfile, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { OnboardingHeader } from "../onboarding-header";
 import { SkillsForm } from "./skills-form";
 
 export default async function OnboardingSkillsPage() {
@@ -16,11 +17,11 @@ export default async function OnboardingSkillsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <p className="text-sm text-gray-text">Step 2 of 2</p>
-        <h1 className="text-3xl font-bold">What can you bring to a team?</h1>
-        <p className="mt-1 text-gray-text">Choose at least one skill and your level.</p>
-      </div>
+      <OnboardingHeader
+        step={2}
+        title="What can you bring to a team?"
+        description="Choose at least one skill and your level."
+      />
       <SkillsForm skills={skills ?? []} current={current} />
     </div>
   );

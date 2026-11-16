@@ -13,7 +13,6 @@ export type ContactRow = { platform: string; value: string };
 export const CONTACT_INFO_MAX = 255;
 export const CONTACT_ROWS_MAX = 5;
 export const CONTACT_PLATFORM_MAX = 30;
-export const CONTACT_PLATFORM_SUGGESTIONS = ["Discord", "Line", "Instagram", "Facebook", "GitHub", "Phone"];
 
 const SEPARATOR = ": ";
 
@@ -55,14 +54,14 @@ export function serializeContactInfo(rows: ContactRow[]) {
 
 export function contactRowError(row: ContactRow): string | undefined {
   if (isBlank(row)) return undefined;
-  if (!row.platform.trim()) return "กรุณากรอกช่องทางติดต่อ";
-  if (!row.value.trim()) return "กรุณากรอกชื่อหรือลิงก์";
+  if (!row.platform.trim()) return "Enter the contact channel.";
+  if (!row.value.trim()) return "Enter your username or link.";
   return undefined;
 }
 
 export function contactInfoError(rows: ContactRow[]): string | undefined {
   if (serializeContactInfo(rows).length > CONTACT_INFO_MAX) {
-    return `ข้อมูลติดต่อรวมกันต้องไม่เกิน ${CONTACT_INFO_MAX} ตัวอักษร`;
+    return `Contact info must be ${CONTACT_INFO_MAX} characters or fewer in total.`;
   }
   return undefined;
 }
@@ -70,7 +69,7 @@ export function contactInfoError(rows: ContactRow[]): string | undefined {
 /** ตรวจข้อความที่ส่งมาจากฟอร์มฝั่ง server */
 export function validateContactInfoText(text: string): string | undefined {
   const rows = parseContactInfo(text);
-  if (rows.length > CONTACT_ROWS_MAX) return `เพิ่มช่องทางติดต่อได้ไม่เกิน ${CONTACT_ROWS_MAX} ช่องทาง`;
+  if (rows.length > CONTACT_ROWS_MAX) return `You can add up to ${CONTACT_ROWS_MAX} contact channels.`;
   for (const row of rows) {
     const error = contactRowError(row);
     if (error) return error;

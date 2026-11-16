@@ -1,11 +1,9 @@
 "use client";
 
-import { useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import {
   CONTACT_PLATFORM_MAX,
-  CONTACT_PLATFORM_SUGGESTIONS,
   CONTACT_ROWS_MAX,
   contactRowError,
   emptyContactRow,
@@ -29,7 +27,6 @@ type Props = {
 
 /** กรอกช่องทางติดต่อเป็นคู่ "ช่องทาง" + "ชื่อหรือลิงก์" เพิ่มได้หลายช่องทาง */
 export function ContactInfoInput({ id, name, rows, onRowsChange, showErrors, ...aria }: Props) {
-  const listId = useId();
   const visible = rows.length ? rows : [emptyContactRow()];
 
   function update(index: number, patch: Partial<ContactRow>) {
@@ -43,46 +40,42 @@ export function ContactInfoInput({ id, name, rows, onRowsChange, showErrors, ...
 
   return (
     <div className="flex flex-col gap-3">
-      <datalist id={listId}>
-        {CONTACT_PLATFORM_SUGGESTIONS.map((p) => (
-          <option key={p} value={p} />
-        ))}
-      </datalist>
       {visible.map((row, index) => {
         const error = showErrors ? contactRowError(row) : undefined;
         const errorId = `${id}-row-${index}-error`;
         const platformId = index === 0 ? id : `${id}-platform-${index}`;
         return (
           <div key={index} className="flex flex-col gap-1">
-            <div className="flex items-start gap-2">
+            {/* มือถือ: [ช่องทาง][✕] แล้ว [ชื่อ/ลิงก์] เต็มบรรทัด และมีกรอบรวมให้รู้ว่าเป็นคู่เดียวกัน
+                ตั้งแต่ sm: [ช่องทาง][ชื่อ/ลิงก์][✕] บรรทัดเดียว (ลำดับ Tab ยังเป็น ช่องทาง → ชื่อ/ลิงก์ → ✕) */}
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-xl border border-border p-3 sm:grid-cols-[8rem_minmax(0,1fr)_auto] sm:border-0 sm:p-0">
               <Input
                 id={platformId}
-                list={listId}
-                placeholder="เช่น Discord, Line"
-                aria-label={`ช่องทางติดต่อ ${index + 1}`}
+                placeholder="e.g. Discord"
+                aria-label={`Contact channel ${index + 1}`}
                 maxLength={CONTACT_PLATFORM_MAX}
                 autoComplete="off"
                 value={row.platform}
                 onChange={(e) => update(index, { platform: sanitizeContactPlatform(e.target.value) })}
                 aria-invalid={error && !row.platform.trim() ? true : undefined}
                 aria-describedby={error ? errorId : aria["aria-describedby"]}
-                className="w-32 shrink-0 sm:w-40"
+                className="min-w-0"
               />
               <Input
-                placeholder="ชื่อสำหรับแอด หรือลิงก์"
-                aria-label={`ชื่อหรือลิงก์ ${index + 1}`}
+                placeholder="e.g. https://discord.gg/abc123"
+                aria-label={`Username or link ${index + 1}`}
                 autoComplete="off"
                 value={row.value}
                 onChange={(e) => update(index, { value: sanitizeContactValue(e.target.value) })}
                 aria-invalid={error && !row.value.trim() ? true : undefined}
                 aria-describedby={error ? errorId : aria["aria-describedby"]}
-                className="min-w-0 flex-1"
+                className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:row-start-1"
               />
               <button
                 type="button"
                 onClick={() => remove(index)}
-                aria-label={`ลบช่องทางติดต่อ ${index + 1}`}
-                className="flex size-11 shrink-0 items-center justify-center rounded-lg text-gray-text hover:bg-gray-bg hover:text-navy focus-visible:outline-2 focus-visible:outline-primary"
+                aria-label={`Remove contact channel ${index + 1}`}
+                className="col-start-2 row-start-1 flex size-11 items-center justify-center rounded-lg sm:col-start-3 text-gray-text hover:bg-gray-bg hover:text-navy focus-visible:outline-2 focus-visible:outline-primary"
               >
                 ✕
               </button>
@@ -103,7 +96,7 @@ export function ContactInfoInput({ id, name, rows, onRowsChange, showErrors, ...
           className="self-start"
           onClick={() => onRowsChange([...visible, emptyContactRow()])}
         >
-          + เพิ่มช่องทางติดต่อ
+          + Add contact
         </Button>
       ) : null}
       <input type="hidden" name={name} value={serializeContactInfo(visible)} />
