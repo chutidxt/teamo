@@ -178,22 +178,6 @@ export function ClockIcon(props: IconProps) {
   );
 }
 
-export function CheckIcon(props: IconProps) {
-  return (
-    <svg {...base} {...props}>
-      <path d="m5 12 5 5 9-10" />
-    </svg>
-  );
-}
-
-export function PlusIcon(props: IconProps) {
-  return (
-    <svg {...base} {...props}>
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  );
-}
-
 export function ArrowRightIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>
