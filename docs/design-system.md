@@ -87,3 +87,19 @@ The create form can only be published when the positions fill every team member 
 ## Project form (Create and Edit)
 
 `ProjectForm` in `src/components/projects/project-form.tsx` is the shared body of Create (`/projects/new`) and Edit (`/projects/[id]/edit`). Pass `action` (a Server Action), `mode="edit"` and `initial` (a `ProjectInitial`) to prefill it. Validation lives in `validateProject` and runs in the browser and in the action; Edit passes `savedEventDate` / `savedDeadline` so a date that is already in the past may stay as saved but cannot be picked again. The leave guard compares the form against its first state, so it only asks when something really changed. In Edit, positions that have any application cannot be removed (the table shows why), the openings stepper stops at the number of accepted people, the owner's own position is fixed, and an "Accepting applications" switch in the page header (the form takes a `heading` node and renders it beside the switch) maps to `OPEN`/`CLOSED`; below `lg` the switch is a full-width peach banner under the description that carries its own explanation, from `lg` up it is a pill beside the title with the hint under it; turning it off asks for confirmation in a neutral `ConfirmModal`. The switch shows the real state: an open project whose Apply by date has passed shows it off with a hint, and is saved as `CLOSED`; turning it on needs a new (or cleared) Apply by date, and picking a future date flips it on by itself. Saving calls the `update_project` RPC (see `docs/data-contract.md`); the page and action both only allow the owner, and the owner's position is read from the database, never from the form.
+
+## Password and searchable inputs
+
+`PasswordInput` (`src/components/ui/password-input.tsx`) uses a native password input so cursor edits, autofill and password managers work with the real value. Its eye button toggles the password between visible and hidden. New passwords follow the sign-up length limits; login accepts existing passwords without truncation.
+
+`Combobox` (`src/components/ui/combobox.tsx`) is for long lists that need searching, such as departments and skills. Options can have a `group`; the search also matches the group name, and results are shown under group headings (for example, a department under its faculty). Use `Select` for short lists that do not need searching.
+
+Forms that must keep their values after a failed Server Action keep the values in React state and submit through `onSubmit` with `startTransition(() => action(formData))` instead of `<form action>`, because React resets uncontrolled form fields after a form action.
+
+## Sign up and onboarding
+
+The sign-up form and both onboarding steps use `useLeaveGuard` like the project form: once the user has typed something, link clicks, Back, F5 / Ctrl-Cmd+R ask with our modal, and the toolbar reload button or closing the tab shows the browser's own prompt. The onboarding forms call `releaseGuard()` before submitting and `rearmGuard()` when the action returns an error; their actions redirect with `RedirectType.replace`.
+
+`OnboardingHeader` (`src/app/(auth)/onboarding/onboarding-header.tsx`) is the shared heading of both steps: a `brand` badge with the step, an orange progress bar, and the title with an orange left rule. The onboarding submit button is the one `primary` action on each step; selected skills are peach chips with a Light Orange border and navy text.
+
+`ContactInfoInput` (`src/components/ui/contact-info-input.tsx`) edits contact info as rows of a channel name plus a username or link. Both are plain text inputs (no suggestion list). On phones each row is a bordered group with the channel and remove button on the first line and the username or link on its own full-width line; from `sm` up the three sit on one line. The rows are saved in `users.contact_info` as one `Channel: value` line each.
