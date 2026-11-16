@@ -1,4 +1,4 @@
-# Teamo AI working agreement
+# Teamo AI working agreement 
 
 Read `docs/product-scope.md`, `docs/architecture.md`, and the relevant files before making changes.
 

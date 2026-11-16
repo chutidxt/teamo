@@ -33,6 +33,9 @@ const ENGLISH_MESSAGES: Record<string, string> = {
   DEADLINE_PASSED: "The application deadline has passed.",
   ACTIVE_APPLICATION_EXISTS: "You already have an active application for this project. View it in My Applications.",
   PREVIOUSLY_REJECTED: "You were previously declined for this position. Choose a different position.",
+  CAPACITY_EXCEEDED: "Your team is bigger than the max size. Raise max members or remove an opening.",
+  REQUIRED_BELOW_ACCEPTED: "A position can't have fewer openings than the people already accepted into it.",
+  POSITION_HAS_APPLICATIONS: "A position that already has applications can't be removed. Refresh this page to see the latest positions.",
 };
 
 export function toEnglishError(error: { message?: string } | null | undefined): string {
