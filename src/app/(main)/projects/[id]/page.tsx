@@ -68,6 +68,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
           {isOwner ? <>
             <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage applications <span aria-hidden="true">↗</span></ButtonLink>
             <p className="text-xs leading-5 text-gray-text">Review applicants and build your team.</p>
+            <ButtonLink variant="outline" href={`/projects/${id}/edit`}>Edit project</ButtonLink>
           </> : active?.application_status === "ACCEPTED" ? (
             <ButtonLink variant="outline" href="/my-projects">View My Projects</ButtonLink>
           ) : active?.application_status === "PENDING" ? (

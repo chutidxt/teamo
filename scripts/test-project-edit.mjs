@@ -1,0 +1,74 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+import ts from "typescript";
+import { validateProject } from "../src/lib/project-validation.ts";
+import { isUuid } from "../src/lib/validation.ts";
+
+// Exercise the real action with isolated database/storage boundaries.
+const ownerId = "12345678-1234-1234-1234-123456789abc";
+const projectId = "12345678-1234-1234-1234-123456789abd";
+const positionId = "12345678-1234-1234-1234-123456789abe";
+let project = { created_by: ownerId, image_url: null, event_date: null, deadline: null, project_status: "OPEN", event_description: "Keep these existing event details." };
+let saved;
+let uploads = 0;
+const client = {
+  from(table) {
+    let columns;
+    return {
+      select(value) { columns = value; return this; },
+      eq() { return this; },
+      async maybeSingle() {
+        return { data: table === "projects"
+          ? Object.fromEntries(columns.split(",").map((key) => [key.trim(), project[key.trim()]]))
+          : { project_positions: { position_id: positionId } } };
+      },
+    };
+  },
+  async rpc(name, args) { assert.equal(name, "update_project"); saved = args; return { error: null }; },
+};
+const imports = {
+  "next/cache": { revalidatePath() {} },
+  "next/navigation": { RedirectType: { replace: "replace" }, redirect() { throw new Error("REDIRECT"); } },
+  "@/lib/auth": { requireProfile: async () => ({ user_id: ownerId }) },
+  "@/lib/dates": { bangkokToday: () => "2026-11-15" },
+  "@/lib/errors": { toEnglishError: () => "Please try again." },
+  "@/lib/project-validation": { validateProject },
+  "@/lib/validation": { isUuid },
+  "@/lib/storage/image-field": {
+    async prepareImage() { uploads++; return { url: null, uploadedUrl: null }; },
+    async finishImage() {}, async undoPreparedImage() {},
+  },
+  "@/lib/supabase/server": { createClient: async () => client },
+};
+function load(path) {
+  const module = { exports: {} };
+  const code = ts.transpileModule(readFileSync(new URL(path, import.meta.url), "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  vm.runInNewContext(code, { module, exports: module.exports, require(name) {
+    assert.ok(name in imports, `Unexpected dependency: ${name}`);
+    return imports[name];
+  } });
+  return module.exports;
+}
+imports["@/lib/project-form-data"] = load("../src/lib/project-form-data.ts");
+const { editProject } = load("../src/app/(main)/projects/[id]/edit/actions.ts");
+const form = new FormData();
+for (const [key, value] of Object.entries({ title: "Updated title", description: "Project description", project_type_id: projectId,
+  max_members: "2", project_status: "OPEN", event_name: "Event", positions: JSON.stringify([{ position_id: positionId, required_count: 2, skill_ids: [] }]) })) form.set(key, value);
+await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
+assert.equal(saved.p_event_description, project.event_description, "Saving other fields must preserve event details absent from the editor");
+form.set("event_description", "Forged replacement");
+await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
+assert.equal(saved.p_event_description, project.event_description, "The omitted editor field must come from the database");
+form.delete("event_name");
+await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
+assert.equal(saved.p_event_description, undefined, "Removing the event section clears its description too");
+project = { ...project, created_by: projectId };
+saved = undefined;
+const before = uploads;
+assert.ok((await editProject(projectId, {}, form)).error);
+assert.equal(saved, undefined);
+assert.equal(uploads, before, "Non-owners cannot upload images or change the project");
+console.log("PASS: edit preserves omitted event details, clears removed events and rejects non-owners before writes");

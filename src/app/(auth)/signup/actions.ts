@@ -2,7 +2,7 @@
 
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { toThaiError } from "@/lib/errors";
+import { toEnglishError } from "@/lib/errors";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
 
 export type SignUpState = { error?: string; sentTo?: string };
@@ -12,9 +12,9 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
 
-  if (password.length < PASSWORD_MIN) return { error: `รหัสผ่านต้องมีอย่างน้อย ${PASSWORD_MIN} ตัวอักษร` };
-  if (password.length > PASSWORD_MAX) return { error: `รหัสผ่านต้องไม่เกิน ${PASSWORD_MAX} ตัวอักษร` };
-  if (password !== confirm) return { error: "รหัสผ่านทั้งสองช่องไม่ตรงกัน" };
+  if (password.length < PASSWORD_MIN) return { error: `Password must be at least ${PASSWORD_MIN} characters.` };
+  if (password.length > PASSWORD_MAX) return { error: `Password must be ${PASSWORD_MAX} characters or fewer.` };
+  if (password !== confirm) return { error: "Passwords do not match." };
 
   const origin = (await headers()).get("origin") ?? "http://localhost:3000";
   const supabase = await createClient();
@@ -25,9 +25,9 @@ export async function signUp(_prev: SignUpState, formData: FormData): Promise<Si
   });
 
   if (error) {
-    if (error.message === "EMAIL_DOMAIN_NOT_ALLOWED") return { error: toThaiError(error) };
-    if (error.code === "user_already_exists") return { error: "อีเมลนี้สมัครไว้แล้ว ลอง Log in ดูนะ" };
-    return { error: "สมัครไม่สำเร็จ กรุณาลองใหม่อีกครั้ง" };
+    if (error.message === "EMAIL_DOMAIN_NOT_ALLOWED") return { error: toEnglishError(error) };
+    if (error.code === "user_already_exists") return { error: "This email is already registered. Try logging in." };
+    return { error: "Could not sign you up. Please try again." };
   }
   return { sentTo: email };
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { RedirectType, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import { SKILL_LEVELS, type SkillLevel } from "@/types/app";
@@ -30,13 +30,13 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
     contact_info: text(formData, "contact_info") || null,
   };
   if (!profile.first_name || !profile.last_name || !profile.student_id || !profile.department_id) {
-    return { error: "กรุณากรอกชื่อ นามสกุล รหัสนักศึกษา และภาควิชา" };
+    return { error: "Enter your first name, last name, student ID and department." };
   }
-  const invalid = nameError(profile.first_name, "ชื่อ") ?? nameError(profile.last_name, "นามสกุล");
+  const invalid = nameError(profile.first_name, "first name") ?? nameError(profile.last_name, "last name");
   if (invalid) return { error: invalid };
   const idInvalid = studentIdError(profile.student_id);
   if (idInvalid) return { studentIdError: { message: idInvalid, studentId: profile.student_id } };
-  if (!isUuid(profile.department_id)) return { error: "กรุณาเลือกภาควิชาจากรายการ" };
+  if (!isUuid(profile.department_id)) return { error: "Select a department from the list." };
   const contactInvalid = validateContactInfoText(profile.contact_info ?? "");
   if (contactInvalid) return { error: contactInvalid };
 
@@ -44,11 +44,12 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
   const { error } = await supabase.from("users").insert({ user_id: userId, ...profile });
   if (error) {
     if (error.code === "23505") {
-      return { studentIdError: { message: "รหัสนักศึกษานี้ถูกใช้ไปแล้ว", studentId: profile.student_id } };
+      return { studentIdError: { message: "This student ID is already in use.", studentId: profile.student_id } };
     }
-    return { error: "บันทึกโปรไฟล์ไม่สำเร็จ กรุณาลองใหม่" };
+    return { error: "Could not save your profile. Please try again." };
   }
-  redirect("/onboarding/skills");
+  // ฟอร์มมี leave guard ที่เพิ่ม history entry ไว้ จึงใช้ replace (แบบเดียวกับ create project)
+  redirect("/onboarding/skills", RedirectType.replace);
 }
 
 //เลือก Skill และระดับ (อย่างน้อย 1 Skill)
@@ -58,11 +59,11 @@ export async function saveSkills(_prev: FormState, formData: FormData): Promise<
     .filter(([key, value]) => key.startsWith("skill:") && SKILL_LEVELS.includes(value as SkillLevel))
     .map(([key, value]) => ({ skill_id: key.slice("skill:".length), skill_level: String(value) }));
 
-  if (skills.length === 0) return { error: "เลือกอย่างน้อย 1 Skill" };
+  if (skills.length === 0) return { error: "Choose at least one skill." };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_my_skills", { p_skills: skills });
-  if (error) return { error: "บันทึก Skill ไม่สำเร็จ กรุณาลองใหม่" };
+  if (error) return { error: "Could not save your skills. Please try again." };
 
-  redirect("/");
+  redirect("/", RedirectType.replace);
 }

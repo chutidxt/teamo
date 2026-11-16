@@ -25,16 +25,17 @@ export function tidyName(name: string) {
   return name.trim().replace(/ {2,}/g, " ");
 }
 
+/** label คือชื่อช่องแบบตัวพิมพ์เล็ก เช่น "first name" */
 export function nameError(name: string, label: string): string | undefined {
   const value = tidyName(name);
-  if (!value) return `กรุณากรอก${label}`;
-  if (sanitizeName(value) !== value) return `${label}ใส่ได้เฉพาะตัวอักษรเท่านั้น`;
+  if (!value) return `Enter your ${label}.`;
+  if (sanitizeName(value) !== value) return `Your ${label} can only contain letters.`;
   return undefined;
 }
 
 export function studentIdError(id: string): string | undefined {
-  if (!id) return "กรุณากรอกรหัสนักศึกษา";
-  if (!/^\d+$/.test(id)) return "รหัสนักศึกษาใส่ได้เฉพาะตัวเลขเท่านั้น";
-  if (id.length !== STUDENT_ID_LENGTH) return `รหัสนักศึกษาต้องมี ${STUDENT_ID_LENGTH} หลัก`;
+  if (!id) return "Enter your student ID.";
+  if (!/^\d+$/.test(id)) return "Student ID can only contain numbers.";
+  if (id.length !== STUDENT_ID_LENGTH) return `Student ID must be ${STUDENT_ID_LENGTH} digits.`;
   return undefined;
 }

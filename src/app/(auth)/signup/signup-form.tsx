@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { describedById, Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { signUp, type SignUpState } from "./actions";
 
 export function SignUpForm() {
@@ -19,8 +20,8 @@ export function SignUpForm() {
   const [submitted, setSubmitted] = useState(false);
 
   const passwordError =
-    password.length > 0 && password.length < PASSWORD_MIN ? `รหัสผ่านต้องมีอย่างน้อย ${PASSWORD_MIN} ตัวอักษร` : undefined;
-  const confirmError = confirm.length > 0 && confirm !== password ? "รหัสผ่านทั้งสองช่องไม่ตรงกัน" : undefined;
+    password.length > 0 && password.length < PASSWORD_MIN ? `Password must be at least ${PASSWORD_MIN} characters.` : undefined;
+  const confirmError = confirm.length > 0 && confirm !== password ? "Passwords do not match." : undefined;
   const showPasswordError = (touched.password || submitted) && passwordError;
   const showConfirmError = (touched.confirm || submitted) && confirmError;
   // รหัสไม่ตรงกันให้ไฮไลต์ทั้งสองช่อง (ข้อความแสดงใต้ช่องยืนยันช่องเดียว)
@@ -28,13 +29,24 @@ export function SignUpForm() {
   // ช่องที่มี error แสดงวงแดงด้านในตลอด ไม่ใช่เฉพาะตอนเลือกช่อง ทั้งสองช่องจึงดูเด่นเท่ากัน
   const invalidRing = "aria-invalid:ring-2 aria-invalid:ring-inset aria-invalid:ring-danger/20";
 
+  // เตือนก่อนออกจากหน้าเมื่อกรอกไปแล้ว (แบบเดียวกับ create project); ส่งอีเมลสำเร็จแล้วไม่ต้องเตือน
+  const dirty = !state.sentTo && Boolean(email || password || confirm);
+  const { dialog: leaveDialog } = useLeaveGuard({
+    dirty,
+    href: "/login",
+    title: "Leave sign up?",
+    description: "Everything you entered will be lost.",
+    confirmLabel: "Leave",
+    cancelLabel: "Keep editing",
+  });
+
   if (state.sentTo) {
     return (
       <Card className="flex flex-col gap-2">
-        <p className="font-semibold">เช็กอีเมลเพื่อยืนยันบัญชี</p>
+        <p className="font-semibold">Check your email to confirm your account</p>
         <p className="text-sm text-gray-text">
-          ส่งลิงก์ยืนยันไปที่ <strong>{state.sentTo}</strong> แล้ว
-          (ตอนพัฒนาบนเครื่อง เปิดดูอีเมลได้ที่ http://127.0.0.1:55324)
+          We sent a confirmation link to <strong>{state.sentTo}</strong>. (In local development, open the email at
+          http://127.0.0.1:55324)
         </p>
       </Card>
     );
@@ -55,7 +67,7 @@ export function SignUpForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <FormError message={state.error} />
-      <Field label="Email" htmlFor="email" hint="ใช้อีเมลนักศึกษา มจธ. เท่านั้น">
+      <Field label="Email" htmlFor="email" required hint="Use your KMUTT student email.">
         <Input
           id="email"
           name="email"
@@ -70,7 +82,8 @@ export function SignUpForm() {
       <Field
         label="Password"
         htmlFor="password"
-        hint={`ความยาว ${PASSWORD_MIN}–${PASSWORD_MAX} ตัวอักษร`}
+        required
+        hint={`${PASSWORD_MIN}–${PASSWORD_MAX} characters`}
         error={showPasswordError || undefined}
       >
         <PasswordInput
@@ -87,7 +100,7 @@ export function SignUpForm() {
           aria-describedby={describedById("password")}
         />
       </Field>
-      <Field label="Confirm Password" htmlFor="confirm" error={showConfirmError || undefined}>
+      <Field label="Confirm Password" htmlFor="confirm" required error={showConfirmError || undefined}>
         <PasswordInput
           id="confirm"
           name="confirm"
@@ -103,14 +116,15 @@ export function SignUpForm() {
         />
       </Field>
       <Button type="submit" variant="secondary" disabled={pending}>
-        {pending ? "กำลังสมัคร..." : "Continue"}
+        {pending ? "Signing up..." : "Continue"}
       </Button>
       <p className="text-center text-sm text-gray-text">
-        มีบัญชีแล้ว?{" "}
+        Already have an account?{" "}
         <Link href="/login" className="font-semibold text-navy underline">
           Log in
         </Link>
       </p>
+      {leaveDialog}
     </form>
   );
 }

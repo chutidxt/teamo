@@ -13,8 +13,8 @@ export async function logIn(_prev: FormState, formData: FormData): Promise<FormS
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    if (error.code === "email_not_confirmed") return { error: "กรุณายืนยันอีเมลก่อน (เช็กกล่องอีเมล)" };
-    return { error: "อีเมลหรือรหัสผ่านไม่ถูกต้อง" };
+    if (error.code === "email_not_confirmed") return { error: "Confirm your email first. Check your inbox for the link." };
+    return { error: "Incorrect email or password." };
   }
   redirect("/");
 }

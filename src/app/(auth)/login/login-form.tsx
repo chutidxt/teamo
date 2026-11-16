@@ -5,7 +5,6 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
-import { PASSWORD_MAX } from "@/lib/password";
 import { logIn, type FormState } from "./actions";
 
 export function LoginForm() {
@@ -42,7 +41,6 @@ export function LoginForm() {
           name="password"
           autoComplete="current-password"
           required
-          maxLength={PASSWORD_MAX}
           value={password}
           onValueChange={setPassword}
         />
@@ -51,10 +49,10 @@ export function LoginForm() {
         Forgot Password?
       </Link>
       <Button type="submit" variant="secondary" disabled={pending}>
-        {pending ? "กำลังเข้าสู่ระบบ..." : "Log in"}
+        {pending ? "Logging in..." : "Log in"}
       </Button>
       <p className="text-center text-sm text-gray-text">
-        ยังไม่มีบัญชี?{" "}
+        Don&apos;t have an account?{" "}
         <Link href="/signup" className="font-semibold text-navy underline">
           Sign up
         </Link>

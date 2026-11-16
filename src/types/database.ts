@@ -457,7 +457,10 @@ isOneToOne: false
         to: "applications"
         isOneToOne: true
         isSetofReturn: false
-      } }
+      } },
+"update_project":
+{ Args: { "p_deadline"?: string,"p_description"?: string,"p_event_date"?: string,"p_event_description"?: string,"p_event_location"?: string,"p_event_name"?: string,"p_event_url"?: string,"p_image_url"?: string,"p_max_members": number,"p_organizer"?: string,"p_positions": Json,"p_prize"?: string,"p_project_id": string,"p_project_status": string,"p_project_type_id": string,"p_title": string }; Returns: undefined
+                           }
           }
           Enums: {
             [_ in never]: never
