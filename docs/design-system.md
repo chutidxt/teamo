@@ -90,7 +90,7 @@ The create form can only be published when the positions fill every team member 
 
 ## Password and searchable inputs
 
-`PasswordInput` (`src/components/ui/password-input.tsx`) masks the password with dots and briefly shows the most recently typed character for 1 second. Its eye button toggles the password between visible and hidden. The real value is sent through a hidden input with the field's `name`. On touch devices it uses the system password field, which already reveals the last character and keeps keyboards from learning the password.
+`PasswordInput` (`src/components/ui/password-input.tsx`) uses a native password input so cursor edits, autofill and password managers work with the real value. Its eye button toggles the password between visible and hidden. New passwords follow the sign-up length limits; login accepts existing passwords without truncation.
 
 `Combobox` (`src/components/ui/combobox.tsx`) is for long lists that need searching, such as departments and skills. Options can have a `group`; the search also matches the group name, and results are shown under group headings (for example, a department under its faculty). Use `Select` for short lists that do not need searching.
 

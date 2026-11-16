@@ -5,7 +5,6 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
-import { PASSWORD_MAX } from "@/lib/password";
 import { logIn, type FormState } from "./actions";
 
 export function LoginForm() {
@@ -42,7 +41,6 @@ export function LoginForm() {
           name="password"
           autoComplete="current-password"
           required
-          maxLength={PASSWORD_MAX}
           value={password}
           onValueChange={setPassword}
         />
