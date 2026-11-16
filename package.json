@@ -16,6 +16,7 @@
     "test:project-rules": "node scripts/test-project-rules.mjs",
     "test:project-edit": "node scripts/test-project-edit.mjs",
     "test:storage": "node scripts/test-storage.mjs",
+    "test:account": "node scripts/test-account.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:status": "supabase status",

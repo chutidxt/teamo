@@ -3,8 +3,8 @@
 import { RedirectType, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
-import { SKILL_LEVELS, type SkillLevel } from "@/types/app";
 import { nameError, studentIdError, tidyName } from "@/lib/profile-validation";
+import { readSkills } from "@/lib/skill-form-data";
 import { isUuid } from "@/lib/validation";
 import { validateContactInfoText } from "@/lib/contact-info";
 
@@ -55,9 +55,7 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
 //เลือก Skill และระดับ (อย่างน้อย 1 Skill)
 export async function saveSkills(_prev: FormState, formData: FormData): Promise<FormState> {
   await requireUser();
-  const skills = [...formData.entries()]
-    .filter(([key, value]) => key.startsWith("skill:") && SKILL_LEVELS.includes(value as SkillLevel))
-    .map(([key, value]) => ({ skill_id: key.slice("skill:".length), skill_level: String(value) }));
+  const skills = readSkills(formData);
 
   if (skills.length === 0) return { error: "Choose at least one skill." };
 

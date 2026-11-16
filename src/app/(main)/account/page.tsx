@@ -1,39 +1,45 @@
-import { ButtonLink, Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { LogOutIcon } from "@/components/ui/icons";
+import type { SelectedSkill } from "@/components/ui/skills-input";
 import { requireProfile } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import type { SkillLevel } from "@/types/app";
+import { AccountProfile } from "./account-profile";
 import { signOut } from "./actions";
 
 export default async function AccountPage() {
   const profile = await requireProfile();
+  const supabase = await createClient();
+  const [{ data: departments }, { data: skills }, { data: mine }] = await Promise.all([
+    supabase.from("departments").select("*").order("faculty_name").order("department_name"),
+    supabase.from("skills").select("*").order("skill_name"),
+    supabase.from("user_skills").select("skill_id, skill_level").eq("user_id", profile.user_id),
+  ]);
+
+  // เรียงตามชื่อ Skill (ลำดับเดียวกับรายการ skills) ให้ลำดับคงที่ทุกครั้งที่เปิดหน้า
+  const levels = new Map((mine ?? []).map((s) => [s.skill_id, s.skill_level as SkillLevel]));
+  const mySkills: SelectedSkill[] = (skills ?? []).flatMap((s) => {
+    const level = levels.get(s.skill_id);
+    return level ? [{ skillId: s.skill_id, level }] : [];
+  });
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <h1 className="text-3xl font-bold">My Account</h1>
+      <AccountProfile profile={profile} departments={departments ?? []} skills={skills ?? []} mySkills={mySkills} />
 
-      <Card className="flex flex-wrap items-center gap-4">
-        {profile.profile_image_url ? (
-          <img src={profile.profile_image_url} alt="" className="size-16 rounded-full object-cover" />
-        ) : (
-          <span className="flex size-16 items-center justify-center rounded-full bg-gray-bg text-lg font-semibold text-gray-text">
-            {profile.first_name.slice(0, 1).toUpperCase()}
-          </span>
-        )}
-        <div className="flex flex-col">
-          <p className="text-lg font-semibold">
-            {profile.first_name} {profile.last_name}
-          </p>
-          <p className="text-sm text-gray-text">Student ID {profile.student_id}</p>
+      <Card className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold">Signed in as</p>
+          <p className="text-sm text-gray-text [overflow-wrap:anywhere]">{profile.email}</p>
         </div>
-        <ButtonLink href="/account/edit" variant="outline" size="sm" className="ml-auto">
-          Edit Profile
-        </ButtonLink>
+        <form action={signOut}>
+          <Button type="submit" variant="outline" className="w-full sm:w-auto">
+            <LogOutIcon className="size-4" />
+            Log out
+          </Button>
+        </form>
       </Card>
-
-      <form action={signOut}>
-        <Button type="submit" variant="outline">
-          Log out
-        </Button>
-      </form>
     </div>
   );
 }

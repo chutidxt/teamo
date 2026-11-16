@@ -1,20 +1,8 @@
-import Link from "next/link";
 import { Logo } from "./logo";
-import { NavLinks } from "./nav-links";
+import { AccountLink, NavLinks } from "./nav-links";
 
 export function Navbar({ displayName, avatarUrl }: { displayName: string; avatarUrl?: string | null }) {
-  const account = (
-    <Link href="/account" className="flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium text-navy hover:bg-gray-bg">
-      {avatarUrl ? (
-        <img src={avatarUrl} alt="" className="size-9 rounded-full object-cover" />
-      ) : (
-        <span className="flex size-9 items-center justify-center rounded-full bg-gray-bg text-xs font-semibold text-gray-text">
-          {displayName.slice(0, 1).toUpperCase()}
-        </span>
-      )}
-      My Account
-    </Link>
-  );
+  const account = <AccountLink displayName={displayName} avatarUrl={avatarUrl} />;
 
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-pure-white">
