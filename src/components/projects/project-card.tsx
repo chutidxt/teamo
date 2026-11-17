@@ -163,8 +163,18 @@ function TagGroup({ label, items, tone }: { label: string; items: string[]; tone
   );
 }
 
-function TypeTag({ name }: { name: string }) {
+// The bold tag is for places where applicants compare projects (Explore). `quiet` is for owner-only pages,
+// where the owner already knows the type and the project status should read first.
+export function TypeTag({ name, quiet = false }: { name: string; quiet?: boolean }) {
   const Icon = TYPE_ICONS[name.trim().toLowerCase()];
+  if (quiet) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-bg px-3 py-1 text-xs text-slate">
+        {Icon && <Icon className="size-3.5" />}
+        {name}
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-soft-peach px-3 py-1 text-[0.8125rem] font-bold text-navy">
       {Icon && <Icon className="size-4 text-primary" />}

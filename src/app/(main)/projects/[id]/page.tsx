@@ -6,6 +6,7 @@ import { EmptyState, LoadingState } from "@/components/ui/state";
 import { applicationDateFormat } from "@/lib/application-display";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { ProjectStatusBadge } from "@/components/projects/status-badge";
 import { getProjectRecruitment, isOpenPosition } from "@/lib/project-display";
 import { loadApplicationProject } from "./application-project";
 import { ProjectCover } from "@/components/projects/project-cover";
@@ -39,7 +40,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   ]));
   const active = myApplications?.data?.find(({ application_status }) => application_status === "PENDING" || application_status === "ACCEPTED");
   const rejectedPositions = new Set(myApplications?.data?.filter(({ application_status }) => application_status === "REJECTED").map(({ project_position_id }) => project_position_id));
-  const { isAccepting, openPositions, allFilled, recruiting, label: statusLabel } = getProjectRecruitment(project, positions);
+  const { isAccepting, openPositions, allFilled, label: statusLabel, kind } = getProjectRecruitment(project, positions);
   const canApply = isAccepting && !isOwner && !active && !myApplications?.error
     && openPositions.some((position) => position.project_position_id && !rejectedPositions.has(position.project_position_id));
 
@@ -56,7 +57,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         <div className="min-w-0 flex-1 basis-96">
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <Badge>{project.type_name ?? "Project"}</Badge>
-            <Badge tone={recruiting ? "success" : "neutral"}>{statusLabel}</Badge>
+            <ProjectStatusBadge kind={kind} label={statusLabel} />
           </div>
           <h1 className="wrap-break-word text-3xl font-bold tracking-tight md:text-4xl">{project.title}</h1>
           {isOwner && <p className="mt-3 text-sm text-gray-text">You own this project.</p>}
@@ -66,7 +67,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         </div>
         <div className="flex w-full flex-col items-start gap-2 sm:w-auto sm:max-w-64">
           {isOwner ? <>
-            <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage applications <span aria-hidden="true">↗</span></ButtonLink>
+            <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project <span aria-hidden="true">↗</span></ButtonLink>
             <p className="text-xs leading-5 text-gray-text">Review applicants and build your team.</p>
             <ButtonLink variant="outline" href={`/projects/${id}/edit`}>Edit project</ButtonLink>
           </> : active?.application_status === "ACCEPTED" ? (
