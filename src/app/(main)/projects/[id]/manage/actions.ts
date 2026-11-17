@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireProfile } from "@/lib/auth";
+import { toEnglishError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation";
 
@@ -51,5 +52,25 @@ export async function decideApplication(
   revalidatePath(`/projects/${projectId}`);
   revalidatePath("/applications");
   revalidatePath("/my-projects");
+  return null;
+}
+
+const STATUSES = ["OPEN", "CLOSED", "COMPLETED", "CANCELLED"];
+
+export async function setProjectStatus(projectId: string, _error: string | null, form: FormData): Promise<string | null> {
+  await requireProfile();
+  if (!isUuid(projectId)) return "This project is unavailable. Refresh this page to try again.";
+  const status = form.get("status");
+  if (typeof status !== "string" || !STATUSES.includes(status)) return "Check your information and try again.";
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_project_status", { p_project_id: projectId, p_status: status });
+  if (error) return toEnglishError(error);
+
+  revalidatePath(`/projects/${projectId}/manage`);
+  revalidatePath(`/projects/${projectId}`);
+  revalidatePath("/my-projects");
+  revalidatePath("/applications");
+  revalidatePath("/explore");
   return null;
 }
