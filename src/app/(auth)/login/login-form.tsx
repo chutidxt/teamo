@@ -21,7 +21,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form action={action} onSubmit={handleSubmit} className="flex flex-col gap-4">
       <FormError message={state.error} />
       <Field label="Email" htmlFor="email">
         <Input
@@ -48,6 +48,7 @@ export function LoginForm() {
       <Link href="/forgot-password" className="self-end text-xs text-gray-text underline">
         Forgot Password?
       </Link>
+      <Link href="/verify-email" className="text-sm underline">Resend confirmation email</Link>
       <Button type="submit" variant="secondary" disabled={pending}>
         {pending ? "Logging in..." : "Log in"}
       </Button>

@@ -49,5 +49,9 @@ jobs:
           npm run test:project-edit
       - name: Check TypeScript
         run: npm run check
+      - name: Check Auth validation
+        run: npm run test:auth
+      - name: Check hosted Auth configuration
+        run: npm run test:deployment
       - name: Build production application
         run: npm run build
