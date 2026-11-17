@@ -36,6 +36,9 @@ const ENGLISH_MESSAGES: Record<string, string> = {
   CAPACITY_EXCEEDED: "Your team is bigger than the max size. Raise max members or remove an opening.",
   REQUIRED_BELOW_ACCEPTED: "A position can't have fewer openings than the people already accepted into it.",
   EMAIL_DOMAIN_NOT_ALLOWED: "Only KMUTT student email addresses can sign up.",
+  PROJECT_FINAL: "This project has ended, so its status can't be changed.",
+  EVENT_PASSED: "The event date has passed. Pick a new one in Edit project to reopen applications.",
+  POSITIONS_FULL: "All positions are filled. Add openings in Edit project to reopen applications.",
   POSITION_HAS_APPLICATIONS: "A position that already has applications can't be removed. Refresh this page to see the latest positions.",
 };
 
