@@ -26,7 +26,8 @@
     "test:auth": "node scripts/test-auth.mjs",
     "test:auth:flow": "node scripts/test-auth-flow.mjs",
     "test:auth:browser": "node scripts/test-auth-browser.mjs",
-    "test:deployment": "node scripts/test-hosted-auth.mjs"
+    "test:deployment": "node scripts/test-hosted-auth.mjs",
+    "test:home": "node scripts/test-home.mjs"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

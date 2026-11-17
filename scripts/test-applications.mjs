@@ -52,6 +52,12 @@ async function page(viewer, path) {
   return { response, html: (await response.text()).replace(/<!--[\s\S]*?-->/g, "") };
 }
 
+function homeSection(html, label) {
+  const start = html.indexOf(`<section aria-labelledby="${label}"`);
+  assert.ok(start >= 0, `Missing Home section: ${label}`);
+  return html.slice(start, html.indexOf("</section>", start));
+}
+
 try {
   // Fail on an occupied port rather than testing somebody else's server.
   const port = createServer();
@@ -104,7 +110,18 @@ try {
   console.log("PASS: Explore search, open-role/skill filters, complete member counts and aggregate privacy");
 
   const submit = (viewer) => viewer.client.rpc("submit_application", { p_project_position_id: position.project_position_id, p_message: "Synthetic introduction" });
+  const recommendedHome = (await page(applicant, "/")).html;
+  assert.ok(homeSection(recommendedHome, "picked-heading").includes("View project"), "Available projects produce recommendations before applying");
+  assert.ok(!recommendedHome.includes(`Private contact ${run}`) && !recommendedHome.includes(`Private bio ${run}`));
   const first = data(await submit(applicant), "Apply without preferred skills");
+  const pendingHome = (await page(applicant, "/")).html;
+  const recentHome = homeSection(pendingHome, "apps-heading");
+  assert.ok(recentHome.includes(title) && recentHome.includes("Pending review"));
+  assert.ok(!homeSection(pendingHome, "picked-heading").includes(title), "Applied project is excluded from recommendations");
+  const ownerHome = (await page(owner, "/")).html;
+  assert.ok(ownerHome.includes("1 applicant is waiting for your decision"));
+  assert.ok(ownerHome.includes(`/projects/${projectId}/manage`));
+  console.log("PASS: Home recommendations, pending exclusion, recent applications, owner pending count and privacy");
   assert.equal((await submit(applicant)).error?.message, "ACTIVE_APPLICATION_EXISTS");
   assert.equal((await other.client.rpc("cancel_application", { p_application_id: first.application_id })).error?.message, "NOT_FOUND");
   data(await applicant.client.rpc("cancel_application", { p_application_id: first.application_id }), "Cancel own application");
@@ -126,6 +143,11 @@ try {
   const state = data(await applicant.client.from("applications").select("application_status,accepted_at").eq("application_id", application.application_id).single(), "Read accepted application");
   assert.equal(state.application_status, "ACCEPTED");
   assert.ok(state.accepted_at);
+  const acceptedHome = homeSection((await page(applicant, "/")).html, "apps-heading");
+  assert.ok(acceptedHome.includes(title) && acceptedHome.includes("Accepted"));
+  const rejectedHome = homeSection((await page(other, "/")).html, "apps-heading");
+  assert.ok(rejectedHome.includes("Synthetic feedback") && rejectedHome.includes("Not selected"));
+  console.log("PASS: Home accepted/rejected application states and feedback");
   const mine = await page(applicant, "/my-projects");
   assert.ok(mine.html.includes(title) && mine.html.includes("2/2 members") && !mine.html.includes("Manage applications"));
   const details = await page(applicant, "/projects/" + projectId);
