@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
+import { PASSWORD_MIN, PASSWORD_MAX } from "@/lib/password";
 import { resetPassword, type ResetState } from "./actions";
 export function ResetForm() {
   const [state, action, pending] = useActionState<ResetState, FormData>(
@@ -15,15 +16,15 @@ export function ResetForm() {
       <Field
         label="New password"
         htmlFor="password"
-        hint="Use 8–128 characters. Choose a password for Teamo, not your university email password."
+        hint={`Use ${PASSWORD_MIN}–${PASSWORD_MAX} characters. Choose a password for Teamo, not your university email password.`}
       >
         <Input
           id="password"
           name="password"
           type="password"
           autoComplete="new-password"
-          minLength={8}
-          maxLength={128}
+          minLength={PASSWORD_MIN}
+          maxLength={PASSWORD_MAX}
           required
         />
       </Field>
@@ -33,8 +34,8 @@ export function ResetForm() {
           name="confirm"
           type="password"
           autoComplete="new-password"
-          minLength={8}
-          maxLength={128}
+          minLength={PASSWORD_MIN}
+          maxLength={PASSWORD_MAX}
           required
         />
       </Field>

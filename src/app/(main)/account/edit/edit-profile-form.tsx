@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Field, FormError, Input, Select, Textarea } from "@/components/ui/field";
+import { ContactInfoInput } from "@/components/ui/contact-info-input";
+import { describedById, Field, FormError, Input, Select, Textarea } from "@/components/ui/field";
 import { ImageUpload } from "@/components/ui/image-upload";
+import { contactInfoError, parseContactInfo } from "@/lib/contact-info";
 import type { Row } from "@/types/app";
 import { updateProfile, type FormState } from "./actions";
 
@@ -15,6 +17,7 @@ export function EditProfileForm({
   departments: Row<"departments">[];
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(updateProfile, {});
+  const [contacts, setContacts] = useState(() => parseContactInfo(profile.contact_info));
 
   const faculties = new Map<string, Row<"departments">[]>();
   for (const d of departments) faculties.set(d.faculty_name, [...(faculties.get(d.faculty_name) ?? []), d]);
@@ -67,8 +70,20 @@ export function EditProfileForm({
         <Textarea id="bio" name="bio" defaultValue={profile.bio ?? ""} />
       </Field>
 
-      <Field label="Contact info" htmlFor="contact_info" hint="Only owners of projects you apply to can see this">
-        <Input id="contact_info" name="contact_info" defaultValue={profile.contact_info ?? ""} />
+      <Field
+        label="Contact info"
+        htmlFor="contact_info"
+        error={contactInfoError(contacts)}
+        hint="Only owners of projects you apply to can see this"
+      >
+        <ContactInfoInput
+          id="contact_info"
+          name="contact_info"
+          rows={contacts}
+          onRowsChange={setContacts}
+          showErrors
+          aria-describedby={describedById("contact_info")}
+        />
       </Field>
 
       <Button type="submit" variant="secondary" disabled={pending}>

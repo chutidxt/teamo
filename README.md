@@ -82,4 +82,4 @@ supabase/
 
 ### Authentication email
 
-[Setup and test signup, confirmation, resend, login and password recovery](docs/auth-email.md). Local delivery uses Mailpit; real Outlook delivery requires a verified Resend sending domain and Supabase Custom SMTP settings.
+[Setup and test signup, confirmation, resend, login and password recovery](docs/auth-email.md). Local automated tests use Mailpit; the [hosted demo](docs/deployment.md) uses Supabase Custom SMTP with Gmail. Resend setup is documented as an alternative.

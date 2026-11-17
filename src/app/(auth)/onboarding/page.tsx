@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getMyProfile, requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { OnboardingHeader } from "./onboarding-header";
 import { ProfileForm } from "./profile-form";
 
 export default async function OnboardingProfilePage() {
@@ -16,11 +17,7 @@ export default async function OnboardingProfilePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <p className="text-sm text-gray-text">Step 1 of 2</p>
-        <h1 className="text-3xl font-bold">Complete your profile</h1>
-        <p className="mt-1 text-gray-text">Tell teammates who you are.</p>
-      </div>
+      <OnboardingHeader step={1} title="Complete your profile" description="Tell teammates who you are." />
       <ProfileForm departments={departments ?? []} />
     </div>
   );

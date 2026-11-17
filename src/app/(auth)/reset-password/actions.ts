@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { passwordError } from "@/lib/auth-email";
+import { passwordError } from "@/lib/password";
 import { authError } from "@/lib/errors";
 export type ResetState = { error?: string };
 export async function resetPassword(

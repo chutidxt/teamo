@@ -3,12 +3,12 @@ import {
   appUrl,
   callbackPath,
   confirmationType,
-  passwordError,
   validEmail,
   validConfirmationToken,
   emailDeliveryFailed,
 } from "../src/lib/auth-email.ts";
 import { authError } from "../src/lib/errors.ts";
+import { passwordError } from "../src/lib/password.ts";
 assert.equal(emailDeliveryFailed(null), false);
 for (const error of [{ status: 0 }, {}, { status: 500 }, { status: 401 }])
   assert.equal(emailDeliveryFailed(error), true);
@@ -27,6 +27,8 @@ assert.equal(passwordError("long-enough", "long-enough"), undefined);
 assert.ok(passwordError("short", "short"));
 assert.ok(passwordError("12345678", "12345679"));
 assert.ok(passwordError("x".repeat(129), "x".repeat(129)));
+assert.equal(passwordError("x".repeat(64), "x".repeat(64)), undefined);
+assert.ok(passwordError("x".repeat(65), "x".repeat(65)));
 assert.equal(confirmationType("signup"), "signup");
 assert.equal(confirmationType("recovery"), "recovery");
 for (const type of ["invite", "email_change", "magiclink", null, ["signup"]])

@@ -41,6 +41,12 @@ jobs:
         run: npm ci
       - name: Check Explore query batching
         run: npm run test:explore
+      - name: Check authentication inputs and legacy contacts
+        run: node scripts/test-auth-inputs.mjs
+      - name: Check project rules and edit data preservation
+        run: |
+          npm run test:project-rules
+          npm run test:project-edit
       - name: Check TypeScript
         run: npm run check
       - name: Check Auth validation

@@ -2,9 +2,9 @@
 
 ## Primary implementation
 
-Use `feat/auth-email` as the single Auth implementation. It continues the complete signup/recovery flows from commit `349db47` and incorporates the clean-URL/HttpOnly confirmation handoff and local-only fixture safeguards from `feat/email-verification`. The older branch is retained as a reference and must not be merged independently into this implementation. Main is unchanged until review and merge.
+The single Auth implementation continues the complete signup/recovery flows from commit `349db47` and incorporates the clean-URL/HttpOnly confirmation handoff and local-only fixture safeguards from `feat/email-verification`. It is consolidated with the login/onboarding improvements from PR #46 in `chutidxt/prepare-login-upgrade`. The older email-verification branch is retained as a reference and must not be merged independently into this implementation.
 
-On 13 November 2026 the owner delegated the provider choice; Resend Custom SMTP is the selected real-delivery setup. This does not require Gmail, Nodemailer or Google Cloud Console.
+Resend Custom SMTP was selected on 13 November 2026 as the planned domain-based provider. The hosted demo subsequently used Gmail Custom SMTP on 14 November; see [the deployed configuration](deployment.md). The Resend steps below remain an alternative setup, not a prerequisite for the existing demo.
 
 ### What the owner needs to prepare
 
@@ -20,7 +20,7 @@ Teamo keeps Supabase email/password Auth. Resend is the SMTP delivery service; n
 
 ## Current readiness
 
-The team has no sending domain or Resend account yet. All flows can be tested locally through Mailpit. Delivery to real Outlook accounts remains unverified until the external setup below is completed. Never use real student data in the local stack.
+The hosted demo has Gmail SMTP configured; actual receipt and click-through in a KMUTT Outlook mailbox remain unverified. Local automated flows require Mailpit and refuse a stack using external SMTP. Never use real student data in the local stack.
 
 ## Local test
 
@@ -39,7 +39,7 @@ Run commands from this checkout. Keep other checkouts from changing the shared t
 - Reuse a consumed link or open a malformed/expired link: show the link-unavailable page with actions to resend or reset.
 - Request a new confirmation at /verify-email. Check the newest email after the server's cooldown. Existing, missing, or confirmed accounts must not be identified by the success message.
 - Complete profile and skills; log out from My Account. Open a protected URL: return to login. Log in with the confirmed account and correct password. Wrong credentials must fail.
-- Request a reset at /forgot-password. Open the newest recovery email, Continue, then submit matching new passwords. Short, overlong, mismatched and unchanged passwords must fail safely. On success return to login with a confirmation message.
+- Request a reset at /forgot-password. Open the newest recovery email, Continue, then submit matching new passwords. Signup and reset share the 8–64 character policy in `src/lib/password.ts`. Short, overlong, mismatched and unchanged passwords must fail safely. On success return to login with a confirmation message.
 - Old password must fail, new password must work. Logged-out direct visits to /reset-password must ask for a new link; direct calls to the action must also require a verified session. An already authenticated user may change their own password here.
 - Submit a valid-looking address without an account for reset/resend: show the same neutral success wording. Rapid requests must show a safe rate-limit message when the provider rejects them.
 - Verify the database hook rejects non-KMUTT signup domains. Do not create a second frontend list.
@@ -81,3 +81,9 @@ Development logging omits Auth confirmation/callback URLs and Server Action argu
 ## Verification recorded 13 November 2026
 
 For the original `349db47` implementation, against the preserved teamo-local database and Mailpit: TypeScript check, production build, Auth unit checks, shared checks and storage checks passed. Its recorded Headless Edge pass covered signup, domain rejection, malformed/expired/superseded/reused links, resend cooldown and delivery, cross-browser confirmation with scanner GET/reload, unconfirmed login rejection, protected pages, password recovery with mismatch validation, old/new password behavior, profile/skills completion, logout, neutral unknown-account reset response and overflow checks at 375/768/1280 px. After consolidation, the Auth unit checks and actual Server Action flow test were rerun, including the clean-cookie handoff and reset flow. The browser script was updated but its full Edge run has not been repeated after consolidation. No external email was sent. Resend DNS/SMTP and actual university Outlook delivery are still pending.
+
+## Merge verification — 17 November 2026
+
+Integrated with `main` after PR #46 while preserving controlled login/signup inputs, password visibility controls, leave guards and the existing 8–64 character signup policy. Reset uses that same shared password policy. Forms also expose their Server Action for submission before JavaScript loads.
+
+TypeScript, production build, Auth/deployment checks, existing input/contact regressions, project rules/edit checks, Explore batching and storage rules passed. The actual Server Action flow and full Headless Edge Auth flow passed on an isolated `teamo-auth-review` stack (API 56321, Mailpit 56324, app 3016). Temporary test copies changed only local stack names/ports and the Supabase status workdir. Browser coverage includes retained signup/login values after server rejection, all confirmation/recovery cases above, updated onboarding comboboxes and all three viewport widths. Orca browser inspection also verified login → forgot-password navigation and the rendered form. The existing Gmail-backed local stack was left unchanged; no external email was sent. Hosted Outlook receipt remains unverified.

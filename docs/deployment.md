@@ -5,7 +5,7 @@ Target: `https://teamo.chutidxt.com` on Vercel with a separate Supabase Cloud pr
 ## Deployed 14 November 2026
 
 - Public site: `https://teamo.chutidxt.com` (Vercel project `teamo`, team `teamo-4df7`). Production tracks `chutidxt/debug-kmutt-email-login` until the team deliberately changes it after merging.
-- Supabase project: `teamo-demo`, ref `yutcqhjqaqdkmumkgsek`, Free/Nano in Seoul (`ap-northeast-2`). All 8 migrations and reference seed data are applied: 10 public tables with RLS, 50 departments, 10 positions and 14 skills.
+- Supabase project: `teamo-demo`, ref `yutcqhjqaqdkmumkgsek`, Free/Nano in Seoul (`ap-northeast-2`). At deployment, the initial 8 migrations and reference seed data were applied: 10 public tables with RLS, 50 departments, 10 positions and 14 skills. Apply subsequent repository migrations before deploying features that depend on them.
 - Cloudflare has a DNS-only `teamo` CNAME using Vercel's displayed target. Public HTTPS signup/login return 200; anonymous Explore redirects to login.
 - Hosted Auth configuration was applied and read back successfully: Gmail SMTP, confirmed email required, KMUTT database hook and scanner-safe confirmation/recovery templates.
 - A disposable admin-created account (no email sent) verified unconfirmed/wrong-password denial, real login Server Action, profile and skill writes, authenticated Explore/account reads and real logout. Only that fixture account/profile/skills were removed afterward. The local database was not reset or copied.
@@ -22,7 +22,7 @@ npx supabase db push --linked --include-seed --dry-run
 npx supabase db push --linked --include-seed
 ```
 
-These commands target the selected cloud database. Keep the existing local `db:*` npm scripts unchanged; do not reset either database. All 8 repository migrations are required, including the 10 public tables, RLS, functions, KMUTT signup hook and Explore view. If the cloud project already contains product tables or migration history from another app, use a fresh project instead of overwriting them.
+These commands target the selected cloud database. Keep the existing local `db:*` npm scripts unchanged; do not reset either database. All current repository migrations are required, including the 10 public tables, RLS, functions, KMUTT signup hook and Explore view. If the cloud project already contains product tables or migration history from another app, use a fresh project instead of overwriting them.
 
 In a private, git-ignored `.env.deploy` set `SUPABASE_PROJECT_REF` and a `SUPABASE_ACCESS_TOKEN` from your Supabase account. The management token is for the local setup script only; never put it in Vercel or any `NEXT_PUBLIC_*` variable. Keep `GMAIL_USER` and `GMAIL_APP_PASSWORD` in private `.env.smtp`.
 
@@ -40,7 +40,7 @@ The same settings can be entered through Supabase Dashboard: Authentication → 
 
 ## Vercel
 
-Use this worktree's source including the merged email auth implementation; `main` may not contain it yet. Create a Next.js project with Node.js 24, `npm ci` as install command and `npm run build` as build command. Deploy the exact prepared source or explicitly select its branch rather than silently deploying `main`.
+After the consolidated Auth PR is merged, use `main` as the source for future deployments. The existing demo tracks the branch recorded above until its Vercel Production Branch is explicitly updated. Create a Next.js project with Node.js 24, `npm ci` as install command and `npm run build` as build command. Deploy the intended reviewed commit.
 
 Set these Production environment variables before building:
 

@@ -11,15 +11,6 @@ export function emailDeliveryFailed(
   );
 }
 
-export function passwordError(
-  password: string,
-  confirm: string,
-): string | undefined {
-  if (password.length < 8 || password.length > 128)
-    return "Use 8–128 characters for your password.";
-  if (password !== confirm) return "Your passwords do not match.";
-}
-
 // Never construct emailed links from untrusted request headers.
 export function appUrl(): string {
   const value =

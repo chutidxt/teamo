@@ -1,6 +1,7 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
-import { appUrl, passwordError, validEmail } from "@/lib/auth-email";
+import { appUrl, validEmail } from "@/lib/auth-email";
+import { passwordError } from "@/lib/password";
 import { authError } from "@/lib/errors";
 export type SignUpState = { error?: string; sentTo?: string };
 export async function signUp(

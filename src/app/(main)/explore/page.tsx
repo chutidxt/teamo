@@ -210,7 +210,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
             }
             action={
               noProjectsAtAll ? (
-                <ButtonLink href="/projects/new" variant="primary">
+                <ButtonLink href="/projects/new?from=explore" variant="primary">
                   Create a project
                 </ButtonLink>
               ) : (

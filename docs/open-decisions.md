@@ -28,3 +28,5 @@
 Use Supabase Auth with Resend Custom SMTP for real delivery. Keep email/password, existing domain validation and product tables. Local tests use Mailpit and explicit POST confirmation pages for signup/recovery links. The team has no domain or Resend account yet, so external SMTP activation and delivery to KMUTT Outlook remain pending. See [Auth email setup and testing](auth-email.md).
 
 The owner selected the more complete implementation as the primary version and delegated the delivery-provider choice. Continue on `feat/auth-email`, incorporating selected safeguards from the separate email-verification prototype; Resend is the selected provider. Keep the older prototype for reference rather than merging both competing Auth route implementations.
+
+Hosted demo follow-up: Gmail Custom SMTP was configured on 14 November 2026; see [deployment](deployment.md). Resend remains the documented alternative. Actual receipt and click-through in KMUTT Outlook remain unverified. The consolidated Auth work integrates with the login/onboarding changes from PR #46 rather than merging the older prototype separately.

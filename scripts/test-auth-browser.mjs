@@ -47,6 +47,7 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
   const browser = await chromium.launch({ channel: "msedge", headless: true });
   const ctx = await browser.newContext();
   const p = await ctx.newPage();
+  p.on("dialog", dialog => dialog.accept());
   const email = `auth-qa-${Date.now()}@mail.kmutt.ac.th`,
     password = "Teamo-test-original-42!",
     updated = "Teamo-test-updated-43!";
@@ -89,6 +90,10 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
     await p.locator("#confirm").fill(password);
     await submit();
     await check("Use your KMUTT student email");
+    assert.equal(await p.locator("#password").inputValue(), password);
+    assert.equal(await p.locator("#confirm").inputValue(), password);
+    assert.ok((await p.locator("#email").inputValue()).endsWith("@example.com"));
+    console.log("PASS signup fields preserved after server rejection");
     console.log("PASS database domain hook");
     await p.goto(
       "http://localhost:3000/auth/confirm?type=signup&token_hash=bad",
@@ -147,6 +152,8 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
     await p.locator("#password").fill(password);
     await submit();
     await check("Confirm your email before");
+    assert.equal(await p.locator("#email").inputValue(), email);
+    assert.equal(await p.locator("#password").inputValue(), password);
     console.log("PASS unconfirmed login denied");
     const other = await browser.newContext();
     const q = await other.newPage();
@@ -206,10 +213,12 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
     await p.locator("#first_name").fill("Auth");
     await p.locator("#last_name").fill("QA");
     await p.locator("#student_id").fill(String(Date.now()).slice(-11));
-    await p.locator("#department_id").selectOption({ index: 1 });
+    await p.locator("#department_id").click();
+    await p.getByRole("option").first().click();
     await submit();
     await p.waitForURL("**/onboarding/skills");
-    await p.locator("#skill").selectOption({ index: 1 });
+    await p.locator("#skill").click();
+    await p.getByRole("option").first().click();
     await p.locator("#level").selectOption("Beginner");
     await p.getByRole("button", { name: "Add", exact: true }).click();
     await submit();
