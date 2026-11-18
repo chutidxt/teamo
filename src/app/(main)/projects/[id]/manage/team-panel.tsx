@@ -60,7 +60,7 @@ export function TeamPanel({ projectId, members, maxMembers, needs, applicants }:
         </ul>
       )}
       {open && openMember && (
-        <ApplicantProfilePanel applicant={open} projectId={projectId} canDecide={false} hasSeat={false} positionName={openMember.positionName} onClose={close} />
+        <ApplicantProfilePanel applicant={open} projectId={projectId} canDecide={false} hasSeat={false} positionName={openMember.positionName} onClose={close} reason="" onReasonChange={() => {}} />
       )}
     </div>
   );

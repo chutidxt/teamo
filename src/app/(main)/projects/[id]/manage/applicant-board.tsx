@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/state";
 import { applicationStatusLabels } from "@/lib/application-display";
 import { cn } from "@/lib/cn";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { ApplicantProfilePanel } from "./applicant-profile-panel";
 import { ApplicantRow, ReviewedRow, type Applicant } from "./applicant-row";
 
@@ -25,6 +27,14 @@ export function ApplicantBoard({ projectId, applications, positions, canDecide }
   const [status, setStatus] = useState(canDecide ? "PENDING" : "ALL");
   const [openId, setOpenId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const { dialog: leaveDialog } = useLeaveGuard({
+    dirty: applications.some((applicant) => applicant.status === "PENDING" && Boolean(drafts[applicant.id])),
+    href: `/projects/${projectId}`,
+    title: "Discard your feedback?",
+    description: "Your unsent feedback won't be saved.",
+  });
+  const changeReason = (id: string, reason: string) => setDrafts((current) => ({ ...current, [id]: reason }));
   const trigger = useRef<HTMLElement | null>(null);
   const previous = useRef(applications);
   const activeFilter = useRef<HTMLButtonElement>(null);
@@ -61,6 +71,7 @@ export function ApplicantBoard({ projectId, applications, positions, canDecide }
 
   return (
     <div className="flex flex-col gap-4">
+      {leaveDialog && createPortal(leaveDialog, document.body)}
       <div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <div role="group" aria-label="Filter applicants by status" aria-describedby={showHint ? "status-hint" : undefined} className="flex flex-nowrap gap-1.5 sm:gap-2.5">
@@ -100,15 +111,17 @@ export function ApplicantBoard({ projectId, applications, positions, canDecide }
               )}
               <ul>
                 {rows.map((applicant) => applicant.status === "PENDING"
-                  ? <ApplicantRow key={applicant.id} applicant={applicant} projectId={projectId} canDecide={canDecide} hasSeat={remaining > 0} onOpen={openProfile} />
+                  ? <ApplicantRow key={applicant.id} applicant={applicant} projectId={projectId} canDecide={canDecide} hasSeat={remaining > 0} onOpen={openProfile}
+                    reason={drafts[applicant.id] ?? ""} onReasonChange={(reason) => changeReason(applicant.id, reason)} />
                   : <ReviewedRow key={applicant.id} applicant={applicant} onOpen={openProfile} />)}
               </ul>
             </section>
           );
         })}
-      {open && (() => {
+      {open && !leaveDialog && (() => {
         const position = positions.find((p) => p.id === open.positionId);
         return <ApplicantProfilePanel applicant={open} projectId={projectId} canDecide={canDecide} positionName={position?.name ?? "Position"}
+          reason={drafts[open.id] ?? ""} onReasonChange={(reason) => changeReason(open.id, reason)}
           hasSeat={Boolean(position) && position!.required - position!.accepted > 0} onClose={close} />;
       })()}
     </div>

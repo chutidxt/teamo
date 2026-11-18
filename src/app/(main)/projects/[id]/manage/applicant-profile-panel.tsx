@@ -12,8 +12,9 @@ import { statusTone, type Applicant } from "./applicant-row";
 
 const heading = "text-sm font-semibold";
 
-export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat, positionName, onClose }: {
+export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat, positionName, onClose, reason, onReasonChange }: {
   applicant: Applicant; projectId: string; canDecide: boolean; hasSeat: boolean; positionName: string; onClose: () => void;
+  reason: string; onReasonChange: (reason: string) => void;
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
@@ -83,7 +84,7 @@ export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat
   let footer: ReactNode;
   if (pending && canDecide) {
     footer = decision ? (
-      <ConfirmDecision projectId={projectId} applicationId={applicant.id} decision={decision} name={applicant.name} onBack={() => setDecision(null)} />
+      <ConfirmDecision projectId={projectId} applicationId={applicant.id} decision={decision} name={applicant.name} onBack={() => setDecision(null)} reason={reason} onReasonChange={onReasonChange} />
     ) : (
       <div className="border-t border-border p-4">
         <DecisionButtons fill hasSeat={hasSeat} onChoose={setDecision} />
