@@ -13,7 +13,7 @@ Sign up (KMUTT email) → Profile + skills → Browse project → Choose open po
 
 ## MVP capabilities
 
-- Authentication ด้วย email/password เฉพาะอีเมลนักศึกษา KMUTT ที่ยืนยันแล้ว ลืมรหัสผ่านได้ และต้องล็อกอินก่อนเข้าทุกหน้า
+- Authentication ด้วย email/password หรือ Microsoft ผ่านองค์กร KMUTT เฉพาะอีเมลนักศึกษา KMUTT ที่ยืนยันแล้ว ลืมรหัสผ่านได้ และต้องล็อกอินก่อนเข้าทุกหน้า
 - โปรไฟล์ ภาควิชา ช่องทางติดต่อ Skill และ Skill Level
 - ค้นหา/กรองโปรเจกต์ตามประเภท สถานะ ตำแหน่ง Skill และ deadline
 - เจ้าของสร้างและแก้ไขโปรเจกต์กับตำแหน่งที่เปิดรับ

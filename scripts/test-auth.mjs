@@ -68,6 +68,10 @@ assert.equal(
   "We could not complete this request. Please try again later.",
 );
 assert.ok(authError({ code: "over_email_send_rate_limit" }).includes("wait"));
+assert.equal(
+  authError({ code: "oauth_failed", message: "PRIVATE_PROVIDER_DETAILS" }),
+  "Microsoft sign-in was canceled or could not be completed. Try again with your KMUTT account.",
+);
 console.log(
   "PASS: Auth validation, trusted origin, redirect restrictions, confirmation types and safe errors",
 );

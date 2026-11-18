@@ -48,7 +48,6 @@ export function LoginForm() {
       <Link href="/forgot-password" className="self-end text-xs text-gray-text underline">
         Forgot Password?
       </Link>
-      <Link href="/verify-email" className="text-sm underline">Resend confirmation email</Link>
       <Button type="submit" variant="secondary" disabled={pending}>
         {pending ? "Logging in..." : "Log in"}
       </Button>
@@ -56,6 +55,12 @@ export function LoginForm() {
         Don&apos;t have an account?{" "}
         <Link href="/signup" className="font-semibold text-navy underline">
           Sign up
+        </Link>
+      </p>
+      <p className="text-center text-sm text-gray-text">
+        Haven&apos;t confirmed your email?{" "}
+        <Link href="/verify-email" className="underline">
+          Resend confirmation email
         </Link>
       </p>
     </form>

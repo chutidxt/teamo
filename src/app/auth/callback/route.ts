@@ -6,6 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 // ส่งต่อไปหน้าใน ?next= เช่น /auth/callback?next=/reset-password (ค่าเริ่มต้น /onboarding)
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
+  if (searchParams.has("error")) {
+    return NextResponse.redirect(`${origin}/login?microsoft=failed`);
+  }
   const code = searchParams.get("code");
   const nextParam = searchParams.get("next") ?? "";
   const next = callbackPath(nextParam);

@@ -48,6 +48,7 @@ export function toEnglishError(error: { message?: string } | null | undefined): 
 export function authError(error: { code?: string; message?: string }): string {
  if (error.message === "EMAIL_DOMAIN_NOT_ALLOWED") return "Use your KMUTT student email address.";
  switch (error.code) {
+  case "oauth_failed": return "Microsoft sign-in was canceled or could not be completed. Try again with your KMUTT account.";
   case "email_not_confirmed": return "Confirm your email before logging in. Request a new confirmation link below.";
   case "over_email_send_rate_limit": case "over_request_rate_limit": return "Too many attempts. Please wait before trying again.";
   case "same_password": return "Choose a password different from your current password.";

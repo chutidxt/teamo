@@ -74,7 +74,8 @@ function jar() {
 }
 async function form(browser, path, fields = {}) {
   const html = await (await browser.request(path)).text();
-  const body = html.match(/<form\b[^>]*>([\s\S]*?)<\/form>/)?.[1];
+  const forms = [...html.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)].map((match) => match[1]);
+  const body = forms.find((body) => Object.keys(fields).every((name) => body.includes(`name="${name}"`)));
   assert.ok(body, "Expected form at " + path);
   const data = new FormData();
   for (const input of body.matchAll(/<input\b([^>]+)>/g)) {

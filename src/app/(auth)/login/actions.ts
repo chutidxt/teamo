@@ -4,9 +4,23 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 import { authError } from "@/lib/errors";
-import { validEmail } from "@/lib/auth-email";
+import { appUrl, validEmail } from "@/lib/auth-email";
 
 export type FormState = { error?: string };
+
+export async function logInWithMicrosoft(): Promise<FormState> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "azure",
+    options: {
+      scopes: "email",
+      redirectTo: `${appUrl()}/auth/callback`,
+      skipBrowserRedirect: true,
+    },
+  });
+  if (error || !data.url) return { error: authError(error ?? {}) };
+  redirect(data.url);
+}
 
 export async function logIn(_prev: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email") ?? "").trim();

@@ -59,7 +59,7 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
       .waitFor({ timeout: 20000 });
   };
   const submit = async () => {
-    await p.locator("button[type=submit]").click();
+    await p.locator("button[type=submit]").filter({ hasNotText: /Microsoft/ }).click();
   };
   async function mail(kind) {
     for (let i = 0; i < 30; i++) {
