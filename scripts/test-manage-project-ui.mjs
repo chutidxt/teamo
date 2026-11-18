@@ -153,7 +153,7 @@ try {
 
     await scenario(label("summary card shows the project, team count and owner links"), async () => {
       await page.getByRole("heading", { name: title }).waitFor();
-      assert.equal(await page.getByRole("link", { name: "View project" }).getAttribute("href"), `/projects/${projectId}`);
+      assert.equal(await page.getByRole("link", { name: "View project" }).getAttribute("href"), `/projects/${projectId}?from=manage`);
       assert.equal(await page.getByRole("link", { name: "Edit project" }).getAttribute("href"), `/projects/${projectId}/edit`);
       const text = await page.locator("main").innerText();
       assert.match(text, /Team\s*1 \/ 4/);
@@ -297,6 +297,40 @@ try {
     const applicant = await open(ann, viewports[2]);
     assert.ok((await applicant.page.content()).includes("ไม่พบหน้านี้"), "an applicant sees the not-found page");
     await applicant.context.close();
+  });
+
+  await scenario("project page: back link and header buttons follow where you came from", async () => {
+    const detail = `/projects/${projectId}`;
+    const check = async (viewer, query, backText, backHref, absent = [], present = []) => {
+      const { context: ctx, page: pg } = await open(viewer, viewports[2], detail + query);
+      await pg.getByRole("heading", { name: title }).waitFor();
+      const back = pg.locator("section > div").first().getByRole("link");
+      assert.equal((await back.innerText()).trim(), backText, `back label for "${query}"`);
+      assert.equal(await back.getAttribute("href"), backHref, `back href for "${query}"`);
+      const header = pg.locator("section > header");
+      for (const name of absent) assert.equal(await header.getByRole("link", { name }).count(), 0, `"${name}" is hidden for "${query}"`);
+      for (const name of present) assert.equal(await header.getByRole("link", { name }).count(), 1, `"${name}" is shown for "${query}"`);
+      await ctx.close();
+    };
+    await check(owner, "?from=manage", "← Manage project", `${detail}/manage`, [/^Manage project/], ["Edit project"]);
+    await check(owner, "?from=my-projects", "← My Projects", "/my-projects", [], [/^Manage project/, "Edit project"]);
+    await check(owner, "", "← My Projects", "/my-projects", [], [/^Manage project/]);
+    await check(owner, "?from=https://evil.example", "← My Projects", "/my-projects", [], [/^Manage project/]);
+    await check(ann, "?from=applications", "← My Applications", "/applications", ["View applications"]);
+    await check(ann, "?from=explore", "← Explore", "/explore", [], ["View applications"]);
+    await check(ann, "", "← Explore", "/explore", [], ["View applications"]);
+  });
+
+  await scenario("entry links carry where they start from (Manage and My Projects)", async () => {
+    const { context: ctx, page: pg } = await open(owner, viewports[2]);
+    await pg.getByRole("link", { name: "View project" }).click();
+    await pg.waitForURL(new RegExp(`/projects/${projectId}\\?from=manage$`));
+    await pg.getByRole("link", { name: "← Manage project" }).click();
+    await pg.waitForURL(new RegExp(`/projects/${projectId}/manage$`));
+    await pg.goto(app + "/my-projects", { waitUntil: "networkidle" });
+    const link = pg.getByRole("link", { name: new RegExp(`View Details for ${title}`) });
+    assert.match(await link.getAttribute("href"), new RegExp(`/projects/${projectId}\\?from=my-projects$`));
+    await ctx.close();
   });
 
   // ---- Behaviour on desktop (state changes from here on) ---------------------------------------------

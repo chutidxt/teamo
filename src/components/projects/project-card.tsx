@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CodeIcon, DocumentIcon, FlameIcon, LightbulbIcon, TrophyIcon, UsersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { ProjectCover } from "./project-cover";
+import { projectHref } from "@/lib/project-origin";
 
 export type ProjectCardData = {
   id: string;
@@ -124,7 +125,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
       )}
 
       <Link
-        href={`/projects/${project.id}`}
+        href={projectHref(project.id, "explore")}
         aria-label={`View project: ${project.title}`}
         className={cn(
           "mt-auto inline-flex min-h-11 items-center justify-center rounded-lg border bg-pure-white px-4 text-sm font-semibold transition-colors hover:border-primary hover:bg-soft-peach hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",

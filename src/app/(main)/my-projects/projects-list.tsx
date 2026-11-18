@@ -8,6 +8,7 @@ import { FilterTabs } from "@/components/ui/filter-tabs";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { PageHeader } from "@/components/ui/page-header";
 import type { ProjectStatusKind } from "@/lib/project-display";
+import { projectHref } from "@/lib/project-origin";
 
 type Project = {
   id: string; title: string; position: string; owned: boolean; type: string;
@@ -51,7 +52,7 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
                 </div>
                 <div className="col-span-2 grid w-full gap-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap sm:justify-end lg:w-88 lg:shrink-0">
                   {project.owned && <ButtonLink variant="secondary" className="min-h-12" href={`/projects/${project.id}/manage`}>Manage project<span aria-hidden="true">→</span><span className="sr-only"> for {project.title}</span></ButtonLink>}
-                  <ButtonLink variant="outline" className="min-h-12" href={`/projects/${project.id}`}>View Details<span className="sr-only"> for {project.title}</span></ButtonLink>
+                  <ButtonLink variant="outline" className="min-h-12" href={projectHref(project.id, "my-projects")}>View Details<span className="sr-only"> for {project.title}</span></ButtonLink>
                 </div>
               </li>
             );

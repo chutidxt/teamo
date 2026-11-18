@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { EyeIcon, PencilIcon } from "@/components/ui/icons";
 import { applicationDateFormat } from "@/lib/application-display";
 import type { ProjectStatusKind } from "@/lib/project-display";
+import { projectHref } from "@/lib/project-origin";
 
 export type SummaryProject = {
   id: string; title: string; description: string | null; typeName: string | null;
@@ -26,7 +27,7 @@ export function ManageSummary({ project }: { project: SummaryProject }) {
           <p className="mt-1 line-clamp-2 wrap-break-word text-sm leading-6 text-gray-text">{project.description || "No description yet."}</p>
         </div>
         <div className="flex gap-2 [&>a]:flex-1 lg:[&>a]:flex-none">
-          <ButtonLink variant="outline" href={`/projects/${project.id}`}><EyeIcon className="size-4" />View project</ButtonLink>
+          <ButtonLink variant="outline" href={projectHref(project.id, "manage")}><EyeIcon className="size-4" />View project</ButtonLink>
           <ButtonLink variant="outline" href={`/projects/${project.id}/edit`}><PencilIcon className="size-4" />Edit project</ButtonLink>
         </div>
       </div>
