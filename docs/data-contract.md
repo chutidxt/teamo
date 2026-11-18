@@ -39,11 +39,12 @@
   - `project_status`: `OPEN`, `CLOSED`, `COMPLETED`, `CANCELLED` (ไม่มีการลบโปรเจกต์ ใช้ `CANCELLED`)
   - ฟิลด์ `event_*`, `organizer`, `prize` ไม่บังคับ ใช้แสดงผลเท่านั้น
   - **สร้างผ่าน `create_project()` เท่านั้น** แก้ไขได้เฉพาะเจ้าของ
+  - `project_status` เขียนผ่าน `set_project_status()` / `update_project()` เท่านั้น; `max_members` เขียนผ่าน `update_project()` เท่านั้น ไม่มีสิทธิ์ update คอลัมน์เหล่านี้ตรงผ่าน Data API
 - `project_positions`: `project_position_id`, `project_id`, `position_id`, `position_status`, `required_count`
   - หนึ่งตำแหน่งต่อโปรเจกต์ไม่ซ้ำ (unique `project_id + position_id`)
   - `position_status`: `OPEN`, `FILLED`, `CLOSED` — ระบบตั้ง `OPEN`/`FILLED` ให้เองตามจำนวนที่รับแล้ว เจ้าของตั้ง `CLOSED` เองได้
   - `required_count` นับรวมเจ้าของ ถ้าเจ้าของอยู่ตำแหน่งนั้น
-  - เจ้าของเพิ่ม/แก้/ลบได้ ลบได้เฉพาะตำแหน่งที่ยังไม่มีใบสมัคร
+  - เจ้าของเพิ่มตำแหน่งและแก้ `required_count` ผ่าน `create_project()` / `update_project()` เท่านั้น เพื่อให้ล็อกโปรเจกต์ก่อนแก้จำนวนรับทุกครั้ง ลบได้เฉพาะตำแหน่งที่ยังไม่มีใบสมัคร
 - `project_position_skills`: `project_position_id`, `skill_id` — Skill ที่อยากได้ ไม่บังคับ (D-002)
 
 ### ใบสมัคร
@@ -111,6 +112,10 @@
 | `p_project_status` | ✓ | เปลี่ยนได้เฉพาะ `OPEN` ↔ `CLOSED` โปรเจกต์ `COMPLETED`/`CANCELLED` ต้องส่งค่าเดิม |
 | `p_description`, `p_deadline`, `p_image_url`, `p_event_*`, `p_organizer`, `p_prize` | | `p_deadline` ต้องไม่เป็นวันที่ผ่านมาแล้ว **ยกเว้นเท่ากับค่าที่บันทึกไว้เดิม** (วัน Event/Apply by ที่ผ่านไปแล้วไม่บล็อกการแก้ฟิลด์อื่น) |
 
+เมื่อเปลี่ยน `CLOSED` → `OPEN` ค่า `p_deadline` และ `p_event_date` ที่จะบันทึกต้องไม่ผ่านมาแล้ว แม้เท่ากับค่าที่บันทึกไว้เดิม (`DEADLINE_PASSED` / `EVENT_PASSED`) สามารถแก้วันเป็นวันนี้หรือวันข้างหน้า หรือล้างวัน แล้วเปิดรับใน transaction เดียวกันได้ การตรวจนี้ไม่บล็อกการแก้ฟิลด์อื่นขณะยังปิดรับอยู่
+
+การเปิดรับอีกครั้งต้องมีตำแหน่งว่างหลังบันทึกรายการตำแหน่งทั้งหมด (`POSITIONS_FULL` ถ้ารับครบแล้ว) จึงเพิ่มจำนวนรับและเปิดรับใน transaction เดียวกันได้
+
 ### `submit_application(p_project_position_id, p_message)` → คืนแถว `applications`
 
 ### `cancel_application(p_application_id)` → คืนแถว `applications`
@@ -138,8 +143,8 @@
 | `POSITION_NOT_OPEN` | ตำแหน่งปิดรับ | This position is closed. |
 | `POSITION_FULL` | ตำแหน่งเต็ม | This position is full. |
 | `DEADLINE_PASSED` | เลย deadline | The application deadline has passed. |
-| `EVENT_PASSED` | เลย `event_date` (ใช้กับการเปิดรับใน `set_project_status`) | The event date has passed. Pick a new one in Edit project to reopen applications. |
-| `POSITIONS_FULL` | ทุกตำแหน่งรับครบแล้ว (ใช้กับการเปิดรับใน `set_project_status`) | All positions are filled. Add openings in Edit project to reopen applications. |
+| `EVENT_PASSED` | เลย `event_date` (ใช้กับการเปิดรับใน `set_project_status` / `update_project`) | The event date has passed. Pick a new one in Edit project to reopen applications. |
+| `POSITIONS_FULL` | ทุกตำแหน่งรับครบแล้ว (ใช้กับการเปิดรับใน `set_project_status` / `update_project`) | All positions are filled. Add openings in Edit project to reopen applications. |
 | `PROJECT_FINAL` | โปรเจกต์จบแล้ว (`COMPLETED`/`CANCELLED`) เปลี่ยนสถานะไม่ได้ | This project has ended, so its status can't be changed. |
 | `ACTIVE_APPLICATION_EXISTS` | มีใบสมัครที่ยังดำเนินอยู่ในโปรเจกต์นี้ | You already have an active application for this project. |
 | `PREVIOUSLY_REJECTED` | เคยถูกปฏิเสธตำแหน่งนี้ | Try another position in this project. |
