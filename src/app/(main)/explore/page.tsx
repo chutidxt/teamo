@@ -7,7 +7,7 @@ import { ClosedToggle, ProjectFilters, SortSelect, type FilterValues } from "@/c
 import { getCurrentUserId } from "@/lib/auth";
 import { fullName } from "@/lib/format";
 import { isUuid } from "@/lib/validation";
-import { readRelated } from "@/lib/supabase/read-related";
+import { readAll, readRelated } from "@/lib/supabase/read-related";
 import { createClient } from "@/lib/supabase/server";
 
 const PAGE_SIZE = 12;
@@ -43,9 +43,11 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
     sort === "deadline"
       ? projectQuery.order("deadline", { ascending: true, nullsFirst: false })
       : projectQuery.order("created_at", { ascending: false });
+  projectQuery = projectQuery.order("project_id");
 
   const [{ data: projects, error }, { data: types }, { data: positions }, { data: skills }] = await Promise.all([
-    projectQuery,
+    readAll((from, to) => projectQuery.range(from, to))
+      .then((data) => ({ data, error: false }), () => ({ data: [], error: true })),
     supabase.from("project_types").select("*").order("type_name"),
     supabase.from("positions").select("*").order("position_name"),
     supabase.from("skills").select("*").order("skill_name"),
