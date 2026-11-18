@@ -11,6 +11,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FormError, Input, Select, Textarea } from "@/components/ui/field";
 import { SearchPicker } from "@/components/ui/search-picker";
 import { ImageUpload } from "@/components/ui/image-upload";
+import { CLOSED_TEXT, recruitingHints } from "@/lib/project-display";
 import { FIELD_ORDER, MAX_TEAM_MEMBERS, MIN_TEAM_MEMBERS, REOPEN_DEADLINE, REOPEN_EVENT, validateProject, type FieldErrors, type FormState } from "@/lib/project-validation";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 
@@ -149,14 +150,8 @@ export function ProjectForm({
   const eventPassed = eventDate !== "" && eventDate < today;
   const full = roles.length > 0 && roles.every((role) => role.count === (role.minCount ?? 0));
   const accepting = touched ? choice : initial.status === "OPEN" && !deadlinePassed && !eventPassed && !full;
-  const hints: string[] = [];
-  if (switchable && !accepting) {
-    if (full) hints.push("All positions are filled.");
-    if (eventPassed && deadlinePassed) hints.push("Event and Apply by dates have passed. Update them to reopen.");
-    else if (deadlinePassed) hints.push("Apply by date has passed. Update it to reopen.");
-    else if (eventPassed) hints.push("Event date has passed. Update it to reopen.");
-  }
-  const bannerText = hints.length > 0 ? hints.join(" ") : accepting ? "People can apply until the deadline." : "Closed. People can't apply, but you can still review applications you already have.";
+  const hints = switchable && !accepting ? recruitingHints({ full, eventPassed, deadlinePassed }) : [];
+  const bannerText = hints.length > 0 ? hints.join(" ") : accepting ? "People can apply until the deadline." : CLOSED_TEXT;
   const eventErrors = { ...errors, event_date: errors.event_date ?? (switchable && accepting && eventPassed ? REOPEN_EVENT : undefined) };
 
   const maxError = errors.max_members ?? (max > 0 && planned > max ? `${CAPACITY_PREFIX} ${planned} for the positions below.` : undefined);

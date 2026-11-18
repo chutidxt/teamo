@@ -5,13 +5,22 @@ import { RedirectType, redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { bangkokToday } from "@/lib/dates";
 import { toEnglishError } from "@/lib/errors";
+import { editBack, parseOrigin, type ProjectOrigin } from "@/lib/project-origin";
 import { optional, parsePositions, text } from "@/lib/project-form-data";
 import { validateProject, type FormState } from "@/lib/project-validation";
 import { finishImage, prepareImage, undoPreparedImage } from "@/lib/storage/image-field";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation";
 
-export async function editProject(projectId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+export async function editProject(projectId: string, prev: FormState, formData: FormData): Promise<FormState> {
+  return save(projectId, null, prev, formData);
+}
+
+export async function editProjectFrom(projectId: string, from: string | null, prev: FormState, formData: FormData): Promise<FormState> {
+  return save(projectId, parseOrigin(from), prev, formData);
+}
+
+async function save(projectId: string, from: ProjectOrigin | null, _prev: FormState, formData: FormData): Promise<FormState> {
   const { user_id: userId } = await requireProfile();
   if (!isUuid(projectId)) return { error: "This project is unavailable." };
 
@@ -100,5 +109,5 @@ export async function editProject(projectId: string, _prev: FormState, formData:
   revalidatePath(`/projects/${projectId}`);
   revalidatePath("/my-projects");
   revalidatePath("/explore");
-  redirect(`/projects/${projectId}`, RedirectType.replace);
+  redirect(editBack(projectId, from).href, RedirectType.replace);
 }

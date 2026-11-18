@@ -1,139 +1,116 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/state";
-import { FilterTabs } from "@/components/ui/filter-tabs";
-import { InitialsAvatar } from "@/components/ui/initials-avatar";
-import { applicationDateFormat, applicationStatusLabels } from "@/lib/application-display";
-import { DecisionForm } from "./decision-form";
+import { applicationStatusLabels } from "@/lib/application-display";
+import { cn } from "@/lib/cn";
+import { ApplicantProfilePanel } from "./applicant-profile-panel";
+import { ApplicantRow, ReviewedRow, type Applicant } from "./applicant-row";
 
-type Applicant = {
-  id: string; positionId: string; status: string; appliedAt: string; acceptedAt: string | null;
-  name: string; department: string | null; message: string | null; bio: string | null;
-  contact: string | null; feedback: string | null; skills: { name: string; level: string }[];
+export type BoardPosition = {
+  id: string; name: string; required: number; accepted: number; skills: string[];
 };
-type Position = { project_position_id: string | null; position_name: string | null; remaining_count: number | null };
-const statuses = ["All", ...Object.keys(applicationStatusLabels)];
+
+const filters = [
+  { value: "PENDING", label: "Pending", counted: true, hint: "Waiting for your decision. Accept or reject them here.", empty: "No one is waiting for your decision." },
+  { value: "ACCEPTED", label: "Accepted", counted: true, hint: "Already on your team.", empty: "No accepted applicants yet." },
+  { value: "REJECTED", label: "Rejected", counted: true, hint: "Declined. The applicant can see your reason.", empty: "No rejected applicants yet." },
+  { value: "ALL", label: "All", counted: false, hint: "Everyone who applied, grouped by position.", empty: "No applicants yet." },
+];
 
 export function ApplicantBoard({ projectId, applications, positions, canDecide }: {
-  projectId: string; applications: Applicant[]; positions: Position[]; canDecide: boolean;
+  projectId: string; applications: Applicant[]; positions: BoardPosition[]; canDecide: boolean;
 }) {
-  const [status, setStatus] = useState("All");
-  const [positionId, setPositionId] = useState("All");
+  const [status, setStatus] = useState(canDecide ? "PENDING" : "ALL");
+  const [openId, setOpenId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
-  const positionInput = useId();
-  const positionSelect = useRef<HTMLSelectElement>(null);
-  const activeFilter = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLElement | null>(null);
   const previous = useRef(applications);
-  const forPosition = applications.filter((applicant) => positionId === "All" || applicant.positionId === positionId);
-  const visible = forPosition.filter((applicant) => status === "All" || applicant.status === status);
-  const pending = applications.filter((applicant) => applicant.status === "PENDING").length;
-  const selectedPosition = positions.find((position) => position.project_position_id === positionId);
+  const activeFilter = useRef<HTMLButtonElement>(null);
+
+  const matches = (a: Applicant, value = status) => value === "ALL" || a.status === value;
+  const count = (value: string) => applications.filter((a) => matches(a, value)).length;
+  const current = filters.find((f) => f.value === status) ?? filters[0];
+  // With nobody pending, the empty state already says so; a hint telling the owner to decide would contradict it.
+  const showHint = !(status === "PENDING" && count("PENDING") === 0);
+  const open = applications.find((a) => a.id === openId);
+  const visible = positions
+    .map((position) => ({ position, rows: applications.filter((a) => a.positionId === position.id && matches(a)) }))
+    .filter(({ rows }) => rows.length > 0)
+    // Positions that still need people come first (most missing first); full ones go last. Array.sort is stable.
+    .sort((a, b) => Math.max(b.position.required - b.position.accepted, 0) - Math.max(a.position.required - a.position.accepted, 0));
+
+  // Return focus to the opener; if it left the list (the applicant was decided), use the active filter.
+  const close = useCallback(() => {
+    setOpenId(null);
+    if (trigger.current?.isConnected) trigger.current.focus();
+    else activeFilter.current?.focus();
+  }, []);
 
   useEffect(() => {
-    const changed = applications.find((applicant) => previous.current.some((old) => old.id === applicant.id && old.status === "PENDING" && old.status !== applicant.status));
+    const changed = applications.find((a) => previous.current.some((old) => old.id === a.id && old.status === "PENDING" && old.status !== a.status));
     previous.current = applications;
     if (!changed) return;
     setNotice(`${changed.name}: ${applicationStatusLabels[changed.status] ?? "Status updated"}.`);
-    if (status !== "All" && changed.status !== status && (positionId === "All" || changed.positionId === positionId)) activeFilter.current?.focus();
-  }, [applications, status, positionId]);
+    // The row left the filtered list, so its focus target is gone; the open drawer keeps its own focus.
+    if (!openId && status !== "ALL" && changed.status !== status) activeFilter.current?.focus();
+  }, [applications, openId, status]);
+
+  const openProfile = (id: string, el: HTMLElement) => { trigger.current = el; setOpenId(id); };
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-4">
-        <p className="text-sm"><strong>{pending}</strong> awaiting a decision <span className="mx-2 text-border" aria-hidden="true">/</span><span className="text-gray-text">{applications.length} total applications</span></p>
-        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-          <label htmlFor={positionInput} className="text-sm font-medium">Position</label>
-          <Select ref={positionSelect} id={positionInput} value={positionId} onChange={(event) => setPositionId(event.target.value)} className="w-full sm:w-64">
-            <option value="All">All positions</option>
-            {positions.map((position) => <option key={position.project_position_id} value={position.project_position_id ?? ""}>{position.position_name ?? "Unnamed position"}</option>)}
-          </Select>
+    <div className="flex flex-col gap-4">
+      <div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div role="group" aria-label="Filter applicants by status" aria-describedby={showHint ? "status-hint" : undefined} className="flex flex-nowrap gap-1.5 sm:gap-2.5">
+            {filters.map((filter) => (
+              <button key={filter.value} ref={status === filter.value ? activeFilter : undefined} type="button" aria-pressed={status === filter.value} onClick={() => setStatus(filter.value)}
+                className={cn("relative shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2.5 py-2 text-xs font-semibold after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-5 sm:text-sm",
+                  status === filter.value ? "border-navy bg-navy text-pure-white" : "border-border bg-pure-white text-gray-text hover:bg-gray-bg")}>
+                {filter.label}{filter.counted ? ` ${count(filter.value)}` : ""}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
-      {!canDecide && <p className="border-l-2 border-border pl-4 text-sm text-gray-text">This project has ended. Applications are available for reference; decisions are closed.</p>}
-      <FilterTabs label="Filter applicants by status" value={status} onChange={setStatus}
-        options={statuses.map((value) => ({ value, label: value === "All" ? "All" : applicationStatusLabels[value],
-          count: value === "All" ? forPosition.length : forPosition.filter((applicant) => applicant.status === value).length,
-          ref: status === value ? activeFilter : undefined }))} />
-      <div className="flex flex-wrap justify-between gap-2 text-sm text-gray-text">
-        <p role="status" aria-atomic="true">Showing {visible.length} {visible.length === 1 ? "application" : "applications"} · {status === "All" ? "All statuses" : applicationStatusLabels[status]}</p>
-        {selectedPosition && <p>{selectedPosition.remaining_count ?? 0} seats remaining for {selectedPosition.position_name}</p>}
+        {showHint && <p id="status-hint" className="mt-2.5 text-sm text-gray-text">{current.hint}</p>}
       </div>
       <p role="status" aria-atomic="true" className="sr-only">{notice}</p>
-      {visible.length === 0 ? (
-        <EmptyState title={applications.length ? "No matching applications" : "No applicants yet"}
-          description={applications.length ? "Choose another status or position to see more applications." : "Applications will appear here when someone applies for a position in your project."}
-          action={applications.length ? <Button variant="outline" onClick={() => { setStatus("All"); setPositionId("All"); positionSelect.current?.focus(); }}>Clear filters</Button> : undefined} />
-      ) : (
-        <ul className="grid gap-3">{visible.map((applicant) => (
-          <ApplicantRow key={applicant.id} applicant={applicant} projectId={projectId} canDecide={canDecide}
-            position={positions.find((position) => position.project_position_id === applicant.positionId)} />
-        ))}</ul>
-      )}
-    </div>
-  );
-}
-
-function ApplicantRow({ applicant, position, projectId, canDecide }: {
-  applicant: Applicant; position?: Position; projectId: string; canDecide: boolean;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const panelId = useId();
-  const toggle = useRef<HTMLButtonElement>(null);
-  const previousStatus = useRef(applicant.status);
-  useEffect(() => {
-    if (previousStatus.current === "PENDING" && applicant.status !== "PENDING") toggle.current?.focus();
-    previousStatus.current = applicant.status;
-  }, [applicant.status]);
-  const remaining = position?.remaining_count ?? 0;
-  const tone = applicant.status === "ACCEPTED" ? "success" : applicant.status === "REJECTED" ? "danger" : "neutral";
-
-  return (
-    <li className="min-w-0 rounded-xl border border-border bg-pure-white p-5 md:p-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <InitialsAvatar name={applicant.name} className="size-12 rounded-full bg-soft-peach text-sm font-bold" />
-        <div className="min-w-0 flex-1 basis-44">
-          <h2 className="wrap-break-word text-lg font-semibold">{applicant.name}</h2>
-          <p className="mt-1 text-sm text-gray-text">Position: {position?.position_name ?? "Unavailable"}</p>
-        </div>
-        <div className="flex flex-col items-start gap-2 md:items-end">
-          <Badge tone={tone}>{applicationStatusLabels[applicant.status] ?? "Unknown status"}</Badge>
-          <p className="text-xs text-gray-text">Applied <time dateTime={applicant.appliedAt}>{applicationDateFormat.format(new Date(applicant.appliedAt))}</time></p>
-        </div>
-        <Button ref={toggle} variant="outline" type="button" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}>
-          {expanded ? "Hide Details" : "View Details"}<span className="sr-only"> for {applicant.name}</span>
-        </Button>
-      </div>
-      <div id={panelId} hidden={!expanded} className="mt-5 border-t border-border pt-5">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)]">
-          <div className="min-w-0 space-y-5">
-            <section><h3 className="text-sm font-semibold">Introduction</h3><p className="mt-2 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-gray-text">{applicant.message || "No introduction provided."}</p></section>
-            <section><h3 className="text-sm font-semibold">About the applicant</h3><p className="mt-2 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-gray-text">{applicant.bio || "No bio provided."}</p></section>
-            {applicant.feedback && <section className="border-l-2 border-border pl-4"><h3 className="text-sm font-semibold">Rejection feedback</h3><p className="mt-2 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-gray-text">{applicant.feedback}</p></section>}
-          </div>
-          <div className="min-w-0 space-y-5 lg:border-l lg:border-border lg:pl-6">
-            <section><h3 className="text-sm font-semibold">Department</h3><p className="mt-2 wrap-break-word text-sm text-gray-text">{applicant.department || "Not provided"}</p></section>
-            <section><h3 className="text-sm font-semibold">Skills</h3>
-              {applicant.skills.length ? <ul className="mt-2 flex flex-wrap gap-2">{applicant.skills.map((skill) => <li key={skill.name}><Badge className="whitespace-normal wrap-break-word">{skill.name} · {skill.level}</Badge></li>)}</ul> : <p className="mt-2 text-sm text-gray-text">No skills listed.</p>}
-              <p className="mt-2 text-xs leading-5 text-gray-text">Skills are helpful context, not a requirement to apply.</p>
+      {positions.length === 0 ? <EmptyState title="No positions yet" description="Add positions in Edit project to start receiving applications." />
+        : visible.length === 0 ? <EmptyState title={current.empty} description={status === "PENDING" ? "Check Accepted or All to see earlier applicants." : undefined} />
+        : visible.map(({ position, rows }) => {
+          const remaining = Math.max(position.required - position.accepted, 0);
+          const details = [
+            ...(position.skills.length ? [`Recommended: ${position.skills.join(", ")}`] : []),
+            ...(remaining > 0 && position.required > 1 ? [`${position.accepted} of ${position.required} filled`] : []),
+          ];
+          return (
+            <section key={position.id} aria-labelledby={`pos-${position.id}`} className="overflow-hidden rounded-xl border border-border bg-pure-white">
+              <header className="flex items-start justify-between gap-3 p-4 sm:items-center sm:px-5">
+                <div className="min-w-0">
+                  <h2 id={`pos-${position.id}`} className="wrap-break-word font-semibold">{position.name}</h2>
+                  {details.length > 0 && <p className="wrap-break-word text-sm text-gray-text">{details.join(" · ")}</p>}
+                </div>
+                {remaining === 0 ? <Badge tone="neutral" className="shrink-0">Full</Badge>
+                  : canDecide ? <span className="shrink-0 whitespace-nowrap rounded-full border border-primary/40 bg-soft-peach px-3 py-1 text-xs font-semibold text-navy">Needs {remaining} more</span>
+                  : <span className="shrink-0 whitespace-nowrap text-sm text-gray-text">{position.accepted} of {position.required} filled</span>}
+              </header>
+              {remaining === 0 && canDecide && rows.some((a) => a.status === "PENDING") && (
+                <p className="border-t border-border bg-gray-bg px-4 py-2.5 text-sm text-slate sm:px-5">This position is full. You can still reject pending applications.</p>
+              )}
+              <ul>
+                {rows.map((applicant) => applicant.status === "PENDING"
+                  ? <ApplicantRow key={applicant.id} applicant={applicant} projectId={projectId} canDecide={canDecide} hasSeat={remaining > 0} onOpen={openProfile} />
+                  : <ReviewedRow key={applicant.id} applicant={applicant} onOpen={openProfile} />)}
+              </ul>
             </section>
-            <section><h3 className="text-sm font-semibold">Contact</h3><p className="mt-2 wrap-break-word whitespace-pre-wrap text-sm leading-6 text-gray-text">{applicant.contact || "No contact details provided."}</p></section>
-          </div>
-        </div>
-        <div className="mt-6 border-t border-border pt-5">
-          {applicant.status === "PENDING" && canDecide ? (
-            <div className="flex flex-col gap-3">
-              <p className="text-sm text-gray-text">{remaining} {remaining === 1 ? "seat" : "seats"} remaining for this position.</p>
-              <DecisionForm projectId={projectId} applicationId={applicant.id} hasSeat={remaining > 0} />
-            </div>
-          ) : <p className="text-sm text-gray-text">{applicant.status === "ACCEPTED" ? "This applicant is now on your team." : applicant.status === "REJECTED" ? "Your feedback is visible to this applicant in My Applications." : applicant.status === "CANCELLED" ? "The applicant withdrew this application." : "Decisions are closed for this project."}
-            {applicant.acceptedAt && <> Accepted <time dateTime={applicant.acceptedAt}>{applicationDateFormat.format(new Date(applicant.acceptedAt))}</time>.</>}
-          </p>}
-        </div>
-      </div>
-    </li>
+          );
+        })}
+      {open && (() => {
+        const position = positions.find((p) => p.id === open.positionId);
+        return <ApplicantProfilePanel applicant={open} projectId={projectId} canDecide={canDecide} positionName={position?.name ?? "Position"}
+          hasSeat={Boolean(position) && position!.required - position!.accepted > 0} onClose={close} />;
+      })()}
+    </div>
   );
 }

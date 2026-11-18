@@ -1,12 +1,13 @@
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Tone = "neutral" | "brand" | "success" | "danger" | "dark";
+type Tone = "neutral" | "brand" | "success" | "successOutline" | "danger" | "dark";
 
 const tones: Record<Tone, string> = {
   neutral: "bg-gray-bg text-navy",
   brand: "bg-soft-peach text-primary",
   success: "bg-success/10 text-success",
+  successOutline: "border border-success bg-pure-white text-success",
   danger: "bg-danger/10 text-danger",
   dark: "bg-navy text-pure-white",
 };
