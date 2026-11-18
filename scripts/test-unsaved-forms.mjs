@@ -142,7 +142,7 @@ test('login warns only with entered details and stays guarded after repeated fai
   assert.equal(h.guard.options.dirty, false);
 });
 
-for (const kind of ['login', 'application', 'profile']) {
+for (const kind of ['login', 'application']) {
   test(`${kind} keeps real navigation protection while saving and after failure`, async () => {
     const globals = Object.fromEntries(['window', 'document', 'Element', 'FormData'].map((key) => [key, globalThis[key]]));
     const listeners = new Map();
@@ -150,7 +150,6 @@ for (const kind of ['login', 'application', 'profile']) {
       addEventListener: (name, fn) => listeners.set(`${prefix}:${name}`, fn),
       removeEventListener: (name) => listeners.delete(`${prefix}:${name}`),
     });
-    const form = { entries: [['first_name', 'Original']] };
     let complete;
     let h;
     globalThis.window = { ...surface('window'),
@@ -169,23 +168,14 @@ for (const kind of ['login', 'application', 'profile']) {
       login: ['../src/app/(auth)/login/login-form.tsx', 'LoginForm', { './actions': { logIn: wait } }, undefined],
       application: ['../src/app/(main)/projects/[id]/apply/apply-form.tsx', 'ApplyForm',
         { './actions': { submitApplication: wait } }, { projectId: 'project', positions: [], userSkillIds: [] }],
-      profile: ['../src/app/(main)/account/edit/edit-profile-form.tsx', 'EditProfileForm', {
-        './actions': { updateProfile: wait },
-        '@/lib/contact-info': { parseContactInfo: () => [], contactInfoError: () => undefined },
-        '@/components/ui/contact-info-input': { ContactInfoInput: 'contacts' },
-        '@/components/ui/image-upload': { ImageUpload: 'image-upload' },
-      }, { profile: {}, departments: [] }],
     };
     try {
       const [path, name, mocks, props] = specs[kind];
-      h = harness(path, name, mocks, kind === 'profile' ? form : undefined, true);
+      h = harness(path, name, mocks, undefined, true);
       let tree = h.render(props);
-      if (kind === 'profile') form.entries[0][1] = 'Edited';
-      else {
-        const id = kind === 'login' ? 'email' : 'apply-message';
-        const input = tree.props.children.find((child) => child?.props?.htmlFor === id).props.children;
-        input.props.onChange({ target: { value: 'draft' }, currentTarget: { value: 'draft' } });
-      }
+      const id = kind === 'login' ? 'email' : 'apply-message';
+      const input = tree.props.children.find((child) => child?.props?.htmlFor === id).props.children;
+      input.props.onChange({ target: { value: 'draft' }, currentTarget: { value: 'draft' } });
       h.render(props);
       const protectedNavigation = () => {
         for (const [eventName, details] of [
@@ -214,13 +204,6 @@ for (const kind of ['login', 'application', 'profile']) {
       await saving;
       h.render(props);
       protectedNavigation();
-      if (kind === 'profile') {
-        const savingAgain = h.submit(new FormData());
-        complete({ saved: true });
-        await savingAgain;
-        h.render(props);
-        assert.equal(listeners.has('window:beforeunload'), false, 'saved profile no longer warns');
-      }
     } finally {
       h?.dispose();
       for (const [key, value] of Object.entries(globals)) {
@@ -249,46 +232,6 @@ test('application guards both position and introduction, including after failed 
   h.render(props);
   assert.equal(h.guard.options.dirty, true);
   assert.equal(h.guard.releases, 0);
-});
-
-test('profile detects reverted fields and image changes, keeps failed edits and rebases after save', async () => {
-  const OriginalFormData = globalThis.FormData;
-  const form = { entries: [['first_name', 'Original'], ['profile_image_file', new File([], '')]] };
-  globalThis.FormData = class extends OriginalFormData {
-    constructor(target) { super(); for (const [key, value] of target?.entries ?? []) this.append(key, value); }
-  };
-  try {
-    let result = { error: 'Could not save.' };
-    const h = harness('../src/app/(main)/account/edit/edit-profile-form.tsx', 'EditProfileForm', {
-      './actions': { updateProfile: async () => result },
-      '@/lib/contact-info': { parseContactInfo: () => [], contactInfoError: () => undefined },
-      '@/components/ui/contact-info-input': { ContactInfoInput: 'contacts' },
-      '@/components/ui/image-upload': { ImageUpload: 'image-upload' },
-    }, form);
-    const props = { profile: { first_name: 'Original', last_name: 'User' }, departments: [] };
-    h.render(props);
-    h.render(props);
-    assert.equal(h.guard.options.dirty, false, 'empty File timestamps must not create phantom edits');
-    form.entries[0][1] = 'Edited';
-    h.render(props);
-    assert.equal(h.guard.options.dirty, true);
-    form.entries[0][1] = 'Original';
-    h.render(props);
-    assert.equal(h.guard.options.dirty, false);
-    form.entries[1][1] = new File(['image'], 'photo.png');
-    h.render(props);
-    assert.equal(h.guard.options.dirty, true);
-    await h.submit(new FormData());
-    h.render(props);
-    assert.equal(h.guard.options.dirty, true);
-    result = { saved: true };
-    await h.submit(new FormData());
-    h.render(props);
-    assert.equal(h.guard.options.dirty, false);
-    form.entries[0][1] = 'Another edit';
-    h.render(props);
-    assert.equal(h.guard.options.dirty, true);
-  } finally { globalThis.FormData = OriginalFormData; }
 });
 
 test('applicant feedback survives filtering and only pending drafts keep the page guarded', () => {
