@@ -169,7 +169,8 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
           name="profile_image"
           label="Profile photo"
           initialUrl={profile.profile_image_url}
-          onChange={() => setImageChanged(true)}
+          crop
+          onChange={setImageChanged}
         />
 
         <hr className="border-border" />

@@ -108,11 +108,11 @@ function ProfileView({ profile, departments, skills, mySkills }: AccountProfileP
         <p className="text-sm font-semibold">Profile photo</p>
         <div className="flex items-center gap-4">
           {profile.profile_image_url ? (
-            <img src={profile.profile_image_url} alt="" className="size-24 shrink-0 rounded-full border border-border object-cover" />
+            <img src={profile.profile_image_url} alt="" className="size-28 shrink-0 rounded-full border border-border object-cover" />
           ) : (
             <InitialsAvatar
               name={profile.first_name}
-              className="size-24 rounded-full border border-border bg-soft-peach text-4xl font-bold text-primary"
+              className="size-28 rounded-full border border-border bg-soft-peach text-4xl font-bold text-primary"
             />
           )}
           <div className="flex min-w-0 flex-col gap-0.5">
