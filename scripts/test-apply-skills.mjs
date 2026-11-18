@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import test from 'node:test';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ts from 'typescript';
+
+const require = createRequire(import.meta.url);
+function load(path, mocks = {}) {
+  const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX },
+  });
+  const module = { exports: {} };
+  new Function('require', 'module', 'exports', outputText)(
+    (id) => Object.hasOwn(mocks, id) ? mocks[id] : require(id), module, module.exports,
+  );
+  return module.exports;
+}
+
+const cn = { '@/lib/cn': { cn: (...classes) => classes.filter(Boolean).join(' ') } };
+const positions = [
+  { id: 'frontend', name: 'Frontend Developer', skills: [
+    { id: 'html', name: 'HTML' }, { id: 'css', name: 'CSS' }, { id: 'js', name: 'JavaScript' },
+  ] },
+  { id: 'design', name: 'Designer', skills: [{ id: 'figma', name: 'Figma' }] },
+  { id: 'other', name: 'Other', skills: [] },
+  { id: 'unavailable', name: 'Unavailable', skills: null },
+];
+
+test('skill comparison follows the selected position without restricting applications', () => {
+  let selected = '';
+  const { ApplyForm } = load('../src/app/(main)/projects/[id]/apply/apply-form.tsx', {
+    react: { ...require('react'),
+      useActionState: () => [null, () => {}, false],
+      useState: () => [selected, (value) => { selected = value; }],
+    },
+    '@/components/ui/badge': load('../src/components/ui/badge.tsx', cn),
+    '@/components/ui/field': load('../src/components/ui/field.tsx', cn),
+    '@/components/ui/button': { Button: 'button', ButtonLink: 'a' },
+    '@/lib/use-leave-guard': { useLeaveGuard: () => ({ dialog: null }) },
+    './actions': { submitApplication: () => {} },
+  });
+  const tree = (ids = ['html', 'css']) => ApplyForm({ projectId: 'project', positions, userSkillIds: ids });
+  const render = (ids) => renderToStaticMarkup(tree(ids));
+  const choose = (value) => {
+    const positionField = tree().props.children.find((child) => child?.props?.htmlFor === 'apply-position');
+    positionField.props.children.props.onChange({ currentTarget: { value } });
+  };
+
+  assert.doesNotMatch(render(), /Recommended skills/);
+  choose('frontend');
+  assert.match(render(), /2\/3 in your profile/);
+  assert.match(render(), /JavaScript.*Not in your profile/);
+  assert.match(render(), /You can still apply/);
+  assert.doesNotMatch(render(), /<button[^>]*disabled/);
+  assert.match(render(['html', 'css', 'js']), /3\/3 in your profile/);
+  assert.match(render(['html', 'css', 'js']), /You have all the recommended skills/);
+  assert.match(render([]), /0\/3 in your profile/);
+  assert.match(render(null), /Could not load your profile skills/);
+  assert.doesNotMatch(render(null), /0\/3|Not in your profile/);
+  choose('design');
+  assert.match(render(), /0\/1 in your profile/);
+  assert.doesNotMatch(render(), /HTML|JavaScript/);
+  choose('other');
+  assert.doesNotMatch(render(), /Recommended skills|in your profile/);
+  choose('');
+  assert.doesNotMatch(render(), /Recommended skills/);
+  choose('unavailable');
+  assert.match(render(), /Could not load recommended skills. You can still apply/);
+  assert.doesNotMatch(render(), /<button[^>]*disabled/);
+});

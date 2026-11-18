@@ -17,10 +17,15 @@ export function DecisionButtons({ hasSeat, onChoose, fill = false }: { hasSeat: 
   );
 }
 
-export function ConfirmDecision({ projectId, applicationId, decision, name, onBack }: {
+export function ConfirmDecision({ projectId, applicationId, decision, name, onBack, reason, onReasonChange }: {
   projectId: string; applicationId: string; decision: Decision; name: string; onBack: () => void;
+  reason: string; onReasonChange: (reason: string) => void;
 }) {
-  const [error, action, pending] = useActionState(decideApplication.bind(null, projectId, applicationId), null);
+  const [error, action, pending] = useActionState(async (previous: string | null, data: FormData) => {
+    const result = await decideApplication(projectId, applicationId, previous, data);
+    if (!result) onReasonChange("");
+    return result;
+  }, null);
   const reasonId = useId();
   const accepting = decision === "ACCEPTED";
   const reasonInput = useRef<HTMLTextAreaElement>(null);
@@ -47,7 +52,7 @@ export function ConfirmDecision({ projectId, applicationId, decision, name, onBa
         <p className="text-sm text-gray-text">This fills one seat in this position. You can&apos;t undo it here.</p>
       ) : (
         <Field label="Reason for rejecting" htmlFor={reasonId} mark="required" hint="The applicant will see this.">
-          <Textarea ref={reasonInput} id={reasonId} name="reason" rows={3} required autoFocus disabled={pending} />
+          <Textarea ref={reasonInput} id={reasonId} name="reason" rows={3} required autoFocus disabled={pending} value={reason} onChange={(event) => onReasonChange(event.currentTarget.value)} />
         </Field>
       )}
       <FormError message={error ?? undefined} />

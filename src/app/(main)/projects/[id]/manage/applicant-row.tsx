@@ -15,8 +15,9 @@ export type Applicant = {
 
 export const statusTone = (status: string) => status === "ACCEPTED" ? "success" : status === "REJECTED" || status === "CANCELLED" ? "danger" : "neutral";
 
-export function ApplicantRow({ applicant, projectId, canDecide, hasSeat, onOpen }: {
+export function ApplicantRow({ applicant, projectId, canDecide, hasSeat, onOpen, reason, onReasonChange }: {
   applicant: Applicant; projectId: string; canDecide: boolean; hasSeat: boolean; onOpen: (id: string, trigger: HTMLElement) => void;
+  reason: string; onReasonChange: (reason: string) => void;
 }) {
   const [decision, setDecision] = useState<Decision | null>(null);
   const showMatch = applicant.recommendedCount > 0;
@@ -55,7 +56,7 @@ export function ApplicantRow({ applicant, projectId, canDecide, hasSeat, onOpen 
         ) : <span />}
         {canDecide && decision === null && <DecisionButtons hasSeat={hasSeat} onChoose={setDecision} />}
       </div>
-      {decision && <ConfirmDecision projectId={projectId} applicationId={applicant.id} decision={decision} name={applicant.name} onBack={() => setDecision(null)} />}
+      {decision && <ConfirmDecision projectId={projectId} applicationId={applicant.id} decision={decision} name={applicant.name} onBack={() => setDecision(null)} reason={reason} onReasonChange={onReasonChange} />}
     </li>
   );
 }

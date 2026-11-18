@@ -56,7 +56,7 @@ export function authError(error: { code?: string; message?: string }): string {
   case "same_password": return "Choose a password different from your current password.";
   case "weak_password": return "Choose a stronger password with at least 8 characters.";
   case "user_already_exists": return "Unable to sign up. Try logging in or resetting your password.";
-  case "invalid_credentials": return "The email or password is incorrect.";
+  case "invalid_credentials": return "Incorrect email or password. Please check your details and try again.";
   default: return "We could not complete this request. Please try again later.";
  }
 }

@@ -1,4 +1,5 @@
 import { Logo } from "./logo";
+import { MobileMenu } from "./mobile-menu";
 import { AccountLink, NavLinks } from "./nav-links";
 
 export function Navbar({ displayName, avatarUrl }: { displayName: string; avatarUrl?: string | null }) {
@@ -15,15 +16,10 @@ export function Navbar({ displayName, avatarUrl }: { displayName: string; avatar
         </div>
         <div className="hidden md:block">{account}</div>
 
-        <details className="relative md:hidden">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-lg px-3 text-xl text-navy hover:bg-gray-bg" aria-label="เปิดเมนู">
-            ☰
-          </summary>
-          <div className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-pure-white p-2 shadow-lg">
-            <NavLinks vertical />
-            <div className="mt-2 border-t border-border pt-2">{account}</div>
-          </div>
-        </details>
+        <MobileMenu>
+          <NavLinks vertical />
+          <div className="mt-2 border-t border-border pt-2">{account}</div>
+        </MobileMenu>
       </nav>
     </header>
   );

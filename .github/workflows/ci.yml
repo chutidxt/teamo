@@ -45,6 +45,8 @@ jobs:
         run: npm run test:home
       - name: Check authentication inputs and legacy contacts
         run: node scripts/test-auth-inputs.mjs
+      - name: Check application UI and unsaved forms
+        run: npm run test:ui
       - name: Check project rules and edit data preservation
         run: |
           npm run test:project-rules
