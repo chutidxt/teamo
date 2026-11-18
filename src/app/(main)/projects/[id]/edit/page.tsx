@@ -17,6 +17,22 @@ export default async function EditProjectPage({ params, searchParams }: PageProp
   const supabase = await createClient();
   const { data: project } = await supabase.from("projects").select("*").eq("project_id", id).maybeSingle();
   if (!project || project.created_by !== userId) notFound();
+  if (project.project_status === "COMPLETED" || project.project_status === "CANCELLED") {
+    const origin = parseOrigin(typeof from === "string" ? from : null);
+    const back = editBack(id, origin);
+    const completed = project.project_status === "COMPLETED";
+    return (
+      <div className="mx-auto flex max-w-4xl flex-col gap-4">
+        <div>
+          <ButtonLink variant="ghost" className="-ml-4" href={back.href}>{back.label}</ButtonLink>
+        </div>
+        <h1 className="text-4xl font-bold">Edit project</h1>
+        <p role="status" className="rounded-xl border border-border px-4 py-3 text-sm text-gray-text">
+          This project is {completed ? "completed" : "cancelled"}, so it can no longer be edited.
+        </p>
+      </div>
+    );
+  }
 
   const [types, positions, skills, availability, applications, positionSkills] = await Promise.all([
     supabase.from("project_types").select("project_type_id, type_name").order("type_name"),

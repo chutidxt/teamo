@@ -74,7 +74,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
               <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project <span aria-hidden="true">↗</span></ButtonLink>
               <p className="text-xs leading-5 text-gray-text">Review applicants and build your team.</p>
             </>}
-            <ButtonLink variant={back.origin === "manage" ? "secondary" : "outline"} href={`/projects/${id}/edit?from=${back.origin}`}>Edit project</ButtonLink>
+            {kind !== "completed" && kind !== "cancelled" && <ButtonLink variant={back.origin === "manage" ? "secondary" : "outline"} href={`/projects/${id}/edit?from=${back.origin}`}>Edit project</ButtonLink>}
           </> : active?.application_status === "ACCEPTED" ? (
             back.origin !== "my-projects" && <ButtonLink variant="outline" href="/my-projects">View My Projects</ButtonLink>
           ) : active?.application_status === "PENDING" ? (

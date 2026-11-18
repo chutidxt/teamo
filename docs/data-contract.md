@@ -40,11 +40,13 @@
   - ฟิลด์ `event_*`, `organizer`, `prize` ไม่บังคับ ใช้แสดงผลเท่านั้น
   - **สร้างผ่าน `create_project()` เท่านั้น** แก้ไขได้เฉพาะเจ้าของ
   - `project_status` เขียนผ่าน `set_project_status()` / `update_project()` เท่านั้น; `max_members` เขียนผ่าน `update_project()` เท่านั้น ไม่มีสิทธิ์ update คอลัมน์เหล่านี้ตรงผ่าน Data API
+  - คอลัมน์อื่นของ `projects` (ชื่อ รายละเอียด กำหนดการ รูป ฯลฯ) เขียนผ่าน `update_project()` เท่านั้นเช่นกัน ไม่มีสิทธิ์ update ตรงผ่าน Data API เพื่อไม่ให้ข้ามการตรวจใน RPC (เช่น `deadline` ย้อนหลัง)
+  - โปรเจกต์ `COMPLETED`/`CANCELLED` แก้เนื้อหาไม่ได้ทั้งหมด: `update_project()` ตอบ `PROJECT_FINAL` และ trigger `lock_finished_project_content` กันการเขียนตรงเป็นด่านสุดท้าย
 - `project_positions`: `project_position_id`, `project_id`, `position_id`, `position_status`, `required_count`
   - หนึ่งตำแหน่งต่อโปรเจกต์ไม่ซ้ำ (unique `project_id + position_id`)
   - `position_status`: `OPEN`, `FILLED`, `CLOSED` — ระบบตั้ง `OPEN`/`FILLED` ให้เองตามจำนวนที่รับแล้ว เจ้าของตั้ง `CLOSED` เองได้
   - `required_count` นับรวมเจ้าของ ถ้าเจ้าของอยู่ตำแหน่งนั้น
-  - เจ้าของเพิ่มตำแหน่งและแก้ `required_count` ผ่าน `create_project()` / `update_project()` เท่านั้น เพื่อให้ล็อกโปรเจกต์ก่อนแก้จำนวนรับทุกครั้ง ลบได้เฉพาะตำแหน่งที่ยังไม่มีใบสมัคร
+  - เจ้าของเพิ่มตำแหน่งและแก้ `required_count` ผ่าน `create_project()` / `update_project()` เท่านั้น เพื่อให้ล็อกโปรเจกต์ก่อนแก้จำนวนรับทุกครั้ง ลบได้เฉพาะตำแหน่งที่ยังไม่มีใบสมัคร การลบตำแหน่ง แก้ `position_status` และเพิ่ม/ลบ skill แนะนำของตำแหน่งตรงผ่าน Data API ถูกยกเลิกสิทธิ์ ต้องผ่าน `update_project()` เท่านั้น
 - `project_position_skills`: `project_position_id`, `skill_id` — Skill ที่อยากได้ ไม่บังคับ (D-002)
 
 ### ใบสมัคร
@@ -145,7 +147,7 @@
 | `DEADLINE_PASSED` | เลย deadline | The application deadline has passed. |
 | `EVENT_PASSED` | เลย `event_date` (ใช้กับการเปิดรับใน `set_project_status` / `update_project`) | The event date has passed. Pick a new one in Edit project to reopen applications. |
 | `POSITIONS_FULL` | ทุกตำแหน่งรับครบแล้ว (ใช้กับการเปิดรับใน `set_project_status` / `update_project`) | All positions are filled. Add openings in Edit project to reopen applications. |
-| `PROJECT_FINAL` | โปรเจกต์จบแล้ว (`COMPLETED`/`CANCELLED`) เปลี่ยนสถานะไม่ได้ | This project has ended, so its status can't be changed. |
+| `PROJECT_FINAL` | โปรเจกต์จบแล้ว (`COMPLETED`/`CANCELLED`) เปลี่ยนสถานะหรือแก้เนื้อหาไม่ได้ | This project has ended, so it can no longer be changed. |
 | `ACTIVE_APPLICATION_EXISTS` | มีใบสมัครที่ยังดำเนินอยู่ในโปรเจกต์นี้ | You already have an active application for this project. |
 | `PREVIOUSLY_REJECTED` | เคยถูกปฏิเสธตำแหน่งนี้ | Try another position in this project. |
 | `APPLICATION_NOT_PENDING` | ใบสมัครไม่ได้อยู่ในสถานะรอ | This application has already been processed. |
