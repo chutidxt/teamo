@@ -163,7 +163,7 @@ function TagGroup({ label, items, tone }: { label: string; items: string[]; tone
   );
 }
 
-function TypeTag({ name }: { name: string }) {
+export function TypeTag({ name }: { name: string }) {
   const Icon = TYPE_ICONS[name.trim().toLowerCase()];
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-soft-peach px-3 py-1 text-[0.8125rem] font-bold text-navy">

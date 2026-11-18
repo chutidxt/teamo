@@ -5,6 +5,48 @@ import test from 'node:test';
 import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
+
+test('email forms warn about unsent changes and clear protection after sending', async () => {
+  for (const kind of ['signup', 'recovery']) {
+    const h = harness('../src/app/(auth)/email-form.tsx', 'EmailForm', {
+      './email-actions': {
+        resendConfirmation: async () => ({ message: 'Sent' }),
+        sendPasswordReset: async () => ({ message: 'Sent' }),
+      },
+    });
+    const props = { kind };
+    let tree = h.render(props);
+    assert.equal(h.guard.options.dirty, false);
+    const input = () => tree.props.children.find((child) => child?.props?.htmlFor === 'email').props.children;
+    input().props.onChange({ currentTarget: { value: 'test@kmutt.ac.th' } });
+    tree = h.render(props);
+    assert.equal(h.guard.options.dirty, true);
+    const data = new FormData(); data.set('email', 'test@kmutt.ac.th');
+    await h.submit(data);
+    tree = h.render(props);
+    assert.equal(h.guard.options.dirty, false);
+    input().props.onChange({ currentTarget: { value: 'another@kmutt.ac.th' } });
+    h.render(props);
+    assert.equal(h.guard.options.dirty, true);
+  }
+});
+
+test('password reset retains protection and values after an error', async () => {
+  const h = harness('../src/app/(auth)/reset-password/reset-form.tsx', 'ResetForm', {
+    './actions': { resetPassword: async () => ({ error: 'Expired session' }) },
+    '@/lib/password': { PASSWORD_MIN: 8, PASSWORD_MAX: 64 },
+  });
+  let tree = h.render();
+  assert.equal(h.guard.options.dirty, false);
+  tree.props.children.find((child) => child?.props?.htmlFor === 'password').props.children.props.onChange({ currentTarget: { value: 'test-password' } });
+  h.render();
+  assert.equal(h.guard.options.dirty, true);
+  await h.submit(new FormData());
+  tree = h.render();
+  assert.equal(h.guard.options.dirty, true);
+  assert.equal(tree.props.children.find((child) => child?.props?.htmlFor === 'password').props.children.props.value, 'test-password');
+});
+
 function harness(path, name, mocks, form, realGuard = false) {
   const slots = [];
   let cleanups = [];
