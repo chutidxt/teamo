@@ -4,7 +4,7 @@ import type { Database } from "@/types/database";
 import { SUPABASE_KEY, SUPABASE_URL } from "./env";
 
 // หน้าที่เข้าได้โดยไม่ต้อง login
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth"];
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/auth"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));

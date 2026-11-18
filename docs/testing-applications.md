@@ -5,6 +5,7 @@ Start the existing `teamo-local` Supabase stack with Docker Desktop running, the
 ```sh
 npm run check
 npm run test:project-rules
+npm run test:home
 npm run build
 npm run test:applications
 ```
@@ -35,6 +36,6 @@ For cancellation focus regression testing: filter My Applications to Pending, op
 npm run build && npm run test:manage-ui
 ```
 
-Needs: local Supabase running (`npm run db:start`), Google Chrome installed (driven through the `playwright-core` dev dependency, no browser download), a free port 3013, and a build newer than your last edit under `src/` (the script stops with a message when the build is stale).
+Needs: local Supabase running (`npm run db:start`), Google Chrome installed (driven through the `playwright` dev dependency, no browser download), a free port 3013, and a build newer than your last edit under `src/` (the script stops with a message when the build is stale).
 
 It checks content and permissions (header card, tab badge, Open/Closed switch, filters, skill lines, non-owners and guests), layout (no sideways scroll, badge wording per width, End project buttons stacked on phones and right-aligned from 640 px, Team tab layout, bottom-sheet drawer), and behaviour (drawer, Accept, required-reason Reject, full-position notice, reviewed rows, Team tab, switch, End project confirmations, cancelling the project). It prints one PASS or FAIL line per scenario and exits with a non-zero code if any failed.

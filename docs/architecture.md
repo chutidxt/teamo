@@ -52,3 +52,7 @@ supabase/
 ## Environment
 
 แต่ละคนรัน Supabase บนเครื่องตัวเองผ่าน Docker ตาม [คู่มือ local](local-development.md) ข้อมูลแต่ละเครื่องแยกกัน แต่ใช้ migrations ชุดเดียวกัน ถ้าจะขึ้น Supabase cloud ให้ทีมตกลงกันก่อน และห้ามใช้ secret/service-role key ในหน้าเว็บ
+
+## Authentication email
+
+Supabase Auth owns accounts, confirmation tokens and sessions. Email delivery uses local Mailpit or configured Resend Custom SMTP. Confirmation and recovery templates link to /auth/confirm; an explicit POST verifies the one-time token before creating a session. Legacy PKCE links remain supported by /auth/callback. See [setup and testing](auth-email.md). No email-delivery dependency is added to Next.js.

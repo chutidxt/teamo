@@ -19,7 +19,7 @@ import { createServer } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import { createClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
-import { chromium } from "playwright-core";
+import { chromium } from "playwright";
 
 const api = "http://127.0.0.1:55321";
 const port = 3013;

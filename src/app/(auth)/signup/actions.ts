@@ -1,33 +1,26 @@
 "use server";
-
-import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { toEnglishError } from "@/lib/errors";
-import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
-
+import { appUrl, validEmail } from "@/lib/auth-email";
+import { passwordError } from "@/lib/password";
+import { authError } from "@/lib/errors";
 export type SignUpState = { error?: string; sentTo?: string };
-
-export async function signUp(_prev: SignUpState, formData: FormData): Promise<SignUpState> {
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const password = String(formData.get("password") ?? "");
-  const confirm = String(formData.get("confirm") ?? "");
-
-  if (password.length < PASSWORD_MIN) return { error: `Password must be at least ${PASSWORD_MIN} characters.` };
-  if (password.length > PASSWORD_MAX) return { error: `Password must be ${PASSWORD_MAX} characters or fewer.` };
-  if (password !== confirm) return { error: "Passwords do not match." };
-
-  const origin = (await headers()).get("origin") ?? "http://localhost:3000";
+export async function signUp(
+  _prev: SignUpState,
+  form: FormData,
+): Promise<SignUpState> {
+  const email = String(form.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  const password = String(form.get("password") ?? "");
+  if (!validEmail(email)) return { error: "Enter a valid email address." };
+  const validation = passwordError(password, String(form.get("confirm") ?? ""));
+  if (validation) return { error: validation };
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/callback` },
+    options: { emailRedirectTo: appUrl() + "/auth/callback" },
   });
-
-  if (error) {
-    if (error.message === "EMAIL_DOMAIN_NOT_ALLOWED") return { error: toEnglishError(error) };
-    if (error.code === "user_already_exists") return { error: "This email is already registered. Try logging in." };
-    return { error: "Could not sign you up. Please try again." };
-  }
+  if (error) return { error: authError(error) };
   return { sentTo: email };
 }
