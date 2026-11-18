@@ -27,3 +27,15 @@ This is an RPC and server-rendered page check. Browser interactions and Server A
 When changing this flow, also check cancellation and rejection in the browser, and inspect the pages at 375, 768 and 1280 px.
 
 For cancellation focus regression testing: filter My Applications to Pending, open View Details, and confirm cancellation. The row should leave Pending, the Cancelled count should increase, and keyboard focus should return to the Pending filter. Under All, focus should return to the cancelled row's View Details button. The cancelled application must remain in history.
+
+## Manage Project browser test
+
+`scripts/test-manage-project-ui.mjs` drives the owner-only page `/projects/[id]/manage` in a real Chrome at 375, 768 and 1280 px with synthetic accounts and one synthetic project (removed afterwards).
+
+```bash
+npm run build && npm run test:manage-ui
+```
+
+Needs: local Supabase running (`npm run db:start`), Google Chrome installed (driven through the `playwright` dev dependency, no browser download), a free port 3013, and a build newer than your last edit under `src/` (the script stops with a message when the build is stale).
+
+It checks content and permissions (header card, tab badge, Open/Closed switch, filters, skill lines, non-owners and guests), layout (no sideways scroll, badge wording per width, End project buttons stacked on phones and right-aligned from 640 px, Team tab layout, bottom-sheet drawer), and behaviour (drawer, Accept, required-reason Reject, full-position notice, reviewed rows, Team tab, switch, End project confirmations, cancelling the project). It prints one PASS or FAIL line per scenario and exits with a non-zero code if any failed.

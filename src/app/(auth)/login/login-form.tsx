@@ -5,6 +5,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { logIn, type FormState } from "./actions";
 
 export function LoginForm() {
@@ -12,6 +13,13 @@ export function LoginForm() {
   // เก็บค่าไว้ใน state เพื่อให้ข้อมูลยังอยู่เมื่อ Log in ไม่สำเร็จ
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const { dialog: leaveDialog } = useLeaveGuard({
+    dirty: Boolean(email || password),
+    href: "/login",
+    title: "Leave login?",
+    description: "The details you entered will be lost.",
+    confirmLabel: "Leave",
+  });
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     // ส่งเองแทน <form action> เพื่อไม่ให้ React ล้างค่าในฟอร์มหลังส่ง
@@ -22,6 +30,7 @@ export function LoginForm() {
 
   return (
     <form action={action} onSubmit={handleSubmit} className="flex flex-col gap-4">
+      {leaveDialog}
       <FormError message={state.error} />
       <Field label="Email" htmlFor="email">
         <Input

@@ -36,6 +36,9 @@ const ENGLISH_MESSAGES: Record<string, string> = {
   CAPACITY_EXCEEDED: "Your team is bigger than the max size. Raise max members or remove an opening.",
   REQUIRED_BELOW_ACCEPTED: "A position can't have fewer openings than the people already accepted into it.",
   EMAIL_DOMAIN_NOT_ALLOWED: "Only KMUTT student email addresses can sign up.",
+  PROJECT_FINAL: "This project has ended, so its status can't be changed.",
+  EVENT_PASSED: "The event date has passed. Pick a new one in Edit project to reopen applications.",
+  POSITIONS_FULL: "All positions are filled. Add openings in Edit project to reopen applications.",
   POSITION_HAS_APPLICATIONS: "A position that already has applications can't be removed. Refresh this page to see the latest positions.",
 };
 
@@ -54,7 +57,7 @@ export function authError(error: { code?: string; message?: string }): string {
   case "same_password": return "Choose a password different from your current password.";
   case "weak_password": return "Choose a stronger password with at least 8 characters.";
   case "user_already_exists": return "Unable to sign up. Try logging in or resetting your password.";
-  case "invalid_credentials": return "The email or password is incorrect.";
+  case "invalid_credentials": return "Incorrect email or password. Please check your details and try again.";
   default: return "We could not complete this request. Please try again later.";
  }
 }
