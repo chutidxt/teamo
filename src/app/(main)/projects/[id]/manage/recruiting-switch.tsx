@@ -75,7 +75,7 @@ function ReopenHelp({ full, eventPassed, deadlinePassed, projectId, onClose }: {
           {full ? "Everyone you need has joined, so nobody is left to apply. To reopen, raise the team size and add openings to a position in Edit project."
             : `${what} passed. Pick a new date, or clear it, in Edit project to reopen applications.`}
         </p>
-        <ButtonLink href={`/projects/${projectId}/edit`}>{full ? "Add openings" : "Go to Edit project"}</ButtonLink>
+        <ButtonLink href={`/projects/${projectId}/edit?from=manage`}>{full ? "Add openings" : "Go to Edit project"}</ButtonLink>
         <button type="button" onClick={onClose} autoFocus className="min-h-11 rounded-lg border border-navy text-sm font-semibold">Not now</button>
       </div>
     </div>

@@ -28,7 +28,7 @@ export function ManageSummary({ project }: { project: SummaryProject }) {
         </div>
         <div className="flex gap-2 [&>a]:flex-1 lg:[&>a]:flex-none">
           <ButtonLink variant="outline" href={projectHref(project.id, "manage")}><EyeIcon className="size-4" />View project</ButtonLink>
-          <ButtonLink variant="outline" href={`/projects/${project.id}/edit`}><PencilIcon className="size-4" />Edit project</ButtonLink>
+          <ButtonLink variant="outline" href={`/projects/${project.id}/edit?from=manage`}><PencilIcon className="size-4" />Edit project</ButtonLink>
         </div>
       </div>
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border px-4 py-3 text-sm sm:flex sm:flex-wrap sm:px-5 sm:gap-x-8">

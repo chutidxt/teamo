@@ -19,3 +19,13 @@ export function backTarget(projectId: string, from: ProjectOrigin | null, isOwne
     default: return { origin, href: "/my-projects", label: "← My Projects" };
   }
 }
+
+export function detailHref(projectId: string, from: ProjectOrigin | null) {
+  return from ? projectHref(projectId, from) : `/projects/${projectId}`;
+}
+
+export function editBack(projectId: string, from: ProjectOrigin | null) {
+  return from === "manage"
+    ? { href: `/projects/${projectId}/manage`, label: "← Manage project" }
+    : { href: detailHref(projectId, from), label: "← Back to project" };
+}

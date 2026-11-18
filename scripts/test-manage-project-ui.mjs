@@ -154,7 +154,7 @@ try {
     await scenario(label("summary card shows the project, team count and owner links"), async () => {
       await page.getByRole("heading", { name: title }).waitFor();
       assert.equal(await page.getByRole("link", { name: "View project" }).getAttribute("href"), `/projects/${projectId}?from=manage`);
-      assert.equal(await page.getByRole("link", { name: "Edit project" }).getAttribute("href"), `/projects/${projectId}/edit`);
+      assert.equal(await page.getByRole("link", { name: "Edit project" }).getAttribute("href"), `/projects/${projectId}/edit?from=manage`);
       const text = await page.locator("main").innerText();
       assert.match(text, /Team\s*1 \/ 4/);
       assert.match(text, /owner Test/);
@@ -331,6 +331,40 @@ try {
     const link = pg.getByRole("link", { name: new RegExp(`View Details for ${title}`) });
     assert.match(await link.getAttribute("href"), new RegExp(`/projects/${projectId}\\?from=my-projects$`));
     await ctx.close();
+  });
+
+  await scenario("Edit and Apply: back links follow where you came from", async () => {
+    const edit = `/projects/${projectId}/edit`;
+    const apply = `/projects/${projectId}/apply`;
+    const backOf = async (viewer, path, name) => {
+      const { context: ctx, page: pg } = await open(viewer, viewports[2], path);
+      const link = pg.getByRole("link", { name });
+      await link.first().waitFor();
+      const out = [(await link.first().innerText()).trim(), await link.first().getAttribute("href")];
+      await ctx.close();
+      return out;
+    };
+    assert.deepEqual(await backOf(owner, `${edit}?from=manage`, /Manage project/), ["← Manage project", `/projects/${projectId}/manage`]);
+    assert.deepEqual(await backOf(owner, `${edit}?from=my-projects`, /Back to project/), ["← Back to project", `/projects/${projectId}?from=my-projects`]);
+    assert.deepEqual(await backOf(owner, `${edit}?from=https://evil.example`, /Back to project/), ["← Back to project", `/projects/${projectId}`]);
+    assert.deepEqual(await backOf(outsider, `${apply}?from=explore`, /Back to Project/), ["Back to Project", `/projects/${projectId}?from=explore`]);
+    assert.deepEqual(await backOf(outsider, apply, /Back to Project/), ["Back to Project", `/projects/${projectId}`]);
+  });
+
+  await scenario("Edit and Apply are reached with the right origin and saving returns to Manage", async () => {
+    const { context: ctx, page: pg } = await open(owner, viewports[2]);
+    await pg.getByRole("link", { name: "Edit project" }).click();
+    await pg.waitForURL(new RegExp(`/projects/${projectId}/edit\\?from=manage$`));
+    await pg.getByRole("button", { name: /Save changes/ }).click();
+    await pg.waitForURL(new RegExp(`/projects/${projectId}/manage$`));
+    await pg.goto(app + `/projects/${projectId}?from=explore`, { waitUntil: "networkidle" });
+    await ctx.close();
+    const { context: c2, page: p2 } = await open(outsider, viewports[2], `/projects/${projectId}?from=explore`);
+    await p2.getByRole("link", { name: /Apply for a position/ }).click();
+    await p2.waitForURL(new RegExp(`/projects/${projectId}/apply\\?from=explore$`));
+    await p2.getByRole("link", { name: "Back to Project" }).click();
+    await p2.waitForURL(new RegExp(`/projects/${projectId}\\?from=explore$`));
+    await c2.close();
   });
 
   // ---- Behaviour on desktop (state changes from here on) ---------------------------------------------

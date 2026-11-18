@@ -12,6 +12,7 @@ const positionId = "12345678-1234-1234-1234-123456789abe";
 let project = { created_by: ownerId, image_url: null, event_date: null, deadline: null, project_status: "OPEN", event_description: "Keep these existing event details." };
 let saved;
 let uploads = 0;
+let redirectedTo;
 const client = {
   from(table) {
     let columns;
@@ -29,7 +30,7 @@ const client = {
 };
 const imports = {
   "next/cache": { revalidatePath() {} },
-  "next/navigation": { RedirectType: { replace: "replace" }, redirect() { throw new Error("REDIRECT"); } },
+  "next/navigation": { RedirectType: { replace: "replace" }, redirect(url) { redirectedTo = url; throw new Error("REDIRECT"); } },
   "@/lib/auth": { requireProfile: async () => ({ user_id: ownerId }) },
   "@/lib/dates": { bangkokToday: () => "2026-11-15" },
   "@/lib/errors": { toEnglishError: () => "Please try again." },
@@ -53,12 +54,18 @@ function load(path) {
   return module.exports;
 }
 imports["@/lib/project-form-data"] = load("../src/lib/project-form-data.ts");
-const { editProject } = load("../src/app/(main)/projects/[id]/edit/actions.ts");
+imports["@/lib/project-origin"] = load("../src/lib/project-origin.ts");
+const { editProject, editProjectFrom } = load("../src/app/(main)/projects/[id]/edit/actions.ts");
 const form = new FormData();
 for (const [key, value] of Object.entries({ title: "Updated title", description: "Project description", project_type_id: projectId,
   max_members: "2", project_status: "OPEN", event_name: "Event", positions: JSON.stringify([{ position_id: positionId, required_count: 2, skill_ids: [] }]) })) form.set(key, value);
 await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
 assert.equal(saved.p_event_description, project.event_description, "Saving other fields must preserve event details absent from the editor");
+assert.equal(redirectedTo, `/projects/${projectId}`);
+for (const [from, expected] of [["manage", `/projects/${projectId}/manage`], ["explore", `/projects/${projectId}?from=explore`], ["https://evil.example", `/projects/${projectId}`]]) {
+  await assert.rejects(editProjectFrom(projectId, from, {}, form), /REDIRECT/);
+  assert.equal(redirectedTo, expected, `saving after coming from ${from}`);
+}
 form.set("event_description", "Forged replacement");
 await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
 assert.equal(saved.p_event_description, project.event_description, "The omitted editor field must come from the database");
