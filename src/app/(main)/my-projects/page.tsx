@@ -43,6 +43,7 @@ export default async function MyProjectsPage() {
       capacity: project.max_members,
       status: recruitment.label,
       recruiting: recruitment.recruiting,
+      kind: recruitment.kind,
     }];
   })} />;
 }

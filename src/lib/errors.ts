@@ -36,10 +36,27 @@ const ENGLISH_MESSAGES: Record<string, string> = {
   CAPACITY_EXCEEDED: "Your team is bigger than the max size. Raise max members or remove an opening.",
   REQUIRED_BELOW_ACCEPTED: "A position can't have fewer openings than the people already accepted into it.",
   EMAIL_DOMAIN_NOT_ALLOWED: "Only KMUTT student email addresses can sign up.",
+  PROJECT_FINAL: "This project has ended, so its status can't be changed.",
+  EVENT_PASSED: "The event date has passed. Pick a new one in Edit project to reopen applications.",
+  POSITIONS_FULL: "All positions are filled. Add openings in Edit project to reopen applications.",
   POSITION_HAS_APPLICATIONS: "A position that already has applications can't be removed. Refresh this page to see the latest positions.",
 };
 
 export function toEnglishError(error: { message?: string } | null | undefined): string {
   if (!error) return "";
   return ENGLISH_MESSAGES[error.message ?? ""] ?? "Something went wrong. Please try again.";
+}
+
+/** Safe Auth messages; never expose provider responses. */
+export function authError(error: { code?: string; message?: string }): string {
+ if (error.message === "EMAIL_DOMAIN_NOT_ALLOWED") return "Use your KMUTT student email address.";
+ switch (error.code) {
+  case "email_not_confirmed": return "Confirm your email before logging in. Request a new confirmation link below.";
+  case "over_email_send_rate_limit": case "over_request_rate_limit": return "Too many attempts. Please wait before trying again.";
+  case "same_password": return "Choose a password different from your current password.";
+  case "weak_password": return "Choose a stronger password with at least 8 characters.";
+  case "user_already_exists": return "Unable to sign up. Try logging in or resetting your password.";
+  case "invalid_credentials": return "The email or password is incorrect.";
+  default: return "We could not complete this request. Please try again later.";
+ }
 }

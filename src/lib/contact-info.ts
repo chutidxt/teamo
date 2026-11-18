@@ -8,7 +8,7 @@
  * หน้าที่แสดง contact_info เป็นข้อความหลายบรรทัดจึงอ่านได้ทันทีโดยไม่ต้องแก้
  */
 
-export type ContactRow = { platform: string; value: string };
+export type ContactRow = { platform: string; value: string; legacy?: boolean };
 
 export const CONTACT_INFO_MAX = 255;
 export const CONTACT_ROWS_MAX = 5;
@@ -39,7 +39,7 @@ export function parseContactInfo(text: string | null | undefined): ContactRow[] 
     .map((line) => {
       const i = line.indexOf(":");
       // "https://..." ไม่ใช่ชื่อช่องทาง
-      if (i <= 0 || line.slice(i, i + 3) === "://") return { platform: "", value: line };
+      if (i <= 0 || line.slice(i, i + 3) === "://") return { platform: "", value: line, legacy: true };
       return { platform: line.slice(0, i).trim(), value: line.slice(i + 1).trim() };
     });
 }
@@ -48,13 +48,15 @@ export function parseContactInfo(text: string | null | undefined): ContactRow[] 
 export function serializeContactInfo(rows: ContactRow[]) {
   return rows
     .filter((row) => !isBlank(row))
-    .map((row) => `${row.platform.trim()}${SEPARATOR}${row.value.trim()}`)
+    .map((row) => row.legacy && !row.platform.trim()
+      ? row.value.trim()
+      : `${row.platform.trim()}${SEPARATOR}${row.value.trim()}`)
     .join("\n");
 }
 
 export function contactRowError(row: ContactRow): string | undefined {
   if (isBlank(row)) return undefined;
-  if (!row.platform.trim()) return "Enter the contact channel.";
+  if (!row.platform.trim() && !row.legacy) return "Enter the contact channel.";
   if (!row.value.trim()) return "Enter your username or link.";
   return undefined;
 }

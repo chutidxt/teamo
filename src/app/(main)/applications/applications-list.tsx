@@ -9,6 +9,7 @@ import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { PageHeader } from "@/components/ui/page-header";
 import { applicationDateFormat as dateFormat, applicationStatusLabels } from "@/lib/application-display";
 import { CancelApplication } from "./cancel-application";
+import { projectHref } from "@/lib/project-origin";
 
 type Application = {
   id: string; projectId: string; title: string; position: string; status: string;
@@ -89,7 +90,7 @@ function ApplicationCard({ application }: { application: Application }) {
           {application.status === "ACCEPTED" && <div className="border-l-2 border-success pl-4"><p className="text-sm font-semibold">You're on the team.</p><p className="mt-1 text-sm text-gray-text">This project is now available in My Projects.</p></div>}
           {application.status === "REJECTED" && application.feedback && <div className="border-l-2 border-border pl-4"><h3 className="text-sm font-semibold">Feedback from the owner</h3><p className="mt-2 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-gray-text">{application.feedback}</p></div>}
           {application.status === "CANCELLED" && <p className="text-sm text-gray-text">You withdrew this application. It stays in your history.</p>}
-          <ButtonLink variant="outline" href={`/projects/${application.projectId}`}>View Project</ButtonLink>
+          <ButtonLink variant="outline" href={projectHref(application.projectId, "applications")}>View Project</ButtonLink>
           {application.status === "PENDING" && <CancelApplication applicationId={application.id} />}
         </div>
       </div>

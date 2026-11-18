@@ -16,7 +16,8 @@ const text = (formData: FormData, key: string) => String(formData.get(key) ?? ""
 
 export async function signOut() {
   const supabase = await createClient();
-  await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut();
+  if (error) redirect("/account?logout=failed");
   redirect("/login");
 }
 

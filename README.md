@@ -19,6 +19,8 @@
 
 ## วิธีรันในเครื่อง
 
+การขึ้นเว็บที่ `teamo.chutidxt.com`: ดู [คู่มือ hosted demo](docs/deployment.md)
+
 ต้องมี Node.js 24 และ Docker Desktop (เปิดไว้ก่อนรันคำสั่ง)
 
 ### ตั้งครั้งแรก
@@ -77,3 +79,7 @@ supabase/
 | Max | [@chutidxt](https://github.com/chutidxt) |
 | BigC | [@Tobiyoshi](https://github.com/Tobiyoshi) |
 | Opal | [@orporpanggg](https://github.com/orporpanggg) |
+
+### Authentication email
+
+[Setup and test signup, confirmation, resend, login and password recovery](docs/auth-email.md). Local automated tests use Mailpit; the [hosted demo](docs/deployment.md) uses Supabase Custom SMTP with Gmail. Resend setup is documented as an alternative.

@@ -5,7 +5,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, FormError, Select, Textarea } from "@/components/ui/field";
 import { submitApplication } from "./actions";
 
-export function ApplyForm({ projectId, positions }: { projectId: string; positions: { id: string; name: string }[] }) {
+export function ApplyForm({ projectId, positions, backHref }: { projectId: string; positions: { id: string; name: string }[]; backHref: string }) {
   const [error, action, pending] = useActionState(submitApplication.bind(null, projectId), null);
 
   return (
@@ -31,7 +31,7 @@ export function ApplyForm({ projectId, positions }: { projectId: string; positio
       </Field>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>{pending ? "Submitting..." : "Submit application"}</Button>
-        <ButtonLink variant="ghost" href={`/projects/${projectId}`}>Back to Project</ButtonLink>
+        <ButtonLink variant="ghost" href={backHref}>Back to Project</ButtonLink>
       </div>
     </form>
   );

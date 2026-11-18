@@ -2,12 +2,15 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { isOpenPosition } from "@/lib/project-display";
+import { detailHref, parseOrigin } from "@/lib/project-origin";
 import { loadApplicationProject } from "../application-project";
 import { ApplyForm } from "./apply-form";
 
-export default async function ApplyPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ApplyPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string }> }) {
   const userId = await requireUser();
   const { id } = await params;
+  const { from } = await searchParams;
+  const backHref = detailHref(id, parseOrigin(from));
   const data = await loadApplicationProject(id);
   if (!data) return <Card role="alert">Could not load positions. Refresh this page to try again.</Card>;
 
@@ -33,9 +36,9 @@ export default async function ApplyPage({ params }: { params: Promise<{ id: stri
         {unavailable ? (
           <div className="flex flex-col items-start gap-3">
             <p>{unavailable}</p>
-            <ButtonLink variant="ghost" href={`/projects/${id}`}>Back to Project</ButtonLink>
+            <ButtonLink variant="ghost" href={backHref}>Back to Project</ButtonLink>
           </div>
-        ) : <ApplyForm projectId={id} positions={options} />}
+        ) : <ApplyForm projectId={id} positions={options} backHref={backHref} />}
       </Card>
     </section>
   );

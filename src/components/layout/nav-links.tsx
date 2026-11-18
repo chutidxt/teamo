@@ -7,8 +7,8 @@ import { cn } from "@/lib/cn";
 export const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/explore", label: "Explore" },
-  { href: "/my-projects", label: "My project" },
-  { href: "/applications", label: "Application" },
+  { href: "/my-projects", label: "My Projects" },
+  { href: "/applications", label: "My Applications" },
 ];
 
 function isActive(pathname: string, href: string) {

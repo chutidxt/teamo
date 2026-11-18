@@ -8,7 +8,8 @@ import type { SkillLevel } from "@/types/app";
 import { AccountProfile } from "./account-profile";
 import { signOut } from "./actions";
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: PageProps<"/account">) {
+  const params = await searchParams;
   const profile = await requireProfile();
   const supabase = await createClient();
   const [{ data: departments }, { data: skills }, { data: mine }] = await Promise.all([
@@ -40,6 +41,13 @@ export default async function AccountPage() {
           </Button>
         </form>
       </Card>
+
+      {params.logout === "failed" && <p role="alert" className="text-sm text-danger">We could not log you out. Please try again.</p>}
+      <form action={signOut}>
+        <Button type="submit" variant="outline">
+          Log out
+        </Button>
+      </form>
     </div>
   );
 }

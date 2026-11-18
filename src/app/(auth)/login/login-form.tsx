@@ -5,7 +5,6 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
-import { PASSWORD_MAX } from "@/lib/password";
 import { logIn, type FormState } from "./actions";
 
 export function LoginForm() {
@@ -22,7 +21,7 @@ export function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form action={action} onSubmit={handleSubmit} className="flex flex-col gap-4">
       <FormError message={state.error} />
       <Field label="Email" htmlFor="email">
         <Input
@@ -42,7 +41,6 @@ export function LoginForm() {
           name="password"
           autoComplete="current-password"
           required
-          maxLength={PASSWORD_MAX}
           value={password}
           onValueChange={setPassword}
         />
@@ -50,6 +48,7 @@ export function LoginForm() {
       <Link href="/forgot-password" className="self-end text-xs text-gray-text underline">
         Forgot Password?
       </Link>
+      <Link href="/verify-email" className="text-sm underline">Resend confirmation email</Link>
       <Button type="submit" variant="secondary" disabled={pending}>
         {pending ? "Logging in..." : "Log in"}
       </Button>

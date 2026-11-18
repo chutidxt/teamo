@@ -119,3 +119,7 @@ npm run db:reset
 - **ต้องอัปเกรด CLI/Postgres:** ทำงานแยกและสำรองข้อมูล local ก่อน ไม่แก้ version ต่างคนต่างทำกลางงาน ตรวจ upgrade guidance ของ Supabase และให้ทีมตรวจ package/config/lockfile ด้วยกัน
 
 เครื่องแต่ละคนมีฐานข้อมูลของตัวเอง แม้ schema/seed ตรงกัน การเพิ่มข้อมูลในเครื่อง Max ไม่ปรากฏในเครื่องเพื่อน การทดสอบร่วมบนฐานเดียวกันเป็นงานตั้ง shared Development environment แยกภายหลัง
+
+## Auth email flows
+
+See [Auth email setup and testing](auth-email.md) for local confirmation/recovery templates, all test flows, and connecting Resend SMTP when the team has a verified sending domain.
