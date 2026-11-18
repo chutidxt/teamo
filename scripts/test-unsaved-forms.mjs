@@ -76,7 +76,7 @@ function harness(path, name, mocks, form, realGuard = false) {
     },
     '@/lib/use-leave-guard': { useLeaveGuard: (options) => {
       guard.options = options;
-      return { dialog: null, releaseGuard: () => guard.releases++, rearmGuard: () => guard.rearms++ };
+      return { requestLeave: () => options.onLeave?.(), dialog: null, releaseGuard: () => guard.releases++, rearmGuard: () => guard.rearms++ };
     } },
     '@/components/ui/button': { Button: 'button', ButtonLink: 'a' },
     '@/components/ui/field': { Field: 'field', FormError: 'error', Input: 'input', Select: 'select', Textarea: 'textarea', describedById: (id) => id },
@@ -267,4 +267,20 @@ test('applicant feedback survives filtering and only pending drafts keep the pag
   assert.equal(find(tree, (node) => node.type === 'profile-panel').props.reason, 'Please build more experience.');
   h.render({ ...props, applications: [{ ...application, status: 'REJECTED' }] });
   assert.equal(h.guard.options.dirty, false);
+});
+
+test('onboarding Back to log in triggers leaveOnboarding and tracks dirty state', () => {
+  let left = 0;
+  const h = harness('../src/app/(auth)/onboarding/skills/skills-form.tsx', 'SkillsForm', {
+    '../actions': { saveSkills: async () => ({}), leaveOnboarding: () => { left++; } },
+    '@/components/ui/skills-input': { SkillsInput: 'skills-input' },
+  });
+  let tree = h.render({ skills: [], current: {} });
+  assert.equal(h.guard.options.dirty, false);
+  const backBtn = () => tree.props.children.find((c) => c?.type === 'button' && c.props?.type === 'button');
+  backBtn().props.onClick();
+  assert.equal(left, 1);
+  tree.props.children.find((c) => c?.type === 'skills-input').props.onDraftChange(true);
+  h.render({ skills: [], current: {} });
+  assert.equal(h.guard.options.dirty, true);
 });

@@ -16,7 +16,7 @@ import {
 } from "@/lib/profile-validation";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 import type { Row } from "@/types/app";
-import { saveProfile, type ProfileFormState } from "./actions";
+import { leaveOnboarding, saveProfile, type ProfileFormState } from "./actions";
 
 type Values = {
   first_name: string;
@@ -59,11 +59,17 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
   const serverIdError =
     state.studentIdError && state.studentIdError.studentId === values.student_id ? state.studentIdError.message : undefined;
 
+  const [leaving, setLeaving] = useState(false);
+
   // เตือนก่อนออกจากหน้าเมื่อกรอกไปแล้ว (แบบเดียวกับ create project)
   const dirty = Object.values(values).some(Boolean) || contacts.some((row) => row.platform || row.value);
-  const { dialog: leaveDialog, releaseGuard, rearmGuard } = useLeaveGuard({
+  const { requestLeave, dialog: leaveDialog, releaseGuard, rearmGuard } = useLeaveGuard({
     dirty,
-    href: "/onboarding",
+    href: "/login",
+    onLeave: () => {
+      setLeaving(true);
+      startTransition(() => leaveOnboarding());
+    },
     title: "Leave profile setup?",
     description: "Everything you entered will be lost.",
     confirmLabel: "Leave",
@@ -222,9 +228,17 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
           aria-describedby={describedById("contact_info")}
         />
       </Field>
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending || leaving}>
         {pending ? "Saving..." : "Continue"}
       </Button>
+      <button
+        type="button"
+        onClick={requestLeave}
+        disabled={pending || leaving}
+        className="self-center text-sm text-gray-text underline hover:text-navy disabled:opacity-50"
+      >
+        {leaving ? "Returning to log in..." : "Back to log in"}
+      </button>
       {leaveDialog}
     </form>
   );

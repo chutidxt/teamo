@@ -9,6 +9,7 @@ type Pending = { kind: "href"; href: string } | { kind: "back" } | { kind: "relo
 export function useLeaveGuard({
   dirty,
   href,
+  onLeave,
   title = "Discard this project?",
   description = "Everything you entered will be lost.",
   confirmLabel = "Discard",
@@ -16,6 +17,7 @@ export function useLeaveGuard({
 }: {
   dirty: boolean;
   href: string;
+  onLeave?: () => void;
   title?: string;
   description?: string;
   confirmLabel?: string;
@@ -93,8 +95,9 @@ export function useLeaveGuard({
 
   const requestLeave = useCallback(() => {
     if (dirty && armed.current) setPending({ kind: "href", href });
+    else if (onLeave) onLeave();
     else router.push(href);
-  }, [dirty, href, router]);
+  }, [dirty, href, onLeave, router]);
 
   function confirmLeave() {
     const target = pending;
@@ -102,6 +105,10 @@ export function useLeaveGuard({
     armed.current = false;
     if (target?.kind === "reload") {
       window.location.reload();
+      return;
+    }
+    if (onLeave && (target?.kind === "back" || !target?.href || target.href === href)) {
+      onLeave();
       return;
     }
     if (target?.kind === "back") {

@@ -18,6 +18,12 @@ export type ProfileFormState = {
 
 const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
 
+export async function leaveOnboarding() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login", RedirectType.replace);
+}
+
 //สร้างโปรไฟล์
 export async function saveProfile(_prev: ProfileFormState, formData: FormData): Promise<ProfileFormState> {
   const userId = await requireUser();
