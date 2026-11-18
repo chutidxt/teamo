@@ -1,0 +1,72 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
+import { CheckIcon, ChevronRightIcon, ClockIcon, CloseIcon } from "@/components/ui/icons";
+import { coverColor } from "@/components/projects/cover-fallback";
+import { cn } from "@/lib/cn";
+
+export type RecentApplication = {
+  id: string;
+  projectId: string;
+  title: string;
+  imageUrl: string | null;
+  position: string;
+  status: string;
+  when: string;
+  feedback: string | null;
+};
+
+const statusBadge: Record<string, { label: string; tone: "neutral" | "success" | "danger"; icon: ReactNode }> = {
+  PENDING: { label: "Pending review", tone: "neutral", icon: <ClockIcon className="size-3.5" /> },
+  ACCEPTED: { label: "Accepted", tone: "success", icon: <CheckIcon className="size-3.5" /> },
+  REJECTED: { label: "Not selected", tone: "danger", icon: <CloseIcon className="size-3.5" /> },
+};
+
+function initials(title: string) {
+  return title.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
+}
+
+export function RecentApplications({ applications }: { applications: RecentApplication[] }) {
+  return (
+    <ul className="overflow-hidden rounded-2xl border border-border bg-pure-white">
+      {applications.map((app) => {
+        const badge = statusBadge[app.status] ?? { label: app.status, tone: "neutral" as const, icon: null };
+        return (
+          <li key={app.id} className="border-b border-border last:border-b-0">
+            <Link
+              href={`/projects/${app.projectId}`}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 transition-colors hover:bg-warm-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-5"
+            >
+              {app.imageUrl ? (
+                <img src={app.imageUrl} alt="" loading="lazy" className="size-12 shrink-0 rounded-lg object-cover" />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className={cn("flex size-12 shrink-0 items-center justify-center rounded-lg font-bold", coverColor(app.projectId))}
+                >
+                  {initials(app.title)}
+                </span>
+              )}
+              <span className="flex min-w-0 flex-[999_1_14rem] flex-col gap-0.5">
+                <span className="font-semibold text-navy">{app.title}</span>
+                <span className="text-sm text-gray-text">
+                  {app.position} · {app.when}
+                </span>
+                {app.status === "REJECTED" && app.feedback && (
+                  <span className="text-sm text-navy">
+                    Owner&apos;s feedback: <q>{app.feedback}</q>
+                  </span>
+                )}
+              </span>
+              <Badge tone={badge.tone} className="text-[0.8125rem]">
+                {badge.icon}
+                {badge.label}
+              </Badge>
+              <ChevronRightIcon className="size-5 text-gray-text" />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
