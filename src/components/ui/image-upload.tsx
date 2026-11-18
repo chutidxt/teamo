@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { resizeImage } from "@/lib/storage/resize-image";
 import { cn } from "@/lib/cn";
-import { Button } from "./button";
 import { ImageCropModal } from "./image-crop-modal";
 import { PhotoIcon, TrashIcon } from "./icons";
 
@@ -16,7 +15,8 @@ type Props = {
   shape?: "circle" | "cover";
   crop?: boolean;
   hint?: string;
-  onChange?: () => void;
+  /** เรียกเมื่อเลือกหรือลบรูป: changed = ต่างจากรูปตอนเริ่ม (initialUrl) หรือไม่ */
+  onChange?: (changed: boolean) => void;
 };
 
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
@@ -25,6 +25,7 @@ const IMAGE_BUTTON =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-navy bg-pure-white px-3 text-sm font-semibold text-navy transition-colors group-hover:border-primary group-hover:bg-soft-peach group-hover:text-primary";
 
 export function ImageUpload({ name, initialUrl, label, optional = false, maxSide = 512, shape = "circle", crop = false, hint = "Saved when you publish.", onChange }: Props) {
+  const inputId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
   const resized = useRef<File | null>(null);
   const [chosenUrl, setChosenUrl] = useState<string | null>(null);
@@ -69,7 +70,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
       resized.current = resizedFile;
       setChosenUrl(URL.createObjectURL(blob));
       setRemoved(false);
-      onChange?.();
+      onChange?.(true);
     } catch (err) {
       if (fileInput.current) fileInput.current.value = "";
       resized.current = null;
@@ -86,7 +87,15 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
   async function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const input = event.target;
     const file = input.files?.[0];
-    if (!file) return;
+    if (!file) {
+      // เปิดตัวเลือกไฟล์แล้วไม่ได้เลือก: บางเบราว์เซอร์ล้างช่องไฟล์ จึงใส่รูปที่เลือกไว้ก่อนหน้ากลับคืน
+      if (resized.current) {
+        const transfer = new DataTransfer();
+        transfer.items.add(resized.current);
+        input.files = transfer.files;
+      }
+      return;
+    }
     if (!ACCEPT.split(",").includes(file.type)) {
       input.value = "";
       setError("Use a JPEG, PNG or WebP image.");
@@ -112,7 +121,8 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
     setChosenUrl(null);
     setRemoved(true);
     setError(undefined);
-    onChange?.();
+    // ลบรูปที่เพิ่งเลือกโดยไม่มีรูปเดิม = กลับไปเหมือนตอนเริ่ม
+    onChange?.(Boolean(initialUrl));
   }
 
   const errorText = error && (
@@ -124,6 +134,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
   const input = (
     <input
       ref={fileInput}
+      id={inputId}
       type="file"
       name={`${name}_file`}
       accept={ACCEPT}
@@ -136,6 +147,15 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
   const cropModal = pending && (
     <ImageCropModal
       file={pending}
+      {...(shape === "circle"
+        ? {
+            aspect: 1,
+            round: true,
+            outputWidth: maxSide,
+            title: "Choose your profile photo",
+            description: "Drag the picture, or use the arrow keys, to place yourself inside the circle.",
+          }
+        : {})}
       onCancel={() => setPending(null)}
       onConfirm={(blob) => {
         setPending(null);
@@ -204,28 +224,60 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
     <div className="flex flex-col gap-3">
       <p className="text-sm font-semibold">{label}</p>
       <div className="flex items-center gap-4">
-        <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-gray-bg text-xs text-gray-text">
-          {shown ? <img src={shown} alt="" className="size-full object-cover" /> : "No image"}
+        {/* วงกลมกดเลือกรูปได้เหมือนปุ่มข้าง ๆ และมีถังขยะที่มุมขวาบนแบบเดียวกับรูปปก */}
+        <div className="relative size-28 shrink-0">
+          <label
+            className={cn(
+              "group relative flex size-full items-center justify-center overflow-hidden rounded-full border bg-gray-bg transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary",
+              shown ? "border-border" : "border-dashed border-gray-text/50 hover:border-gray-text",
+              busy ? "cursor-wait opacity-60" : "cursor-pointer",
+            )}
+          >
+            {shown ? (
+              <>
+                <img src={shown} alt="" className="size-full object-cover" />
+                <span className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-navy/60 text-xs font-semibold text-pure-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                  <PhotoIcon className="size-5" />
+                  Change
+                </span>
+              </>
+            ) : (
+              <span className="flex flex-col items-center gap-1 text-xs font-semibold text-navy">
+                <PhotoIcon className="size-5" />
+                Add photo
+              </span>
+            )}
+            <span className="sr-only">{shown ? "Change profile photo" : "Choose a profile photo"}</span>
+            {input}
+          </label>
+          {shown && (
+            <button
+              type="button"
+              aria-label="Remove image"
+              title="Remove image"
+              onClick={handleRemove}
+              disabled={busy}
+              className="absolute -right-1 -top-1 flex size-10 items-center justify-center rounded-full bg-pure-white text-navy shadow-picker transition-colors hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+            >
+              <TrashIcon className="size-5" />
+            </button>
+          )}
         </div>
         <div className="flex flex-col items-start gap-2">
           <label
+            htmlFor={inputId}
             className={cn(
               "inline-flex min-h-11 items-center rounded-lg border border-navy bg-pure-white px-4 text-sm font-semibold text-navy hover:bg-gray-bg",
               busy ? "cursor-wait opacity-60" : "cursor-pointer",
             )}
           >
             {busy ? "Resizing..." : shown ? "Change image" : "Choose image"}
-            {input}
           </label>
-          {shown && (
-            <Button type="button" variant="ghost" size="sm" onClick={handleRemove} disabled={busy}>
-              Remove image
-            </Button>
-          )}
           <p className="text-xs text-gray-text">JPEG, PNG or WebP. Saved when you save the form.</p>
         </div>
       </div>
       {errorText}
+      {cropModal}
       <input type="hidden" name={`${name}_remove`} value={removed ? "1" : "0"} />
     </div>
   );

@@ -83,6 +83,7 @@ API token ต้องมีสิทธิ์ Object Read & Write เพื่�
 
 ```sh
 npm run test:storage   # ทดสอบกฎรูปและการตรวจ URL ไม่ต้องต่อ R2
+npm run test:account   # ทดสอบการบันทึกโปรไฟล์และ Skill ของหน้า My Account ไม่ต้องต่อฐานข้อมูล
 ```
 
 ## สิ่งที่ตั้งไว้และงานถัดไป

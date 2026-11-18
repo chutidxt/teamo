@@ -19,6 +19,7 @@
     "test:project-lifecycle": "node scripts/test-project-lifecycle.mjs",
     "test:project-list-paging": "node scripts/test-project-list-paging.mjs",
     "test:storage": "node scripts/test-storage.mjs",
+    "test:account": "node scripts/test-account.mjs",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:status": "supabase status",
