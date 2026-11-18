@@ -156,7 +156,9 @@ try {
   assert.ok(!(await page(other, "/my-projects")).html.includes(title));
   assert.ok((await page(other, "/applications")).html.includes("Synthetic feedback"));
   assert.ok((await page(applicant, "/applications")).html.includes("Accepted on"));
-  data(await owner.client.from("projects").update({ deadline: "2000-01-01" }).eq("project_id", projectId), "Expire synthetic project");
+  assert.ok(/^[0-9a-f-]{36}$/.test(projectId));
+  execFileSync("docker", ["exec", "supabase_db_teamo-local", "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres", "-c",
+    `update public.projects set deadline = '2000-01-01' where project_id = '${projectId}'`], { stdio: ["ignore", "ignore", "inherit"] });
   assert.ok(!(await page(applicant, explorePath)).html.includes(cardLabel), "Past deadlines are hidden by default");
   assert.ok((await page(applicant, explorePath + "&closed=1")).html.includes(cardLabel), "Closed toggle includes expired projects");
   console.log("PASS: Explore deadline default and closed toggle");
