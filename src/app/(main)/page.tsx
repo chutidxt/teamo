@@ -9,7 +9,7 @@ import { fullName } from "@/lib/format";
 import { isOpenPosition } from "@/lib/project-display";
 import { recommendProjects, type RecommendCandidate } from "@/lib/recommend";
 import { bangkokToday, closesLabel, daysUntil, timeAgo } from "@/lib/relative-time";
-import { readRelated } from "@/lib/supabase/read-related";
+import { readAll, readRelated } from "@/lib/supabase/read-related";
 import { createClient } from "@/lib/supabase/server";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
@@ -126,7 +126,7 @@ export default async function HomePage() {
                 ? `No open project needs ${mySkillNames.join(", ")} right now, so here are the ones closing first.`
                 : `Based on ${mySkillNames.join(", ")}`}{" "}
               ·{" "}
-              <Link href="/account"className="font-semibold text-primary hover:text-navy">
+              <Link href="/account" className="font-semibold text-primary hover:text-navy">
                 Edit skills
               </Link>
             </p>
@@ -214,11 +214,13 @@ export default async function HomePage() {
 
 /** ใบ PENDING ในโปรเจกต์ที่ผู้ใช้เป็นเจ้าของ รวมตามโปรเจกต์ */
 async function loadPendingDecisions(supabase: Supabase, userId: string) {
-  const { data } = await supabase
+  const data = await readAll((from, to) => supabase
     .from("applications")
     .select("application_id, project_positions!inner(projects!inner(project_id, title, created_by))")
     .eq("application_status", "PENDING")
-    .eq("project_positions.projects.created_by", userId);
+    .eq("project_positions.projects.created_by", userId)
+    .order("application_id")
+    .range(from, to)).catch(() => []);
 
   const byProject = new Map<string, { id: string; title: string; count: number }>();
   for (const row of data ?? []) {
@@ -270,19 +272,24 @@ async function loadRecentApplications(supabase: Supabase, userId: string) {
 
 /** โปรเจกต์แนะนำตามกฎใน docs/home-page.md */
 async function loadRecommendations(supabase: Supabase, userId: string, skillNameById: Map<string, string>) {
-  const [{ data: projects, error }, { data: myApplications, error: appsError }] = await Promise.all([
-    supabase
+  const root = await Promise.all([
+    readAll((from, to) => supabase
       .from("project_summaries")
       .select("project_id, title, description, image_url, type_name, deadline, max_members, created_by")
       .eq("project_status", "OPEN")
-      .eq("is_past_deadline", false),
-    supabase
+      .eq("is_past_deadline", false)
+      .order("project_id")
+      .range(from, to)),
+    readAll((from, to) => supabase
       .from("applications")
       .select("project_id")
       .eq("user_id", userId)
-      .in("application_status", ["PENDING", "ACCEPTED", "REJECTED"]),
-  ]);
-  if (error || appsError) return { cards: [] as RecommendedCardData[], error: true };
+      .in("application_status", ["PENDING", "ACCEPTED", "REJECTED"])
+      .order("application_id")
+      .range(from, to)),
+  ]).catch(() => null);
+  if (!root) return { cards: [] as RecommendedCardData[], error: true };
+  const [projects, myApplications] = root;
 
   // ตัดออก: เป็นเจ้าของหรือสมาชิก (ACCEPTED), สมัครอยู่ (PENDING), เคยถูกปฏิเสธ (REJECTED)
   const excluded = new Set((myApplications ?? []).map((a) => a.project_id));
