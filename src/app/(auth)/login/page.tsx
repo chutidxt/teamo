@@ -13,9 +13,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </div>
       {params.password === "updated" && <p role="status" className="rounded-lg bg-soft-peach p-4 text-sm">Your password has been updated. Log in with your new password.</p>}
       {params.microsoft === "failed" && <FormError message={authError({ code: "oauth_failed" })} />}
-      <MicrosoftLoginForm />
-      <p className="text-center text-xs text-gray-text">Or log in with email and password</p>
       <LoginForm />
+      <MicrosoftLoginForm />
     </div>
   );
 }

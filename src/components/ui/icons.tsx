@@ -185,3 +185,14 @@ export function ArrowRightIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function MicrosoftIcon(props: IconProps) {
+  return (
+    <svg width={20} height={20} viewBox="0 0 21 21" aria-hidden="true" {...props}>
+      <rect x="1" y="1" width="9" height="9" className="fill-ms-red" />
+      <rect x="11" y="1" width="9" height="9" className="fill-ms-green" />
+      <rect x="1" y="11" width="9" height="9" className="fill-ms-blue" />
+      <rect x="11" y="11" width="9" height="9" className="fill-ms-yellow" />
+    </svg>
+  );
+}

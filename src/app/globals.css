@@ -28,6 +28,12 @@
   --color-success: #15803d;
   --color-danger: #b91c1c;
 
+  /* สีโลโก้ Microsoft */
+  --color-ms-red: #f25022;
+  --color-ms-green: #7fba00;
+  --color-ms-blue: #00a4ef;
+  --color-ms-yellow: #ffb900;
+
   /* สีปกเริ่มต้นของโปรเจกต์ที่ไม่มีรูป: เลือกตามรหัสโปรเจกต์ */
   --color-cover-1-bg: #f5ebce;
   --color-cover-1-fg: #524000;
