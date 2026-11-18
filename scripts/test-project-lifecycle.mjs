@@ -28,6 +28,14 @@ let applicants;
 let roles;
 let type;
 
+function psql(statement) {
+  try {
+    execFileSync("docker", ["exec", "supabase_db_teamo-local", "psql", "-v", "ON_ERROR_STOP=1", "-U", "postgres", "-d", "postgres", "-c", statement],
+      { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    return { error: null };
+  } catch (error) { return { error: String(error.stderr ?? error.message) }; }
+}
+
 function data(response, task) {
   if (response.error) throw new Error(`${task}: ${response.error.message}`);
   return response.data;
@@ -93,6 +101,23 @@ try {
     assert.equal((await owner.client.from("project_positions").insert({ project_id: p.id, position_id: roles[1].position_id, required_count: 1 })).error?.code, "42501");
   });
 
+  await test("direct owner writes that bypass project RPC validation are denied", async () => {
+    const p = await project();
+    const before = await readProject(p.id);
+    for (const change of [{ title: "Direct edit" }, { deadline: past }, { event_date: past }, { description: "Direct edit" }]) {
+      const response = await owner.client.from("projects").update(change).eq("project_id", p.id);
+      assert.equal(response.error?.code, "42501", `Direct update of ${Object.keys(change)[0]} must use update_project`);
+    }
+    const unchanged = await readProject(p.id);
+    assert.equal(unchanged.title, before.title);
+    assert.equal(unchanged.deadline, before.deadline);
+    assert.equal((await owner.client.from("project_positions").update({ position_status: "CLOSED" }).eq("project_position_id", p.positionId)).error?.code, "42501");
+    await owner.client.from("project_positions").delete().eq("project_position_id", p.positionId);
+    assert.equal((await owner.client.from("project_positions").select("project_position_id").eq("project_position_id", p.positionId)).data?.length, 1);
+    assert.equal((await owner.client.from("project_position_skills").insert({ project_position_id: p.positionId, skill_id: randomUUID() })).error?.code, "42501");
+    assert.equal((await owner.client.from("users").update({ student_id: `changed-${run}` }).eq("user_id", owner.id)).error?.code, "42501");
+  });
+
   await test("only the owner may edit or change project status", async () => {
     const p = await project();
     assert.equal((await status(applicants[0], p.id, "COMPLETED")).error?.message, "NOT_FOUND");
@@ -104,7 +129,7 @@ try {
     await test(`both RPCs reject reopening a passed ${field} and allow repairing it`, async () => {
       const p = await project();
       data(await status(owner, p.id, "CLOSED"), "Close synthetic project");
-      data(await owner.client.from("projects").update({ [field]: past }).eq("project_id", p.id), "Set synthetic expired date");
+      assert.equal(psql(`update public.projects set ${field} = '${past}' where project_id = '${p.id}'`).error, null, "Set synthetic expired date");
       assert.equal((await status(owner, p.id, "OPEN")).error?.message, code);
       const saved = await readProject(p.id);
       assert.equal((await edit(owner, p.id, { p_title: "This edit must roll back", p_project_status: "OPEN" })).error?.message, code);
@@ -156,6 +181,17 @@ try {
       assert.ok((await edit(owner, p.id, { p_project_status: "OPEN" })).error, "Edit must not reopen a finalized project");
       data(await status(owner, p.id, value), "Repeat finalization safely");
       assert.equal((await applicants[0].client.rpc("submit_application", { p_project_position_id: p.positionId })).error?.message, "PROJECT_NOT_OPEN");
+    });
+  }
+  for (const value of ["COMPLETED", "CANCELLED"]) {
+    await test(`${value} projects are read-only through update_project and the content trigger`, async () => {
+      const p = await project();
+      data(await status(owner, p.id, value), "Finalize synthetic project");
+      const before = await readProject(p.id);
+      assert.equal((await edit(owner, p.id, { p_title: "Edit after finish" })).error?.message, "PROJECT_FINAL");
+      assert.equal((await edit(owner, p.id, { p_project_status: value, p_max_members: before.max_members + 1 })).error?.message, "PROJECT_FINAL");
+      assert.match(psql(`update public.projects set title = 'DB edit after finish' where project_id = '${p.id}'`).error ?? "", /PROJECT_FINAL/);
+      assert.equal((await readProject(p.id)).title, before.title);
     });
   }
   assert.equal(failures.length, 0, `${failures.length} lifecycle check(s) failed.`);
