@@ -5,11 +5,13 @@ import { requireProfile } from "@/lib/auth";
 import { bangkokToday } from "@/lib/dates";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation";
-import { editProject } from "./actions";
+import { editBack, parseOrigin } from "@/lib/project-origin";
+import { editProjectFrom } from "./actions";
 
-export default async function EditProjectPage({ params }: PageProps<"/projects/[id]/edit">) {
+export default async function EditProjectPage({ params, searchParams }: PageProps<"/projects/[id]/edit">) {
   const { user_id: userId } = await requireProfile();
   const { id } = await params;
+  const { from } = await searchParams;
   if (!isUuid(id)) notFound();
 
   const supabase = await createClient();
@@ -59,7 +61,8 @@ export default async function EditProjectPage({ params }: PageProps<"/projects/[
       locked: applied.has(row.project_position_id ?? ""),
     })),
   };
-  const backHref = `/projects/${id}`;
+  const origin = parseOrigin(typeof from === "string" ? from : null);
+  const back = editBack(id, origin);
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">
@@ -68,8 +71,8 @@ export default async function EditProjectPage({ params }: PageProps<"/projects/[
         heading={
           <div className="flex flex-col gap-1">
             <div>
-              <ButtonLink variant="ghost" className="-ml-4" href={backHref}>
-                ← Back to project
+              <ButtonLink variant="ghost" className="-ml-4" href={back.href}>
+                {back.label}
               </ButtonLink>
             </div>
             <p className="text-sm font-semibold uppercase tracking-wide text-primary">Edit</p>
@@ -77,10 +80,10 @@ export default async function EditProjectPage({ params }: PageProps<"/projects/[
             <p className="mt-2 text-gray-text">Update your project details and the people you need.</p>
           </div>
         }
-        action={editProject.bind(null, id)}
+        action={editProjectFrom.bind(null, id, origin)}
         initial={initial}
         today={bangkokToday()}
-        backHref={backHref}
+        backHref={back.href}
         types={(types.data ?? []).map((t) => ({ id: t.project_type_id, name: t.type_name }))}
         positions={(positions.data ?? []).map((p) => ({ id: p.position_id, name: p.position_name }))}
         skills={(skills.data ?? []).map((s) => ({ id: s.skill_id, name: s.skill_name }))}

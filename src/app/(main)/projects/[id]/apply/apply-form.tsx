@@ -7,17 +7,18 @@ import { Field, FormError, Select, Textarea } from "@/components/ui/field";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { submitApplication } from "./actions";
 
-export function ApplyForm({ projectId, positions, userSkillIds }: {
+export function ApplyForm({ projectId, positions, userSkillIds, backHref = `/projects/${projectId}` }: {
   projectId: string;
   positions: { id: string; name: string; skills: { id: string; name: string }[] | null }[];
   userSkillIds: string[] | null;
+  backHref?: string;
 }) {
   const [error, action, pending] = useActionState(submitApplication.bind(null, projectId), null);
   const [positionId, setPositionId] = useState("");
   const [message, setMessage] = useState("");
   const { dialog: leaveDialog } = useLeaveGuard({
     dirty: Boolean(positionId || message),
-    href: `/projects/${projectId}`,
+    href: backHref,
     title: "Discard your application?",
     description: "Your position selection and introduction won't be saved.",
   });
@@ -84,7 +85,7 @@ export function ApplyForm({ projectId, positions, userSkillIds }: {
       </Field>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>{pending ? "Submitting..." : "Submit application"}</Button>
-        <ButtonLink variant="ghost" href={`/projects/${projectId}`}>Back to Project</ButtonLink>
+        <ButtonLink variant="ghost" href={backHref}>Back to Project</ButtonLink>
       </div>
     </form>
   );

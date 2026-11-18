@@ -6,20 +6,24 @@ import { EmptyState, LoadingState } from "@/components/ui/state";
 import { applicationDateFormat } from "@/lib/application-display";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { ProjectStatusBadge } from "@/components/projects/status-badge";
 import { getProjectRecruitment, isOpenPosition } from "@/lib/project-display";
+import { backTarget, parseOrigin } from "@/lib/project-origin";
 import { loadApplicationProject } from "./application-project";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { fullName } from "@/lib/format";
 import { ProjectMembers } from "./project-members";
 
-export default async function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ProjectDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string }> }) {
   const userId = await requireUser();
   const { id } = await params;
+  const { from } = await searchParams;
   const data = await loadApplicationProject(id);
   if (!data) return <Card role="alert">Could not load this project. Refresh this page to try again.</Card>;
 
   const { project, positions } = data;
   const isOwner = project.created_by === userId;
+  const back = backTarget(id, parseOrigin(from), isOwner);
   const supabase = await createClient();
   const [preferredSkills, myApplications, owner] = await Promise.all([
     supabase.from("project_positions")
@@ -39,13 +43,13 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
   ]));
   const active = myApplications?.data?.find(({ application_status }) => application_status === "PENDING" || application_status === "ACCEPTED");
   const rejectedPositions = new Set(myApplications?.data?.filter(({ application_status }) => application_status === "REJECTED").map(({ project_position_id }) => project_position_id));
-  const { isAccepting, openPositions, allFilled, recruiting, label: statusLabel } = getProjectRecruitment(project, positions);
+  const { isAccepting, openPositions, allFilled, label: statusLabel, kind } = getProjectRecruitment(project, positions);
   const canApply = isAccepting && !isOwner && !active && !myApplications?.error
     && openPositions.some((position) => position.project_position_id && !rejectedPositions.has(position.project_position_id));
 
   return (
     <section className="flex flex-col gap-8">
-      <div><ButtonLink variant="ghost" className="-ml-4" href="/my-projects">← My Projects</ButtonLink></div>
+      <div><ButtonLink variant="ghost" className="-ml-4" href={back.href}>{back.label}</ButtonLink></div>
       <ProjectCover
         imageUrl={project.image_url}
         ownerName={fullName(owner?.data)}
@@ -56,7 +60,7 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         <div className="min-w-0 flex-1 basis-96">
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <Badge>{project.type_name ?? "Project"}</Badge>
-            <Badge tone={recruiting ? "success" : "neutral"}>{statusLabel}</Badge>
+            <ProjectStatusBadge kind={kind} label={statusLabel} />
           </div>
           <h1 className="wrap-break-word text-3xl font-bold tracking-tight md:text-4xl">{project.title}</h1>
           {isOwner && <p className="mt-3 text-sm text-gray-text">You own this project.</p>}
@@ -66,15 +70,17 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
         </div>
         <div className="flex w-full flex-col items-start gap-2 sm:w-auto sm:max-w-64">
           {isOwner ? <>
-            <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage applications <span aria-hidden="true">↗</span></ButtonLink>
-            <p className="text-xs leading-5 text-gray-text">Review applicants and build your team.</p>
-            <ButtonLink variant="outline" href={`/projects/${id}/edit`}>Edit project</ButtonLink>
+            {back.origin !== "manage" && <>
+              <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project <span aria-hidden="true">↗</span></ButtonLink>
+              <p className="text-xs leading-5 text-gray-text">Review applicants and build your team.</p>
+            </>}
+            <ButtonLink variant={back.origin === "manage" ? "secondary" : "outline"} href={`/projects/${id}/edit?from=${back.origin}`}>Edit project</ButtonLink>
           </> : active?.application_status === "ACCEPTED" ? (
-            <ButtonLink variant="outline" href="/my-projects">View My Projects</ButtonLink>
+            back.origin !== "my-projects" && <ButtonLink variant="outline" href="/my-projects">View My Projects</ButtonLink>
           ) : active?.application_status === "PENDING" ? (
-            <ButtonLink variant="outline" href="/applications">View applications</ButtonLink>
+            back.origin !== "applications" && <ButtonLink variant="outline" href="/applications">View applications</ButtonLink>
           ) : canApply ? <>
-            <ButtonLink variant="secondary" href={`/projects/${id}/apply`}>Apply for a position <span aria-hidden="true">↗</span></ButtonLink>
+            <ButtonLink variant="secondary" href={`/projects/${id}/apply?from=${back.origin}`}>Apply for a position <span aria-hidden="true">↗</span></ButtonLink>
             <p className="text-xs leading-5 text-gray-text">One active application per project.</p>
           </> : null}
         </div>

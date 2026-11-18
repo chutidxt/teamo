@@ -12,6 +12,7 @@ export function ConfirmModal({
   confirmLabel,
   cancelLabel = "Keep editing",
   icon,
+  confirmVariant,
   busy = false,
   onConfirm,
   onCancel,
@@ -22,6 +23,7 @@ export function ConfirmModal({
   confirmLabel: string;
   cancelLabel?: string;
   icon?: ReactNode;
+  confirmVariant?: "primary" | "secondary";
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
@@ -86,7 +88,7 @@ export function ConfirmModal({
           </p>
         </div>
         <div className="flex w-full flex-col gap-2">
-          <Button type="button" variant={tone === "danger" ? "danger" : "primary"} onClick={onConfirm} disabled={busy}>
+          <Button type="button" variant={tone === "danger" ? "danger" : confirmVariant ?? "primary"} onClick={onConfirm} disabled={busy}>
             {confirmLabel}
           </Button>
           <Button ref={cancelRef} type="button" variant="outline" onClick={onCancel} disabled={busy}>

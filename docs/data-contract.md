@@ -96,6 +96,10 @@
 | `p_description`, `p_deadline`, `p_image_url` | | `p_deadline` ต้องไม่ใช่วันที่ผ่านมาแล้ว |
 | `p_event_name`, `p_event_description`, `p_organizer`, `p_event_date`, `p_event_location`, `p_prize`, `p_event_url` | | |
 
+### `set_project_status(p_project_id, p_status)` → คืน `void`
+
+เฉพาะเจ้าของ (ไม่ใช่เจ้าของ → `NOT_FOUND`) เปลี่ยน `project_status` เป็น `OPEN`, `CLOSED`, `COMPLETED` หรือ `CANCELLED` ค่าอื่น → `VALIDATION_ERROR` โปรเจกต์ที่เป็น `COMPLETED`/`CANCELLED` แล้วเปลี่ยนสถานะไม่ได้ (`PROJECT_FINAL`) การเปิดรับ (`OPEN`) ต้องไม่เลย `deadline` (`DEADLINE_PASSED`) ไม่เลย `event_date` (`EVENT_PASSED`) และยังมีตำแหน่งว่าง (`POSITIONS_FULL`) ตรงกับสวิตช์ “Accepting applications” ในหน้าแก้ไข เมื่อเปลี่ยนเป็น `COMPLETED`/`CANCELLED` ใบสมัคร `PENDING` ทั้งหมดถูก `REJECTED` ใน transaction เดียวกัน พร้อม `rejection_feedback` เป็น “This project was completed.” หรือ “This project was cancelled.” หน้า Manage Project (`/projects/[id]/manage`) เรียกใช้ฟังก์ชันนี้
+
 ### `update_project` → คืน `void`
 
 เฉพาะเจ้าของ (ไม่ใช่เจ้าของหรือไม่พบ id → `NOT_FOUND`) แก้โปรเจกต์และตำแหน่งใน transaction เดียว ทุกคอลัมน์ถูกแทนที่ด้วยพารามิเตอร์ (ส่ง `null` เพื่อล้างฟิลด์ไม่บังคับ)
@@ -134,6 +138,9 @@
 | `POSITION_NOT_OPEN` | ตำแหน่งปิดรับ | This position is closed. |
 | `POSITION_FULL` | ตำแหน่งเต็ม | This position is full. |
 | `DEADLINE_PASSED` | เลย deadline | The application deadline has passed. |
+| `EVENT_PASSED` | เลย `event_date` (ใช้กับการเปิดรับใน `set_project_status`) | The event date has passed. Pick a new one in Edit project to reopen applications. |
+| `POSITIONS_FULL` | ทุกตำแหน่งรับครบแล้ว (ใช้กับการเปิดรับใน `set_project_status`) | All positions are filled. Add openings in Edit project to reopen applications. |
+| `PROJECT_FINAL` | โปรเจกต์จบแล้ว (`COMPLETED`/`CANCELLED`) เปลี่ยนสถานะไม่ได้ | This project has ended, so its status can't be changed. |
 | `ACTIVE_APPLICATION_EXISTS` | มีใบสมัครที่ยังดำเนินอยู่ในโปรเจกต์นี้ | You already have an active application for this project. |
 | `PREVIOUSLY_REJECTED` | เคยถูกปฏิเสธตำแหน่งนี้ | Try another position in this project. |
 | `APPLICATION_NOT_PENDING` | ใบสมัครไม่ได้อยู่ในสถานะรอ | This application has already been processed. |

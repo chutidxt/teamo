@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CodeIcon, DocumentIcon, FlameIcon, LightbulbIcon, TrophyIcon, UsersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { ProjectCover } from "./project-cover";
+import { projectHref } from "@/lib/project-origin";
 
 export type ProjectCardData = {
   id: string;
@@ -124,7 +125,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
       )}
 
       <Link
-        href={`/projects/${project.id}`}
+        href={projectHref(project.id, "explore")}
         aria-label={`View project: ${project.title}`}
         className={cn(
           "mt-auto inline-flex min-h-11 items-center justify-center rounded-lg border bg-pure-white px-4 text-sm font-semibold transition-colors hover:border-primary hover:bg-soft-peach hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
@@ -163,8 +164,18 @@ function TagGroup({ label, items, tone }: { label: string; items: string[]; tone
   );
 }
 
-export function TypeTag({ name }: { name: string }) {
+// The bold tag is for places where applicants compare projects (Explore). `quiet` is for owner-only pages,
+// where the owner already knows the type and the project status should read first.
+export function TypeTag({ name, quiet = false }: { name: string; quiet?: boolean }) {
   const Icon = TYPE_ICONS[name.trim().toLowerCase()];
+  if (quiet) {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-bg px-3 py-1 text-xs text-slate">
+        {Icon && <Icon className="size-3.5" />}
+        {name}
+      </span>
+    );
+  }
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-primary bg-soft-peach px-3 py-1 text-[0.8125rem] font-bold text-navy">
       {Icon && <Icon className="size-4 text-primary" />}

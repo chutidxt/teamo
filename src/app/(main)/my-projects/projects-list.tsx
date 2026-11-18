@@ -1,16 +1,18 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Badge } from "@/components/ui/badge";
+import { ProjectStatusBadge } from "@/components/projects/status-badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { PageHeader } from "@/components/ui/page-header";
+import type { ProjectStatusKind } from "@/lib/project-display";
+import { projectHref } from "@/lib/project-origin";
 
 type Project = {
   id: string; title: string; position: string; owned: boolean; type: string;
-  members: number; capacity: number | null; status: string; recruiting: boolean;
+  members: number; capacity: number | null; status: string; recruiting: boolean; kind: ProjectStatusKind;
 };
 const filters = [
   { value: "all", label: "All projects" },
@@ -49,11 +51,11 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
                   <h2 className="wrap-break-word text-lg font-semibold leading-7">{project.title}</h2>
                   <p className="mt-1 wrap-break-word text-sm leading-6 text-gray-text">Position: {project.position}</p>
                   <p className="mt-2 wrap-break-word text-xs leading-5 text-gray-text">{project.owned ? "Owner" : "Member"} · {project.type} · {project.capacity !== null ? `${project.members}/${project.capacity} members` : `${project.members} ${project.members === 1 ? "member" : "members"}`}</p>
-                  <div className="mt-3"><Badge tone={project.recruiting ? "success" : "neutral"}>{project.status}</Badge></div>
+                  <div className="mt-3"><ProjectStatusBadge kind={project.kind} label={project.status} /></div>
                 </div>
                 <div className="col-span-2 grid w-full gap-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap sm:justify-end lg:w-88 lg:shrink-0">
-                  {project.owned && <ButtonLink variant="secondary" className="min-h-12" href={`/projects/${project.id}/manage`}>Manage applications<span aria-hidden="true">→</span><span className="sr-only"> for {project.title}</span></ButtonLink>}
-                  <ButtonLink variant="outline" className="min-h-12" href={`/projects/${project.id}`}>View Details<span className="sr-only"> for {project.title}</span></ButtonLink>
+                  {project.owned && <ButtonLink variant="secondary" className="min-h-12" href={`/projects/${project.id}/manage`}>Manage project<span aria-hidden="true">→</span><span className="sr-only"> for {project.title}</span></ButtonLink>}
+                  <ButtonLink variant="outline" className="min-h-12" href={projectHref(project.id, "my-projects")}>View Details<span className="sr-only"> for {project.title}</span></ButtonLink>
                 </div>
               </li>
             );

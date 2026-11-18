@@ -66,6 +66,7 @@ function harness(path, name, mocks, form, realGuard = false) {
       startTransition: (fn) => fn(), useState,
       useRef: (value) => useState(() => ({ current: value }))[0],
       useId: () => 'test-id',
+      useCallback: (fn) => fn,
       useEffect: (fn) => effects.push(fn),
       useActionState: (fn, initial) => {
         const [state, setState] = useState(initial);
@@ -293,26 +294,34 @@ test('profile detects reverted fields and image changes, keeps failed edits and 
 test('applicant feedback survives filtering and only pending drafts keep the page guarded', () => {
   const h = harness('../src/app/(main)/projects/[id]/manage/applicant-board.tsx', 'ApplicantBoard', {
     '@/components/ui/state': { EmptyState: 'empty-state' },
-    '@/components/ui/filter-tabs': { FilterTabs: 'filter-tabs' },
-    '@/components/ui/initials-avatar': { InitialsAvatar: 'avatar' },
+    '@/lib/cn': { cn: (...classes) => classes.join(' ') },
     '@/lib/application-display': { applicationStatusLabels: { PENDING: 'Pending', REJECTED: 'Rejected' } },
-    './decision-form': { DecisionForm: 'decision-form' },
+    './applicant-row': { ApplicantRow: 'applicant-row', ReviewedRow: 'reviewed-row' },
+    './applicant-profile-panel': { ApplicantProfilePanel: 'profile-panel' },
   });
   const application = { id: 'applicant', status: 'PENDING', positionId: 'position' };
-  const props = { projectId: 'project', positions: [], applications: [application], canDecide: true };
+  const props = { projectId: 'project', positions: [{ id: 'position', name: 'Position', required: 2, accepted: 0, skills: [] }], applications: [application], canDecide: true };
   let tree = h.render(props);
-  const row = () => tree.props.children.find((child) => child?.type === 'ul').props.children[0];
-  const filter = () => tree.props.children.find((child) => child?.type === 'filter-tabs');
+  const find = (node, predicate) => {
+    if (!node) return undefined;
+    if (Array.isArray(node)) return node.map((child) => find(child, predicate)).find(Boolean);
+    return predicate(node) ? node : find(node.props?.children, predicate);
+  };
+  const row = () => find(tree, (node) => node.type === 'applicant-row');
+  const filter = (status) => find(tree, (node) => node.type === 'button' && node.key === status);
   assert.equal(h.guard.options.dirty, false);
   row().props.onReasonChange('Please build more experience.');
   tree = h.render(props);
   assert.equal(h.guard.options.dirty, true);
-  filter().props.onChange('REJECTED');
+  filter('REJECTED').props.onClick();
   tree = h.render(props);
   assert.equal(h.guard.options.dirty, true);
-  filter().props.onChange('All');
+  filter('ALL').props.onClick();
   tree = h.render(props);
   assert.equal(row().props.reason, 'Please build more experience.');
+  row().props.onOpen(application.id, { isConnected: false });
+  tree = h.render(props);
+  assert.equal(find(tree, (node) => node.type === 'profile-panel').props.reason, 'Please build more experience.');
   h.render({ ...props, applications: [{ ...application, status: 'REJECTED' }] });
   assert.equal(h.guard.options.dirty, false);
 });
