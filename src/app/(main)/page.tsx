@@ -126,7 +126,7 @@ export default async function HomePage() {
                 ? `No open project needs ${mySkillNames.join(", ")} right now, so here are the ones closing first.`
                 : `Based on ${mySkillNames.join(", ")}`}{" "}
               ·{" "}
-              <Link href="/account/edit" className="font-semibold text-primary hover:text-navy">
+              <Link href="/account"className="font-semibold text-primary hover:text-navy">
                 Edit skills
               </Link>
             </p>
