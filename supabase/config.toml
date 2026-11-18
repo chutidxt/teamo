@@ -41,7 +41,7 @@ port = 55324
 enabled = true
 site_url = "http://localhost:3000"
 additional_redirect_urls = ["http://localhost:3000/**"]
-# D-001: email/password, signup open (email domain is checked in the sign-up form)
+# D-001: email/password, signup open (email domain is enforced by the database Auth hook)
 enable_signup = true
 enable_anonymous_sign_ins = false
 minimum_password_length = 8
@@ -68,3 +68,23 @@ enabled = false
 
 [analytics]
 enabled = false
+
+# Auth templates use a POST confirmation step so link scanners cannot consume tokens.
+[auth.email.template.confirmation]
+subject = "Confirm your Teamo email"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Reset your Teamo password"
+content_path = "./supabase/templates/recovery.html"
+
+# To test delivery to Outlook, enable this block ONLY in your private local config.
+# Keep credentials in the shell environment; never commit API keys.
+# [auth.email.smtp]
+# enabled = true
+# host = "smtp.resend.com"
+# port = 465
+# user = "resend"
+# pass = "env(RESEND_API_KEY)"
+# admin_email = "noreply@YOUR_VERIFIED_DOMAIN"
+# sender_name = "Teamo"

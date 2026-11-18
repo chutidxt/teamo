@@ -43,11 +43,12 @@ export function SignUpForm() {
   if (state.sentTo) {
     return (
       <Card className="flex flex-col gap-2">
-        <p className="font-semibold">Check your email to confirm your account</p>
+        <p className="font-semibold" role="status">Check your email to confirm your account</p>
         <p className="text-sm text-gray-text">
-          We sent a confirmation link to <strong>{state.sentTo}</strong>. (In local development, open the email at
-          http://127.0.0.1:55324)
+          If this address can be registered, a confirmation link will be sent to <strong>{state.sentTo}</strong>. Check your inbox and junk folder.
         </p>
+        <Link href="/verify-email" className="text-sm underline">Resend confirmation email</Link>
+        <Link href="/login" className="text-sm underline">Back to log in</Link>
       </Card>
     );
   }
@@ -65,7 +66,7 @@ export function SignUpForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form action={action} onSubmit={handleSubmit} className="flex flex-col gap-4">
       <FormError message={state.error} />
       <Field label="Email" htmlFor="email" required hint="Use your KMUTT student email.">
         <Input
