@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/state";
 import { applicationStatusLabels } from "@/lib/application-display";
@@ -70,7 +71,7 @@ export function ApplicantBoard({ projectId, applications, positions, canDecide }
 
   return (
     <div className="flex flex-col gap-4">
-      {leaveDialog}
+      {leaveDialog && createPortal(leaveDialog, document.body)}
       <div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <div role="group" aria-label="Filter applicants by status" aria-describedby={showHint ? "status-hint" : undefined} className="flex flex-nowrap gap-1.5 sm:gap-2.5">

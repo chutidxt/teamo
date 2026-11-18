@@ -413,6 +413,22 @@ try {
     await dialog.waitFor({ state: "detached" });
   });
 
+  await scenario("unsent feedback survives tabs and its leave warning stays visible outside the hidden applicants panel", async () => {
+    const dan = card(page, "dan Test");
+    await dan.getByRole("button", { name: "Reject", exact: true }).click();
+    await dan.getByLabel(/Reason for rejecting/).fill("Unsent feedback draft");
+    await page.locator("#tab-team").click();
+    await page.getByRole("link", { name: "View project", exact: true }).click();
+    const warning = page.getByRole("alertdialog", { name: "Discard your feedback?" });
+    await warning.waitFor({ state: "visible" });
+    await warning.getByRole("button", { name: "Keep editing" }).click();
+    assert.ok(page.url().includes("/manage"));
+    await page.locator("#tab-applicants").click();
+    assert.equal(await dan.getByLabel(/Reason for rejecting/).inputValue(), "Unsent feedback draft");
+    await dan.getByLabel(/Reason for rejecting/).fill("");
+    await dan.getByRole("button", { name: "Go back" }).click();
+  });
+
   await scenario("accepting fills the position: Full badge, one notice, no Accept for others", async () => {
     const ann_ = card(page, "ann Test");
     await ann_.getByRole("button", { name: "Accept", exact: true }).click();
