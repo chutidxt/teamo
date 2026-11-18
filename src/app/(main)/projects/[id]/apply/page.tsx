@@ -2,10 +2,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { isOpenPosition } from "@/lib/project-display";
+import { createClient } from "@/lib/supabase/server";
 import { loadApplicationProject } from "../application-project";
 import { ApplyForm } from "./apply-form";
 
-export default async function ApplyPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ApplyPage({ params }: PageProps<"/projects/[id]/apply">) {
   const userId = await requireUser();
   const { id } = await params;
   const data = await loadApplicationProject(id);
@@ -23,6 +24,23 @@ export default async function ApplyPage({ params }: { params: Promise<{ id: stri
       ? "This project has no positions accepting applications."
       : null;
 
+  const supabase = await createClient();
+  const [recommendedSkills, userSkills] = unavailable ? [null, null] : await Promise.all([
+    supabase.from("project_positions")
+      .select("project_position_id, project_position_skills(skill_id, skills(skill_name))")
+      .eq("project_id", id),
+    supabase.from("user_skills").select("skill_id").eq("user_id", userId),
+  ]);
+  const skillsByPosition = new Map(recommendedSkills?.data?.map((position) => [
+    position.project_position_id,
+    position.project_position_skills.map(({ skill_id, skills }) => ({ id: skill_id, name: skills.skill_name }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+  ]));
+  const formPositions = options.map((position) => ({
+    ...position,
+    skills: recommendedSkills?.error ? null : skillsByPosition.get(position.id) ?? [],
+  }));
+
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <header className="flex flex-col gap-2">
@@ -35,7 +53,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ id: stri
             <p>{unavailable}</p>
             <ButtonLink variant="ghost" href={`/projects/${id}`}>Back to Project</ButtonLink>
           </div>
-        ) : <ApplyForm projectId={id} positions={options} />}
+        ) : <ApplyForm projectId={id} positions={formPositions} userSkillIds={userSkills?.error ? null : userSkills?.data?.map(({ skill_id }) => skill_id) ?? []} />}
       </Card>
     </section>
   );

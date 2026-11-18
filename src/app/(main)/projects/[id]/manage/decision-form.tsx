@@ -7,7 +7,10 @@ import { decideApplication } from "./actions";
 
 type Decision = "ACCEPTED" | "REJECTED";
 
-export function DecisionForm({ projectId, applicationId, hasSeat }: { projectId: string; applicationId: string; hasSeat: boolean }) {
+export function DecisionForm({ projectId, applicationId, hasSeat, reason, onReasonChange }: {
+  projectId: string; applicationId: string; hasSeat: boolean;
+  reason: string; onReasonChange: (reason: string) => void;
+}) {
   const [decision, setDecision] = useState<Decision | null>(null);
   const reasonId = useId();
   const acceptButton = useRef<HTMLButtonElement>(null);
@@ -36,6 +39,8 @@ export function DecisionForm({ projectId, applicationId, hasSeat }: { projectId:
       applicationId={applicationId}
       decision={decision}
       reasonId={reasonId}
+      reason={reason}
+      onReasonChange={onReasonChange}
       onBack={() => {
         lastDecision.current = decision;
         setDecision(null);
@@ -44,14 +49,20 @@ export function DecisionForm({ projectId, applicationId, hasSeat }: { projectId:
   );
 }
 
-function ConfirmDecision({ projectId, applicationId, decision, reasonId, onBack }: {
+function ConfirmDecision({ projectId, applicationId, decision, reasonId, reason, onReasonChange, onBack }: {
   projectId: string;
   applicationId: string;
   decision: Decision;
   reasonId: string;
+  reason: string;
+  onReasonChange: (reason: string) => void;
   onBack: () => void;
 }) {
-  const [error, action, pending] = useActionState(decideApplication.bind(null, projectId, applicationId), null);
+  const [error, action, pending] = useActionState(async (previous: string | null, data: FormData) => {
+    const result = await decideApplication(projectId, applicationId, previous, data);
+    if (!result) onReasonChange("");
+    return result;
+  }, null);
   const accepting = decision === "ACCEPTED";
   const reasonInput = useRef<HTMLTextAreaElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
@@ -76,7 +87,7 @@ function ConfirmDecision({ projectId, applicationId, decision, reasonId, onBack 
       <p className="text-sm text-gray-text">{accepting ? "This will fill one seat in this position. This decision cannot be undone here." : "The applicant will see your feedback in My Applications. This decision cannot be undone here."}</p>
       {!accepting && (
         <Field label="Rejection feedback (required)" htmlFor={reasonId}>
-          <Textarea ref={reasonInput} id={reasonId} name="reason" required autoFocus disabled={pending} />
+          <Textarea ref={reasonInput} id={reasonId} name="reason" required autoFocus disabled={pending} value={reason} onChange={(event) => onReasonChange(event.currentTarget.value)} />
         </Field>
       )}
       <FormError message={error ?? undefined} />

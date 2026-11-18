@@ -14,7 +14,7 @@ export async function logIn(_prev: FormState, formData: FormData): Promise<FormS
 
   if (error) {
     if (error.code === "email_not_confirmed") return { error: "Confirm your email first. Check your inbox for the link." };
-    return { error: "Incorrect email or password." };
+    return { error: "Incorrect email or password. Please check your details and try again." };
   }
   redirect("/");
 }

@@ -1,51 +1,47 @@
 "use client";
 
-import { useActionState, useId, useRef, useState } from "react";
+import { startTransition, useActionState, useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { FormError } from "@/components/ui/field";
 import { cancelApplication } from "./actions";
 
 export function CancelApplication({ applicationId }: { applicationId: string }) {
   const [confirming, setConfirming] = useState(false);
-  const [error, action, pending] = useActionState(cancelApplication.bind(null, applicationId), null);
-  const panelId = useId();
-  const trigger = useRef<HTMLButtonElement>(null);
+  const [error, action, pending] = useActionState(async (previousError: string | null) => {
+    const result = await cancelApplication(applicationId, previousError);
+    setConfirming(false);
+    return result;
+  }, null);
+  const closeModal = useCallback(() => {
+    if (!pending) setConfirming(false);
+  }, [pending]);
 
   return (
     <div>
       <Button
-        ref={trigger}
         type="button"
         variant="outline"
-        aria-expanded={confirming}
-        aria-controls={panelId}
+        aria-haspopup="dialog"
         disabled={pending}
-        onClick={() => setConfirming(!confirming)}
+        onClick={() => setConfirming(true)}
       >
         Cancel application
       </Button>
-      <div id={panelId} hidden={!confirming}>
-        <form action={action} className="mt-3 flex flex-col gap-3 rounded-lg bg-gray-bg p-4">
-          <p className="text-sm">Withdraw this application? It will remain in your history.</p>
-          <FormError message={error ?? undefined} />
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={pending}
-              onClick={() => {
-                setConfirming(false);
-                trigger.current?.focus();
-              }}
-            >
-              Keep application
-            </Button>
-            <Button type="submit" variant="secondary" disabled={pending}>
-              {pending ? "Cancelling..." : "Confirm cancellation"}
-            </Button>
-          </div>
-        </form>
-      </div>
+      <FormError message={error ?? undefined} />
+      {confirming && (
+        <ConfirmModal
+          title="Cancel application?"
+          description="This will withdraw your application. It will remain in your history."
+          confirmLabel={pending ? "Cancelling..." : "Confirm cancellation"}
+          cancelLabel="Keep application"
+          busy={pending}
+          onCancel={closeModal}
+          onConfirm={() => {
+            if (!pending) startTransition(() => action());
+          }}
+        />
+      )}
     </div>
   );
 }

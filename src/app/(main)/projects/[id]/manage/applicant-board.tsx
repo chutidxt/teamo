@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/ui/state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { applicationDateFormat, applicationStatusLabels } from "@/lib/application-display";
+import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { DecisionForm } from "./decision-form";
 
 type Applicant = {
@@ -24,6 +25,13 @@ export function ApplicantBoard({ projectId, applications, positions, canDecide }
   const [status, setStatus] = useState("All");
   const [positionId, setPositionId] = useState("All");
   const [notice, setNotice] = useState("");
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const { dialog: leaveDialog } = useLeaveGuard({
+    dirty: applications.some((applicant) => applicant.status === "PENDING" && Boolean(drafts[applicant.id])),
+    href: `/projects/${projectId}`,
+    title: "Discard your feedback?",
+    description: "Your unsent feedback won't be saved.",
+  });
   const positionInput = useId();
   const positionSelect = useRef<HTMLSelectElement>(null);
   const activeFilter = useRef<HTMLButtonElement>(null);
@@ -43,6 +51,7 @@ export function ApplicantBoard({ projectId, applications, positions, canDecide }
 
   return (
     <div className="flex flex-col gap-5">
+      {leaveDialog}
       <div className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-4">
         <p className="text-sm"><strong>{pending}</strong> awaiting a decision <span className="mx-2 text-border" aria-hidden="true">/</span><span className="text-gray-text">{applications.length} total applications</span></p>
         <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
@@ -70,6 +79,8 @@ export function ApplicantBoard({ projectId, applications, positions, canDecide }
       ) : (
         <ul className="grid gap-3">{visible.map((applicant) => (
           <ApplicantRow key={applicant.id} applicant={applicant} projectId={projectId} canDecide={canDecide}
+            reason={drafts[applicant.id] ?? ""}
+            onReasonChange={(reason) => setDrafts((current) => ({ ...current, [applicant.id]: reason }))}
             position={positions.find((position) => position.project_position_id === applicant.positionId)} />
         ))}</ul>
       )}
@@ -77,8 +88,9 @@ export function ApplicantBoard({ projectId, applications, positions, canDecide }
   );
 }
 
-function ApplicantRow({ applicant, position, projectId, canDecide }: {
+function ApplicantRow({ applicant, position, projectId, canDecide, reason, onReasonChange }: {
   applicant: Applicant; position?: Position; projectId: string; canDecide: boolean;
+  reason: string; onReasonChange: (reason: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const panelId = useId();
@@ -127,7 +139,7 @@ function ApplicantRow({ applicant, position, projectId, canDecide }: {
           {applicant.status === "PENDING" && canDecide ? (
             <div className="flex flex-col gap-3">
               <p className="text-sm text-gray-text">{remaining} {remaining === 1 ? "seat" : "seats"} remaining for this position.</p>
-              <DecisionForm projectId={projectId} applicationId={applicant.id} hasSeat={remaining > 0} />
+              <DecisionForm projectId={projectId} applicationId={applicant.id} hasSeat={remaining > 0} reason={reason} onReasonChange={onReasonChange} />
             </div>
           ) : <p className="text-sm text-gray-text">{applicant.status === "ACCEPTED" ? "This applicant is now on your team." : applicant.status === "REJECTED" ? "Your feedback is visible to this applicant in My Applications." : applicant.status === "CANCELLED" ? "The applicant withdrew this application." : "Decisions are closed for this project."}
             {applicant.acceptedAt && <> Accepted <time dateTime={applicant.acceptedAt}>{applicationDateFormat.format(new Date(applicant.acceptedAt))}</time>.</>}
