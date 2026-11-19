@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Field, FormError, Input, Select, Textarea } from "@/components/ui/field";
+import { Field, FormError, Input, Textarea } from "@/components/ui/field";
+import { ListSelect } from "@/components/ui/list-select";
 import { Combobox } from "@/components/ui/combobox";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { CLOSED_TEXT, recruitingHints } from "@/lib/project-display";
@@ -322,22 +323,16 @@ export function ProjectForm({
               <Input id="title" name="title" defaultValue={initial.title} maxLength={150} placeholder="e.g. Smart Campus Challenge" {...invalid("title")} />
             </Field>
             <Field label="Project type" htmlFor="project_type_id" mark="required" error={errors.project_type_id}>
-              <Select
+              <ListSelect
                 id="project_type_id"
                 name="project_type_id"
+                className="min-h-12 rounded-xl"
+                placeholder="Choose a type"
                 value={typeId}
-                onChange={(event) => chooseType(event.target.value)}
+                onValueChange={chooseType}
+                options={types.map((type) => ({ value: type.id, label: type.name }))}
                 {...invalid("project_type_id")}
-              >
-                <option value="" disabled>
-                  Choose a type
-                </option>
-                {types.map((type) => (
-                  <option key={type.id} value={type.id}>
-                    {type.name}
-                  </option>
-                ))}
-              </Select>
+              />
             </Field>
             <Field label="Description" htmlFor="description" mark="required" error={errors.description}>
               <Textarea

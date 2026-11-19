@@ -79,7 +79,8 @@ function harness(path, name, mocks, form, realGuard = false) {
       return { requestLeave: () => options.onLeave?.(), dialog: null, releaseGuard: () => guard.releases++, rearmGuard: () => guard.rearms++ };
     } },
     '@/components/ui/button': { Button: 'button', ButtonLink: 'a' },
-    '@/components/ui/field': { Field: 'field', FormError: 'error', Input: 'input', Select: 'select', Textarea: 'textarea', describedById: (id) => id },
+    '@/components/ui/field': { Field: 'field', FormError: 'error', Input: 'input', Textarea: 'textarea', describedById: (id) => id },
+    '@/components/ui/list-select': { ListSelect: 'list-select' },
     '@/components/ui/password-input': { PasswordInput: 'input' },
     '@/components/ui/badge': { Badge: 'span' },
     'next/link': { default: 'a' },
@@ -225,7 +226,7 @@ test('application guards both position and introduction, including after failed 
   tree = h.render(props);
   assert.equal(h.guard.options.dirty, true);
   field('apply-message').props.onChange({ currentTarget: { value: '' } });
-  field('apply-position').props.onChange({ currentTarget: { value: 'position' } });
+  field('apply-position').props.onValueChange('position');
   h.render(props);
   assert.equal(h.guard.options.dirty, true);
   await h.submit(new FormData());

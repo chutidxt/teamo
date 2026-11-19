@@ -4,7 +4,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
-import { Field, Input, Select } from "@/components/ui/field";
+import { Field, Input } from "@/components/ui/field";
+import { ListSelect } from "@/components/ui/list-select";
 import { ChevronRightIcon, CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
@@ -31,10 +32,8 @@ type Props = {
 
 const clearControls = () => {
   const form = document.getElementById(FORM_ID) as HTMLFormElement | null;
-  form?.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input[type=search], select").forEach((el) => (el.value = ""));
+  form?.querySelectorAll<HTMLInputElement>("input[type=search]").forEach((el) => (el.value = ""));
   form?.querySelectorAll<HTMLInputElement>("input[type=checkbox]").forEach((el) => (el.checked = false));
-  const sort = document.getElementById("sort") as HTMLSelectElement | null;
-  if (sort) sort.value = "latest";
 };
 
 const submitForm = () => (document.getElementById(FORM_ID) as HTMLFormElement | null)?.requestSubmit();
@@ -149,7 +148,7 @@ export function ProjectFilters({ values, types, positions, skills, mySkillIds }:
         <ChevronRightIcon className={cn("size-5 text-gray-text transition-transform", open ? "-rotate-90" : "rotate-90")} />
       </Button>
 
-      <FilterSelect key={`type-${values.type}`} className={cn("md:col-span-2 lg:col-span-1", collapsed)} id="type" label="Project Type" all="All types" value={values.type} options={types} />
+      <FilterSelect className={cn("md:col-span-2 lg:col-span-1", collapsed)} id="type" label="Project Type" all="All types" value={values.type} options={types} />
       <FilterCombobox key={`position-${values.position}`} className={cn("md:col-span-2 lg:col-span-1", collapsed)} id="position" label="Position" all="All positions" value={values.position} options={positions} />
       <FilterCombobox
         key={`skill-${values.skill}`}
@@ -178,16 +177,30 @@ export function ProjectFilters({ values, types, positions, skills, mySkillIds }:
   );
 }
 
+const SORT_OPTIONS = [
+  { value: "latest", label: "Latest" },
+  { value: "deadline", label: "Deadline soon" },
+];
+
 export function SortSelect({ value }: { value: string }) {
+  const [current, setCurrent] = useState(value || "latest");
+  const mounted = useRef(false);
+  useEffect(() => setCurrent(value || "latest"), [value]);
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    submitForm();
+  }, [current]);
   return (
     <div className="flex items-center gap-2">
       <label htmlFor="sort" className="whitespace-nowrap text-sm font-bold">
         Sort:
       </label>
-      <Select id="sort" name="sort" form={FORM_ID} defaultValue={value || "latest"} onChange={submitForm} className="teamo-select-compact min-h-11 w-auto py-2">
-        <option value="latest">Latest</option>
-        <option value="deadline">Deadline soon</option>
-      </Select>
+      <div className="w-44">
+        <ListSelect id="sort" name="sort" form={FORM_ID} value={current} onValueChange={setCurrent} placeholder="Latest" options={SORT_OPTIONS} className="min-h-11 py-2" />
+      </div>
     </div>
   );
 }
@@ -208,38 +221,19 @@ function FilterSelect({
   options: Option[];
 }) {
   const [current, setCurrent] = useState(value);
+  const mounted = useRef(false);
+  useEffect(() => setCurrent(value), [value]);
   useEffect(() => {
-    const select = document.getElementById(id) as HTMLSelectElement | null;
-    if (!select || select.querySelector(":scope > button[data-selectedcontent]")) return;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.dataset.selectedcontent = "";
-    button.append(document.createElement("selectedcontent"));
-    select.prepend(button);
-    return () => button.remove();
-  }, [id]);
-  const selectedLabel = options.find((o) => o.value === current)?.label ?? all;
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    submitForm();
+  }, [current]);
   return (
     <div className={className}>
       <Field label={label} htmlFor={id}>
-        <Select
-          id={id}
-          name={id}
-          title={selectedLabel}
-          defaultValue={value}
-          onChange={(e) => {
-            setCurrent(e.target.value);
-            submitForm();
-          }}
-          className="min-h-11 py-2"
-        >
-          <option value="">{all}</option>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </Select>
+        <ListSelect id={id} name={id} allLabel={all} placeholder={all} value={current} onValueChange={setCurrent} options={options} className="min-h-11 py-2" />
       </Field>
     </div>
   );

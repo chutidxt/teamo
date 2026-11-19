@@ -38,6 +38,7 @@ test('skill comparison follows the selected position without restricting applica
     '@/components/ui/badge': load('../src/components/ui/badge.tsx', cn),
     '@/components/ui/field': load('../src/components/ui/field.tsx', cn),
     '@/components/ui/button': { Button: 'button', ButtonLink: 'a' },
+    '@/components/ui/list-select': { ListSelect: 'list-select' },
     '@/lib/use-leave-guard': { useLeaveGuard: () => ({ dialog: null }) },
     './actions': { submitApplication: () => {} },
   });
@@ -45,7 +46,7 @@ test('skill comparison follows the selected position without restricting applica
   const render = (ids) => renderToStaticMarkup(tree(ids));
   const choose = (value) => {
     const positionField = tree().props.children.find((child) => child?.props?.htmlFor === 'apply-position');
-    positionField.props.children.props.onChange({ currentTarget: { value } });
+    positionField.props.children.props.onValueChange(value);
   };
 
   assert.doesNotMatch(render(), /Recommended skills/);

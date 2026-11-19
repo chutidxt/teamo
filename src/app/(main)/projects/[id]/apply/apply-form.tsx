@@ -3,7 +3,8 @@
 import { startTransition, useActionState, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Field, FormError, Select, Textarea } from "@/components/ui/field";
+import { Field, FormError, Textarea } from "@/components/ui/field";
+import { ListSelect } from "@/components/ui/list-select";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { submitApplication } from "./actions";
 
@@ -40,10 +41,15 @@ export function ApplyForm({ projectId, positions, userSkillIds, backHref = `/pro
       {leaveDialog}
       <FormError message={error ?? undefined} />
       <Field label="Position" htmlFor="apply-position">
-        <Select id="apply-position" name="position" required value={positionId} onChange={(event) => setPositionId(event.currentTarget.value)}>
-          <option value="">Choose a position</option>
-          {positions.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-        </Select>
+        <ListSelect
+          id="apply-position"
+          name="position"
+          className="min-h-12 rounded-xl"
+          placeholder="Choose a position"
+          value={positionId}
+          onValueChange={setPositionId}
+          options={positions.map(({ id, name }) => ({ value: id, label: name }))}
+        />
       </Field>
       <div aria-live="polite" aria-atomic="true" className="empty:hidden">
         {selectedPosition && skills === null ? (
