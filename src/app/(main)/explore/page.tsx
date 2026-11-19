@@ -5,7 +5,6 @@ import { Pagination } from "@/components/ui/pagination";
 import { ProjectCard, type ProjectCardData } from "@/components/projects/project-card";
 import { ClosedToggle, ProjectFilters, SortSelect, type FilterValues } from "@/components/projects/project-filters";
 import { getCurrentUserId } from "@/lib/auth";
-import { fullName } from "@/lib/format";
 import { isUuid } from "@/lib/validation";
 import { readAll, readRelated } from "@/lib/supabase/read-related";
 import { createClient } from "@/lib/supabase/server";
@@ -55,25 +54,24 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
   ]);
   if (typesError || positionsError || skillsError) throw new Error("Could not load the filter options.");
 
-  const isLive = (p: { project_status: string | null; is_past_deadline: boolean | null }) =>
-    p.project_status === "OPEN" && !p.is_past_deadline;
-  const projectRows = closed
-    ? [...(projects ?? []).filter(isLive), ...(projects ?? []).filter((p) => !isLive(p))]
-    : (projects ?? []);
-
-  const ids = projectRows.map((p) => p.project_id).filter((id): id is string => Boolean(id));
+  const candidateIds = (projects ?? []).map((p) => p.project_id).filter((id): id is string => Boolean(id));
   const [projectPositions, availability] = await Promise.all([
-    readRelated(ids, (batch, from, to) => supabase.from("project_positions")
+    readRelated(candidateIds, (batch, from, to) => supabase.from("project_positions")
       .select("project_id, position_id, project_position_skills(skill_id, skills(skill_name))")
       .in("project_id", batch).order("project_position_id").range(from, to)),
-    readRelated(ids, (batch, from, to) => supabase.from("position_availability")
+    readRelated(candidateIds, (batch, from, to) => supabase.from("position_availability")
       .select("project_id, position_id, position_name, accepted_count, remaining_count, position_status")
       .in("project_id", batch).order("project_position_id").range(from, to)),
   ]);
-  const ownerIds = [...new Set(projectRows.flatMap((p) => p.created_by ? [p.created_by] : []))];
-  const owners = await readRelated(ownerIds, (batch, from, to) => supabase.from("public_profiles")
-    .select("user_id, first_name, last_name").in("user_id", batch).order("user_id").range(from, to));
-  const ownerById = new Map(owners.map((o) => [o.user_id, fullName(o)]));
+  const unfilled = new Set(availability.filter((a) => (a.remaining_count ?? 0) > 0).map((a) => a.project_id));
+  const withPositions = new Set(availability.map((a) => a.project_id));
+  const isFilled = (projectId: string | null) => Boolean(projectId && withPositions.has(projectId) && !unfilled.has(projectId));
+  const isLive = (p: { project_id: string | null; project_status: string | null; is_past_deadline: boolean | null }) =>
+    p.project_status === "OPEN" && !p.is_past_deadline && !isFilled(p.project_id);
+  const projectRows = closed
+    ? [...(projects ?? []).filter(isLive), ...(projects ?? []).filter((p) => !isLive(p))]
+    : (projects ?? []).filter(isLive);
+  const ids = projectRows.map((p) => p.project_id).filter((id): id is string => Boolean(id));
   const counts = await readRelated(ids, (batch, from, to) => supabase.from("project_applicant_counts")
     .select("project_id, applicant_count").in("project_id", batch).order("project_id").range(from, to));
   const applicantById = new Map(counts.map((c) => [c.project_id, c.applicant_count ?? 0]));
@@ -134,10 +132,10 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
       title: p.title,
       description: p.description,
       imageUrl: p.image_url,
-      ownerName: (p.created_by && ownerById.get(p.created_by)) || "",
       typeName: p.type_name ?? "",
       status: p.project_status ?? "OPEN",
       isPastDeadline: Boolean(p.is_past_deadline),
+      allFilled: isFilled(p.project_id),
       deadline: p.deadline,
       acceptedCount: e?.accepted ?? 0,
       maxMembers: p.max_members ?? 0,

@@ -17,15 +17,15 @@ export function coverColor(seed: string): string {
 }
 
 export function CoverFallback({
-  ownerName,
+  title,
   seed,
   className,
 }: {
-  ownerName: string | null | undefined;
+  title: string | null | undefined;
   seed: string | null | undefined;
   className?: string;
 }) {
-  const name = ownerName?.trim();
+  const name = title?.replace(/^\[DEMO\]\s*/i, "").trim();
   return (
     <InitialsAvatar
       name={name || "?"}

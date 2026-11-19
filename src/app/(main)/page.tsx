@@ -5,7 +5,6 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowRightIcon, DocumentIcon, PlusIcon, SearchIcon, UsersIcon } from "@/components/ui/icons";
 import { requireProfile } from "@/lib/auth";
-import { fullName } from "@/lib/format";
 import { isOpenPosition } from "@/lib/project-display";
 import { recommendProjects, type RecommendCandidate } from "@/lib/recommend";
 import { bangkokToday, closesLabel, daysUntil, timeAgo } from "@/lib/relative-time";
@@ -349,19 +348,12 @@ async function loadRecommendations(supabase: Supabase, userId: string, skillName
 
   const picked = recommendProjects(candidates, [...skillNameById.keys()]);
 
-  const ownerIds = [...new Set(picked.flatMap((r) => (r.project.row.created_by ? [r.project.row.created_by] : [])))];
-  const { data: owners } = ownerIds.length
-    ? await supabase.from("public_profiles").select("user_id, first_name, last_name").in("user_id", ownerIds)
-    : { data: [] };
-  const ownerById = new Map((owners ?? []).map((o) => [o.user_id, fullName(o)]));
-
   const today = bangkokToday();
   const cards: RecommendedCardData[] = picked.map(({ project, matchedSkillIds }) => ({
     id: project.id,
     title: project.row.title,
     description: project.row.description,
     imageUrl: project.row.image_url,
-    ownerName: (project.row.created_by && ownerById.get(project.row.created_by)) || "",
     typeName: project.typeName,
     closes: closesLabel(project.deadline, today),
     closesSoon: project.deadline !== null && daysUntil(project.deadline, today) <= CLOSES_SOON_DAYS,
