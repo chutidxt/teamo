@@ -9,7 +9,7 @@ import { Card } from "@/components/ui/card";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FormError, Input, Select, Textarea } from "@/components/ui/field";
-import { SearchPicker } from "@/components/ui/search-picker";
+import { Combobox } from "@/components/ui/combobox";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { CLOSED_TEXT, recruitingHints } from "@/lib/project-display";
 import { FIELD_ORDER, MAX_TEAM_MEMBERS, MIN_TEAM_MEMBERS, REOPEN_DEADLINE, REOPEN_EVENT, validateProject, type FieldErrors, type FormState } from "@/lib/project-validation";
@@ -50,7 +50,7 @@ function snapshot(form: HTMLFormElement | null) {
   return JSON.stringify([...new FormData(form).entries()].map(([key, value]) => [key, value instanceof File ? `${value.name}:${value.size}` : value]));
 }
 
-const CHECK_ON_LEAVE = ["title", "project_type_id", "description", "max_members"];
+const CHECK_ON_LEAVE = ["title", "project_type_id", "description", "max_members", "owner_position_id"];
 const EVENT_FIELDS = ["event_url", "event_name", "organizer", "event_date", "prize", "event_location"];
 const CAPACITY_PREFIX = "Needs at least";
 
@@ -174,6 +174,7 @@ export function ProjectForm({
     setErrors(({ positions: _cleared, owner_position_id: _owner, ...rest }) => rest);
     setRoles((current) => {
       const rest = current.filter((role) => role.positionId !== previous);
+      if (!id) return rest;
       return rest.some((role) => role.positionId === id) ? rest : [...rest, { positionId: id, count: 1, skillIds: [] }];
     });
   }
@@ -218,10 +219,11 @@ export function ProjectForm({
   function handleBlur(event: React.FocusEvent<HTMLFormElement>) {
     const target = event.target;
     if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) return;
-    if (!CHECK_ON_LEAVE.includes(target.name)) return;
+    const field = target.name || target.id;
+    if (!CHECK_ON_LEAVE.includes(field)) return;
     const found = validateProject(readValues(new FormData(event.currentTarget)));
-    const message = found[target.name];
-    setErrors(({ [target.name]: _previous, ...rest }) => (message ? { ...rest, [target.name]: message } : rest));
+    const message = found[field];
+    setErrors(({ [field]: _previous, ...rest }) => (message ? { ...rest, [field]: message } : rest));
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -403,16 +405,17 @@ export function ProjectForm({
               {positions.find((position) => position.id === ownerPositionId)?.name}
             </p>
           ) : (
-            <SearchPicker
+            <Combobox
               id="owner_position_id"
-              label="Your position"
-              options={positions}
+              aria-label="Your position"
+              options={positions.map((position) => ({ value: position.id, label: position.name }))}
               value={ownerPositionId}
-              onChange={chooseOwnerPosition}
+              onValueChange={chooseOwnerPosition}
               placeholder="What will you do on this team?"
-              searchPlaceholder="Search positions…"
-              invalid={Boolean(errors.owner_position_id)}
-              describedBy={errors.owner_position_id ? "owner_position_id-error" : undefined}
+              emptyMessage="No match. Try another word."
+              aria-invalid={errors.owner_position_id ? true : undefined}
+              aria-describedby={errors.owner_position_id ? "owner_position_id-error" : undefined}
+              className="min-h-12"
             />
           )}
           <input type="hidden" name="owner_position_id" value={ownerPositionId} />
