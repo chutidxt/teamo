@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { SearchPicker } from "@/components/ui/search-picker";
+import { Combobox, ComboboxPill, type ComboboxOption } from "@/components/ui/combobox";
 import { CloseIcon, TrashIcon } from "@/components/ui/icons";
 import { MIN_SEATS_FOR_OWNER_SKILLS } from "@/lib/project-validation";
 
@@ -27,6 +27,7 @@ function Stepper({ value, onChange, label, canIncrease, min = 1 }: { value: numb
 
 export type RoleRow = { positionId: string; count: number; skillIds: string[]; minCount?: number; locked?: boolean };
 type Option = { id: string; name: string };
+const toOptions = (list: Option[]): ComboboxOption[] => list.map((item) => ({ value: item.id, label: item.name }));
 
 const COLUMNS = "sm:grid-cols-[minmax(0,1.1fr)_9.5rem_minmax(0,1.8fr)_2.75rem]";
 
@@ -88,19 +89,21 @@ export function PositionTable({
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <SearchPicker
-          id="positions"
-          label="Position to add"
-          options={available}
-          value={choice}
-          onChange={setChoice}
-          placeholder={addLabel}
-          searchPlaceholder="Search positions…"
-          disabled={!ownerPositionId || full || available.length === 0}
-          invalid={Boolean(error)}
-          describedBy={error ? "positions-error" : undefined}
-          className="sm:flex-1"
-        />
+        <div className="min-w-0 sm:flex-1">
+          <Combobox
+            id="positions"
+            aria-label="Position to add"
+            options={toOptions(available)}
+            value={choice}
+            onValueChange={setChoice}
+            placeholder={addLabel}
+            emptyMessage="No match. Try another word."
+            disabled={!ownerPositionId || full || available.length === 0}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? "positions-error" : undefined}
+            className="min-h-12"
+          />
+        </div>
         <Button type="button" onClick={addPosition} disabled={!choice || full} className="sm:shrink-0">
           + Add Position
         </Button>
@@ -181,11 +184,11 @@ export function PositionTable({
                   {skillsLocked ? (
                     <p className="text-xs text-gray-text">Skills are for people you&apos;re hiring. Add a second opening for this position to suggest some.</p>
                   ) : unpicked.length > 0 ? (
-                    <SearchPicker
-                      variant="pill"
+                    <ComboboxPill
+                      id={`${row.positionId}-skill`}
                       label={`Add a skill for ${name}`}
-                      options={unpicked}
-                      onChange={(skillId) => update(row.positionId, { skillIds: [...row.skillIds, skillId] })}
+                      options={toOptions(unpicked)}
+                      onValueChange={(skillId) => update(row.positionId, { skillIds: [...row.skillIds, skillId] })}
                       placeholder="+ Skill"
                       searchPlaceholder="Search skills…"
                     />

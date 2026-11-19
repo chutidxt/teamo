@@ -14,11 +14,11 @@ export type ComboboxOption = {
 const normalize = (s: string) => s.normalize("NFC").toLocaleLowerCase().trim();
 
 /** ตรงเมื่อทุกคำที่พิมพ์อยู่ในชื่อตัวเลือกหรือชื่อกลุ่ม */
-export function filterOptions(options: ComboboxOption[], query: string) {
+export function filterOptions(options: ComboboxOption[], query: string, searchGroups = true) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   if (words.length === 0) return options;
   return options.filter((o) => {
-    const haystack = normalize(`${o.label} ${o.group ?? ""}`);
+    const haystack = normalize(searchGroups ? `${o.label} ${o.group ?? ""}` : o.label);
     return words.every((w) => haystack.includes(w));
   });
 }
@@ -36,11 +36,20 @@ type Props = Omit<ComponentProps<"input">, "value" | "defaultValue" | "onChange"
   sanitize?: (raw: string) => string;
   /** เรียกทุกครั้งที่พิมพ์: true เมื่อมีตัวอักษรถูกตัดออกโดย sanitize */
   onInputFiltered?: (rejected: boolean) => void;
+  /** เพิ่มตัวเลือกแรก (value "") เช่น "All types" ให้ล้างค่าที่เลือกไว้ได้ */
+  allLabel?: string;
+  /** false = ค้นหาจากชื่อตัวเลือกอย่างเดียว ไม่นับชื่อกลุ่ม */
+  searchGroups?: boolean;
+  /** false = พิมพ์ค้นหาได้โดยไม่ล้างค่าที่เลือกไว้ จนกว่าจะเลือกตัวเลือกใหม่ (ใช้กับตัวกรอง) */
+  clearOnType?: boolean;
 };
 
 export function Combobox({
   id,
-  options,
+  options: baseOptions,
+  allLabel,
+  searchGroups = true,
+  clearOnType = true,
   value,
   onValueChange,
   name,
@@ -55,9 +64,13 @@ export function Combobox({
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const options = useMemo(
+    () => (allLabel ? [{ value: "", label: allLabel }, ...baseOptions] : baseOptions),
+    [allLabel, baseOptions],
+  );
   const labelOf = (v: string) => options.find((o) => o.value === v)?.label ?? "";
 
-  const [query, setQuery] = useState(() => labelOf(value));
+  const [query, setQuery] = useState(() => (value ? labelOf(value) : ""));
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
 
@@ -66,14 +79,14 @@ export function Combobox({
   useEffect(() => {
     if (value !== emitted.current) {
       emitted.current = value;
-      setQuery(labelOf(value));
+      setQuery(value ? labelOf(value) : "");
     }
   }, [value]);
 
   const selectedLabel = labelOf(value);
   // ถ้าช่องยังแสดงชื่อที่เลือกไว้ ให้แสดงตัวเลือกทั้งหมด
   const filterText = value && query === selectedLabel ? "" : query;
-  const results = useMemo(() => filterOptions(options, filterText), [options, filterText]);
+  const results = useMemo(() => filterOptions(options, filterText, searchGroups), [options, filterText, searchGroups]);
 
   function emit(next: string) {
     emitted.current = next;
@@ -82,7 +95,7 @@ export function Combobox({
 
   function choose(option: ComboboxOption) {
     emit(option.value);
-    setQuery(option.label);
+    setQuery(option.value ? option.label : "");
     setOpen(false);
     setActive(-1);
   }
@@ -161,7 +174,7 @@ export function Combobox({
             queueMicrotask(() => el.setSelectionRange(caret, caret));
           }
           setQuery(next);
-          if (value) emit("");
+          if (value && clearOnType) emit("");
           setOpen(true);
           setActive(0);
         }}
@@ -177,6 +190,7 @@ export function Combobox({
           setOpen(false);
           // ถ้าเลือกไว้แล้ว ให้ช่องกลับมาแสดงชื่อเต็ม; ถ้ายังไม่ได้เลือก คงข้อความที่พิมพ์ไว้
           if (value) setQuery(selectedLabel);
+          else if (allLabel) setQuery("");
           onBlur?.(e);
         }}
         onKeyDown={onKeyDown}
@@ -203,7 +217,7 @@ export function Combobox({
         ) : (
           groups.map((group, g) => {
             const items = group.items.map(({ option, index }) => {
-              const selected = option.value === value;
+              const selected = option.value === value && (option.value !== "" || Boolean(allLabel));
               return (
                 <div
                   key={option.value}
@@ -237,6 +251,76 @@ export function Combobox({
           })
         )}
       </div>
+    </div>
+  );
+}
+
+const PILL =
+  "inline-flex min-h-9 cursor-pointer items-center rounded-full border border-dashed border-gray-text/60 bg-pure-white px-3 text-xs font-semibold text-slate transition-colors hover:border-primary hover:bg-soft-peach hover:text-navy focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+
+/** ปุ่มเล็ก "+ Skill": กดแล้วเปลี่ยนเป็นช่องค้นหา Combobox เลือกแล้วกลับเป็นปุ่ม */
+export function ComboboxPill({
+  id,
+  label,
+  options,
+  onValueChange,
+  placeholder,
+  searchPlaceholder = "Search…",
+  emptyMessage,
+}: {
+  id: string;
+  label: string;
+  options: ComboboxOption[];
+  onValueChange: (value: string) => void;
+  placeholder: string;
+  searchPlaceholder?: string;
+  emptyMessage?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
+
+  useEffect(() => {
+    if (!open && returnFocus.current) {
+      returnFocus.current = false;
+      button.current?.focus();
+    }
+  }, [open]);
+
+  if (!open) {
+    return (
+      <button ref={button} type="button" aria-label={label} aria-haspopup="listbox" onClick={() => setOpen(true)} className={PILL}>
+        {placeholder}
+      </button>
+    );
+  }
+  return (
+    <div
+      className="w-64 max-w-[calc(100vw-4rem)]"
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          returnFocus.current = true;
+          setOpen(false);
+        }
+      }}
+    >
+      <Combobox
+        id={id}
+        autoFocus
+        aria-label={label}
+        placeholder={searchPlaceholder}
+        options={options}
+        value=""
+        emptyMessage={emptyMessage}
+        onValueChange={(value) => {
+          if (!value) return;
+          returnFocus.current = true;
+          onValueChange(value);
+          setOpen(false);
+        }}
+        onBlur={() => setOpen(false)}
+        className="min-h-9 py-1.5"
+      />
     </div>
   );
 }

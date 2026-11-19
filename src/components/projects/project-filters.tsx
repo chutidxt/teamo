@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button";
+import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { Field, Input, Select } from "@/components/ui/field";
 import { ChevronRightIcon, CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
@@ -98,7 +99,7 @@ export function ProjectFilters({ values, types, positions, skills, mySkillIds }:
       role="search"
       aria-label="Filter projects"
       onSubmit={onSubmit}
-      className="grid gap-4 rounded-xl border border-border bg-pure-white p-5 sm:grid-cols-2 sm:items-end md:grid-cols-6 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]"
+      className="grid gap-4 rounded-xl border border-border bg-pure-white p-5 sm:grid-cols-2 sm:items-start md:grid-cols-6 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto]"
     >
       <div className="sm:col-span-2 md:row-start-1 md:col-span-5 lg:col-span-1 lg:row-start-auto">
         <Field label="Search" htmlFor="q">
@@ -154,8 +155,8 @@ export function ProjectFilters({ values, types, positions, skills, mySkillIds }:
       </button>
 
       <FilterSelect key={`type-${values.type}`} className={cn("md:col-span-2 lg:col-span-1", collapsed)} id="type" label="Project Type" all="All types" value={values.type} options={types} />
-      <FilterSelect key={`position-${values.position}`} className={cn("md:col-span-2 lg:col-span-1", collapsed)} id="position" label="Position" all="All positions" value={values.position} options={positions} />
-      <FilterSelect
+      <FilterCombobox key={`position-${values.position}`} className={cn("md:col-span-2 lg:col-span-1", collapsed)} id="position" label="Position" all="All positions" value={values.position} options={positions} />
+      <FilterCombobox
         key={`skill-${values.skill}`}
         className={cn("md:col-span-2 lg:col-span-1", collapsed)}
         id="skill"
@@ -166,9 +167,12 @@ export function ProjectFilters({ values, types, positions, skills, mySkillIds }:
         recommended={mine}
       />
 
-      <ButtonLink href="/explore" variant="slate" className={cn("sm:col-span-1 md:col-span-1 md:col-start-6 md:row-start-1 lg:col-start-auto lg:row-start-auto", collapsed)} onClick={clearControls}>
-        Reset
-      </ButtonLink>
+      <div className={cn("flex flex-col gap-1.5 sm:col-span-1 md:col-span-1 md:col-start-6 md:row-start-1 lg:col-start-auto lg:row-start-auto", collapsed)}>
+        <span aria-hidden="true" className="text-sm font-semibold leading-5 text-transparent max-sm:hidden select-none">Reset</span>
+        <ButtonLink href="/explore" variant="slate" onClick={clearControls}>
+          Reset
+        </ButtonLink>
+      </div>
 
       <noscript>
         <button type="submit" className="min-h-11 rounded-lg border border-navy px-4 text-sm font-semibold">
@@ -199,7 +203,6 @@ function FilterSelect({
   all,
   value,
   options,
-  recommended = [],
   className,
 }: {
   className?: string;
@@ -208,7 +211,6 @@ function FilterSelect({
   all: string;
   value: string;
   options: Option[];
-  recommended?: Option[];
 }) {
   const [current, setCurrent] = useState(value);
   useEffect(() => {
@@ -221,7 +223,7 @@ function FilterSelect({
     select.prepend(button);
     return () => button.remove();
   }, [id]);
-  const selectedLabel = [...recommended, ...options].find((o) => o.value === current)?.label ?? all;
+  const selectedLabel = options.find((o) => o.value === current)?.label ?? all;
   return (
     <div className={className}>
       <Field label={label} htmlFor={id}>
@@ -237,31 +239,71 @@ function FilterSelect({
           className="min-h-11 py-2"
         >
           <option value="">{all}</option>
-          {recommended.length > 0 && (
-            <optgroup label="Recommended for you">
-              {recommended.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </optgroup>
-          )}
-          {recommended.length > 0 ? (
-            <optgroup label="All skills">
-              {options.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </optgroup>
-          ) : (
-            options.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))
-          )}
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
         </Select>
+      </Field>
+    </div>
+  );
+}
+
+function FilterCombobox({
+  id,
+  label,
+  all,
+  value,
+  options,
+  recommended = [],
+  className,
+}: {
+  className?: string;
+  id: string;
+  label: string;
+  all: string;
+  value: string;
+  options: Option[];
+  recommended?: Option[];
+}) {
+  const [current, setCurrent] = useState(value);
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    submitForm();
+  }, [current]);
+
+  const items = useMemo<ComboboxOption[]>(
+    () =>
+      recommended.length > 0
+        ? [
+            ...recommended.map((o) => ({ ...o, group: "Recommended for you" })),
+            ...options.map((o) => ({ ...o, group: "All skills" })),
+          ]
+        : options,
+    [recommended, options],
+  );
+
+  return (
+    <div className={className}>
+      <Field label={label} htmlFor={id}>
+        <Combobox
+          id={id}
+          name={id}
+          options={items}
+          allLabel={all}
+          placeholder={all}
+          value={current}
+          onValueChange={setCurrent}
+          searchGroups={false}
+          clearOnType={false}
+          emptyMessage={`No matching ${label.toLowerCase()}`}
+          className="min-h-11 py-2"
+        />
       </Field>
     </div>
   );
