@@ -5,10 +5,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PencilIcon } from "@/components/ui/icons";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
+import { useToast } from "@/components/ui/toast";
 import { PageHeader } from "@/components/ui/page-header";
 import type { SelectedSkill } from "@/components/ui/skills-input";
 import { cn } from "@/lib/cn";
 import { parseContactInfo } from "@/lib/contact-info";
+import { MESSAGES } from "@/lib/notice";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 import type { Row } from "@/types/app";
 import { ACCOUNT_HEADING_ID, EditProfileForm } from "./edit-profile-form";
@@ -29,7 +31,7 @@ const emptyBox = `${box} text-gray-text`;
 /** หน้า My Account: เปิดมาเป็นโหมดดู กด Edit profile จึงแก้ได้ บันทึกแล้วกลับมาโหมดดู */
 export function AccountProfile(props: AccountProfileProps) {
   const [editing, setEditing] = useState(false);
-  const [justSaved, setJustSaved] = useState(false);
+  const { show } = useToast();
   // โหมดแก้ไขมีการแก้ที่ยังไม่ได้บันทึก
   const [dirty, setDirty] = useState(false);
   const editButton = useRef<HTMLButtonElement>(null);
@@ -57,7 +59,7 @@ export function AccountProfile(props: AccountProfileProps) {
   function leaveEdit(saved: boolean) {
     returnFocus.current = true;
     setDirty(false);
-    setJustSaved(saved);
+    if (saved) show(MESSAGES.profileSaved);
     setEditing(false);
   }
 
@@ -77,7 +79,6 @@ export function AccountProfile(props: AccountProfileProps) {
           ref={editButton}
           type="button"
           onClick={() => {
-            setJustSaved(false);
             setEditing(true);
           }}
         >
@@ -85,12 +86,6 @@ export function AccountProfile(props: AccountProfileProps) {
           Edit profile
         </Button>
       </PageHeader>
-
-      {justSaved && (
-        <p role="status" className="rounded-lg bg-success/10 px-4 py-3 text-sm text-success">
-          Profile saved.
-        </p>
-      )}
 
       <ProfileView {...props} />
     </>

@@ -62,6 +62,16 @@ UUID validation is shared by the application actions and project loader in `src/
 
 `src/lib/project-display.ts` owns the shared recruitment label and open-position calculation. It uses the database's deadline flag and availability counts; it does not grant permission to submit or decide applications. `npm run test:project-rules` covers its status cases and UUID validation.
 
+## Toast (short-lived feedback)
+
+One pattern for every "it worked" or "that failed" message that disappears by itself: `ToastProvider` (mounted once in `src/app/layout.tsx`, so it covers both auth and main pages) draws a pill at the bottom center on phones and the top center under the navbar from `md` up. It floats over the page, so nothing moves when it appears or leaves. Success is a soft green pill (`success-soft` / `success-line` with a check), error is a soft red pill (`danger-soft` / `danger-line` with an alert icon); both have a hairline border and no shadow, navy text and a round close button. It leaves after 4 s (6 s for errors), waits while the pointer or keyboard focus is on it, closes with the button or Escape, never takes focus, and is announced politely by one live region. At most three show at once and the same message is not shown twice. With reduced motion it only fades.
+
+Two ways to raise one, both with text from `@/lib/notice`:
+- From a client component after an action that does not redirect: `const { show } = useToast(); show(MESSAGES.profileSaved)`.
+- After a Server Action that redirects: `redirect(withNotice(href, "project-updated"))`. The provider reads `?notice=` on arrival, shows the toast and removes the parameter from the address bar. `/login?password=updated` is read the same way. A new redirect message needs one line in `NOTICES`.
+
+Keep these inline instead of toasts because they are page state or validation, not passing feedback: field and form errors (`FormError`), load-failure cards, the ended-project note, "Check your email" after sign up, and result counts.
+
 ## Dropdowns
 
 Use `Select` from `src/components/ui/field.tsx`. The shared `teamo-select` styles in `src/app/globals.css` provide a 48 px minimum control, rounded white picker, 44 px minimum option rows, peach selected state, checkmark, and a navy keyboard focus outline. Long labels wrap and long menus scroll within the viewport.
@@ -74,7 +84,7 @@ On narrow screens, project rows keep the avatar beside the title and details, wi
 
 ## Explore components
 
-Use `ProjectCover` for project images in cards and project details. When no image exists, `CoverFallback` reuses `InitialsAvatar` and selects a stable palette from the project ID. The `cover-1` through `cover-6` background/foreground pairs and the `slate` secondary-action color are shared tokens in `globals.css`; do not duplicate their color values in feature components.
+Use `ProjectCover` for project images in cards and project details. When no image exists, `CoverFallback` reuses `InitialsAvatar` with the initials of the **project name** (so projects owned by the same person still look different) and selects a stable palette from the project ID. The small My Projects rows are the exception: they show the picture when there is one, otherwise the compact soft-peach monogram (`InitialsAvatar`, `text-sm`) instead of the large card fallback. The `cover-1` through `cover-6` background/foreground pairs and the `slate` secondary-action color are shared tokens in `globals.css`; do not duplicate their color values in feature components.
 
 Use `Pagination` for URL-based page navigation. It preserves supplied filters, marks the current page with `aria-current`, and displays unavailable previous/next controls without links. Keep pagination targets and the search-clear button at least 44×44 px even when their glyphs are smaller. Explore search, sorting and filters keep their state in the URL so page links can retain the current selection.
 

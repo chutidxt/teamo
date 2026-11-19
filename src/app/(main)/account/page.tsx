@@ -8,15 +8,15 @@ import type { SkillLevel } from "@/types/app";
 import { AccountProfile } from "./account-profile";
 import { signOut } from "./actions";
 
-export default async function AccountPage({ searchParams }: PageProps<"/account">) {
-  const params = await searchParams;
+export default async function AccountPage() {
   const profile = await requireProfile();
   const supabase = await createClient();
-  const [{ data: departments }, { data: skills }, { data: mine }] = await Promise.all([
+  const [{ data: departments, error: departmentsError }, { data: skills, error: skillsError }, { data: mine, error: mineError }] = await Promise.all([
     supabase.from("departments").select("*").order("faculty_name").order("department_name"),
     supabase.from("skills").select("*").order("skill_name"),
     supabase.from("user_skills").select("skill_id, skill_level").eq("user_id", profile.user_id),
   ]);
+  if (departmentsError || skillsError || mineError) throw new Error("Could not load your account details.");
 
   // เรียงตามชื่อ Skill (ลำดับเดียวกับรายการ skills) ให้ลำดับคงที่ทุกครั้งที่เปิดหน้า
   const levels = new Map((mine ?? []).map((s) => [s.skill_id, s.skill_level as SkillLevel]));
@@ -42,7 +42,6 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
         </form>
       </Card>
 
-      {params.logout === "failed" && <p role="alert" className="text-sm text-danger">We could not log you out. Please try again.</p>}
     </div>
   );
 }

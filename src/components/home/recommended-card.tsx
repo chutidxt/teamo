@@ -9,7 +9,6 @@ export type RecommendedCardData = {
   title: string;
   description: string | null;
   imageUrl: string | null;
-  ownerName: string;
   typeName: string;
   closes: string | null;
   closesSoon: boolean;
@@ -48,7 +47,7 @@ export function RecommendedCard({ project }: { project: RecommendedCardData }) {
 
       <ProjectCover
         imageUrl={project.imageUrl}
-        ownerName={project.ownerName}
+        title={project.title}
         projectId={project.id}
         className="min-[520px]:aspect-[2/1]"
       />

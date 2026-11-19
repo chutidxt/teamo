@@ -1,17 +1,18 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { ProjectCover } from "@/components/projects/project-cover";
 import { ProjectStatusBadge } from "@/components/projects/status-badge";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { EmptyState } from "@/components/ui/state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
-import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { PageHeader } from "@/components/ui/page-header";
 import type { ProjectStatusKind } from "@/lib/project-display";
 import { projectHref } from "@/lib/project-origin";
 
 type Project = {
-  id: string; title: string; position: string; owned: boolean; type: string;
+  id: string; title: string; imageUrl: string | null; position: string; owned: boolean; type: string;
   members: number; capacity: number | null; status: string; recruiting: boolean; kind: ProjectStatusKind;
 };
 const filters = [
@@ -46,7 +47,9 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
           {visible.map((project) => {
             return (
               <li key={project.id} className="grid min-w-0 grid-cols-[3rem_minmax(0,1fr)] items-start gap-x-3 gap-y-5 py-6 sm:flex sm:flex-wrap sm:items-center md:gap-x-5 md:py-7">
-                <InitialsAvatar name={project.title.replace(/^\[DEMO\]\s*/i, "")} className="size-12 rounded-xl bg-soft-peach text-sm font-bold md:size-14" />
+                {project.imageUrl
+                  ? <ProjectCover imageUrl={project.imageUrl} title={project.title} projectId={project.id} className="aspect-square size-12 rounded-xl md:size-14" />
+                  : <InitialsAvatar name={project.title.replace(/^\[DEMO\]\s*/i, "")} className="size-12 rounded-xl bg-soft-peach text-sm font-bold md:size-14" />}
                 <div className="min-w-0 flex-1 sm:basis-52">
                   <h2 className="wrap-break-word text-lg font-semibold leading-7">{project.title}</h2>
                   <p className="mt-1 wrap-break-word text-sm leading-6 text-gray-text">Position: {project.position}</p>

@@ -3,12 +3,12 @@ import { CoverFallback } from "./cover-fallback";
 
 export function ProjectCover({
   imageUrl,
-  ownerName,
+  title,
   projectId,
   className,
 }: {
   imageUrl: string | null | undefined;
-  ownerName: string | null | undefined;
+  title: string | null | undefined;
   projectId: string | null | undefined;
   className?: string;
 }) {
@@ -17,7 +17,7 @@ export function ProjectCover({
       {imageUrl ? (
         <img src={imageUrl} alt="" loading="lazy" className="size-full object-cover" />
       ) : (
-        <CoverFallback ownerName={ownerName} seed={projectId} />
+        <CoverFallback title={title} seed={projectId} />
       )}
     </div>
   );

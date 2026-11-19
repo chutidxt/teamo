@@ -54,6 +54,7 @@ async function submit(fields, { currentSkills = [{ skill_id: REACT, skill_level:
     'next/cache': { revalidatePath() {} },
     'next/navigation': { redirect() {} },
     '@/lib/auth': { requireProfile: async () => profile },
+    '@/lib/notice': { withNotice: (href) => href },
     '@/lib/supabase/server': { createClient: async () => supabase },
     '@/lib/storage/image-field': {
       prepareImage: async (_form, _name, current) => ({ url: current ?? null, uploadedUrl: null }),

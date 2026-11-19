@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
+import { withNotice } from "@/lib/notice";
 import { toEnglishError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/validation";
@@ -31,5 +32,9 @@ export async function submitApplication(projectId: string, _error: string | null
   if (error) return toEnglishError(error);
 
   revalidatePath("/applications");
-  redirect("/applications");
+  revalidatePath("/");
+  revalidatePath("/explore");
+  revalidatePath(`/projects/${projectId}`);
+  revalidatePath(`/projects/${projectId}/manage`);
+  redirect(withNotice("/applications", "application-sent"));
 }
