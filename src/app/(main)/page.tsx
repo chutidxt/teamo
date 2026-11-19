@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { RecentApplications, type RecentApplication } from "@/components/home/recent-applications";
 import { RecommendedCard, type RecommendedCardData } from "@/components/home/recommended-card";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowRightIcon, DocumentIcon, PlusIcon, SearchIcon, UsersIcon } from "@/components/ui/icons";
 import { requireProfile } from "@/lib/auth";
@@ -57,16 +57,24 @@ export default async function HomePage() {
           <label htmlFor="home-search" className="sr-only">
             Search projects
           </label>
-          <div className="flex min-h-12 min-w-0 items-center gap-2 rounded-lg border border-border bg-pure-white px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
-            <SearchIcon className="size-5 shrink-0 text-gray-text" />
-            <input
-              id="home-search"
-              name="q"
-              type="search"
-              enterKeyHint="search"
-              placeholder="Search by project name, position or skill"
-              className="min-w-0 flex-1 bg-transparent text-navy outline-none placeholder:text-gray-text"
-            />
+          <div className="flex gap-3">
+            <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-lg border border-border bg-pure-white px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
+              <SearchIcon className="size-5 shrink-0 text-gray-text" />
+              <input
+                id="home-search"
+                name="q"
+                type="search"
+                enterKeyHint="search"
+                placeholder="Find a project to join"
+                className="min-w-0 flex-1 bg-transparent text-navy outline-none placeholder:text-gray-text"
+              />
+            </div>
+            {/* มือถือใช้ปุ่มค้นหาบนคีย์บอร์ด (enterKeyHint) แทน */}
+            <div className="hidden shrink-0 sm:flex">
+              <Button type="submit" variant="secondary" className="px-6">
+                Search
+              </Button>
+            </div>
           </div>
           {(types ?? []).length > 0 && (
             <nav aria-label="Browse by type" className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
