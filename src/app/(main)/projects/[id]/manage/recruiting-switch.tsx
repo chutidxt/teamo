@@ -5,7 +5,7 @@ import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { FormError } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { MESSAGES } from "@/lib/notice";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { setProjectStatus } from "./actions";
 
 type Modal = "close" | "full" | "dates" | null;
@@ -84,7 +84,7 @@ function ReopenHelp({ full, eventPassed, deadlinePassed, projectId, onClose }: {
             : `${what} passed. Pick a new date, or clear it, in Edit project to reopen applications.`}
         </p>
         <ButtonLink href={`/projects/${projectId}/edit?from=manage`}>{full ? "Add openings" : "Go to Edit project"}</ButtonLink>
-        <button type="button" onClick={onClose} autoFocus className="min-h-11 rounded-lg border border-navy text-sm font-semibold">Not now</button>
+        <Button variant="outline" onClick={onClose} autoFocus>Not now</Button>
       </div>
     </div>
   );

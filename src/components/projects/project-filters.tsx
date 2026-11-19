@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Combobox, type ComboboxOption } from "@/components/ui/combobox";
 import { Field, Input, Select } from "@/components/ui/field";
 import { ChevronRightIcon, CloseIcon, SearchIcon } from "@/components/ui/icons";
@@ -144,15 +144,10 @@ export function ProjectFilters({ values, types, positions, skills, mySkillIds }:
         </Field>
       </div>
 
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="inline-flex min-h-11 items-center justify-between rounded-lg border border-border bg-pure-white px-4 text-sm font-semibold text-navy sm:hidden"
-      >
+      <Button variant="outline" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="justify-between sm:hidden">
         <span>Filters{activeCount > 0 && <span className="ml-1.5 text-primary">({activeCount})</span>}</span>
         <ChevronRightIcon className={cn("size-5 text-gray-text transition-transform", open ? "-rotate-90" : "rotate-90")} />
-      </button>
+      </Button>
 
       <FilterSelect key={`type-${values.type}`} className={cn("md:col-span-2 lg:col-span-1", collapsed)} id="type" label="Project Type" all="All types" value={values.type} options={types} />
       <FilterCombobox key={`position-${values.position}`} className={cn("md:col-span-2 lg:col-span-1", collapsed)} id="position" label="Position" all="All positions" value={values.position} options={positions} />
@@ -175,9 +170,9 @@ export function ProjectFilters({ values, types, positions, skills, mySkillIds }:
       </div>
 
       <noscript>
-        <button type="submit" className="min-h-11 rounded-lg border border-navy px-4 text-sm font-semibold">
+        <Button type="submit" variant="outline">
           Apply filters
-        </button>
+        </Button>
       </noscript>
     </form>
   );

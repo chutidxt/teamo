@@ -39,7 +39,7 @@ export function Pagination({ page, totalPages, basePath, params = {}, paramName 
   const arrow = (target: number, text: string, Icon: typeof ChevronLeftIcon) => {
     const disabled = target < 1 || target > totalPages;
     return disabled ? (
-      <span aria-disabled className={cn(item, "cursor-not-allowed opacity-40 hover:text-gray-text")}>
+      <span aria-disabled className={cn(item, "cursor-not-allowed opacity-50 hover:text-gray-text")}>
         <Icon aria-hidden className="size-5" />
         <span className="sr-only">{text}</span>
       </span>

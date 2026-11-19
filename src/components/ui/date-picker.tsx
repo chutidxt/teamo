@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { Button } from "./button";
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "./icons";
 
 const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
@@ -285,22 +286,13 @@ export function DatePicker({
           )}
 
           <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-3">
-            <button
-              type="button"
-              disabled={!value}
-              onClick={() => choose("")}
-              className="inline-flex min-h-10 items-center rounded-lg border border-navy bg-pure-white px-3 text-sm font-semibold text-navy transition-colors hover:border-primary hover:bg-soft-peach hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:border-border disabled:text-gray-text/60 disabled:hover:bg-pure-white"
-            >
+            <Button variant="outline" disabled={!value} onClick={() => choose("")}>
               Clear
-            </button>
+            </Button>
             {canToday && (
-              <button
-                type="button"
-                onClick={() => choose(today)}
-                className="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold text-primary hover:bg-soft-peach focus-visible:outline-2 focus-visible:outline-primary"
-              >
+              <Button variant="ghost" onClick={() => choose(today)}>
                 Today
-              </button>
+              </Button>
             )}
           </div>
         </div>

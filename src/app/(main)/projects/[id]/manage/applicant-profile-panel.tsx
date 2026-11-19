@@ -114,7 +114,7 @@ export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat
               <h2 id="profile-title" className="wrap-break-word text-lg font-bold">{applicant.name}</h2>
               {applicant.department && <p className="wrap-break-word text-sm text-gray-text">{applicant.department}</p>}
             </div>
-            <Button ref={closeButton} variant="ghost" aria-label="Close profile" onClick={onClose}><CloseIcon className="size-5" /></Button>
+            <Button ref={closeButton} variant="ghost" size="icon" aria-label="Close profile" onClick={onClose}><CloseIcon className="size-5" /></Button>
           </div>
           <div className="mt-3 flex items-center gap-2 rounded-lg bg-gray-bg px-3 py-2 text-sm">
             <span className="flex min-w-0 flex-1 items-baseline gap-1" title={`${positionName} · Applied ${applicationDateFormat.format(applied)}`}>
