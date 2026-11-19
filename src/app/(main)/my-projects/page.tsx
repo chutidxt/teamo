@@ -16,7 +16,7 @@ export default async function MyProjectsPage() {
   const ids = [...byProject.keys()];
   const [projects, availability] = ids.length ? await Promise.all([
     supabase.from("project_summaries")
-      .select("project_id, title, project_status, type_name, max_members, is_past_deadline")
+      .select("project_id, title, image_url, project_status, type_name, max_members, is_past_deadline")
       .in("project_id", ids)
       .order("created_at", { ascending: false }).order("project_id"),
     supabase.from("position_availability")
@@ -36,6 +36,7 @@ export default async function MyProjectsPage() {
     return [{
       id: project.project_id,
       title: project.title ?? "Untitled project",
+      imageUrl: project.image_url,
       position: membership?.position_name ?? "Not specified",
       owned: membership?.is_owner === true,
       type: project.type_name ?? "Project",

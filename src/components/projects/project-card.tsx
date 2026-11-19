@@ -9,10 +9,10 @@ export type ProjectCardData = {
   title: string;
   description: string | null;
   imageUrl: string | null;
-  ownerName: string;
   typeName: string;
   status: string;
   isPastDeadline: boolean;
+  allFilled: boolean;
   deadline: string | null;
   acceptedCount: number;
   maxMembers: number;
@@ -26,8 +26,8 @@ const MAX_TAGS = 3;
 const HOT_MIN_APPLICANTS = 5;
 const HOT_RATIO = 2;
 
-export function isHot(p: Pick<ProjectCardData, "status" | "isPastDeadline" | "applicantCount" | "openSeats">) {
-  const open = p.status === "OPEN" && !p.isPastDeadline;
+export function isHot(p: Pick<ProjectCardData, "status" | "isPastDeadline" | "allFilled" | "applicantCount" | "openSeats">) {
+  const open = p.status === "OPEN" && !p.isPastDeadline && !p.allFilled;
   return open && p.applicantCount !== null && p.applicantCount >= HOT_MIN_APPLICANTS && p.applicantCount >= HOT_RATIO * p.openSeats;
 }
 
@@ -39,8 +39,8 @@ const TYPE_ICONS: Record<string, typeof CodeIcon> = {
 
 const pill = "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold";
 
-export function displayStatus(status: string, isPastDeadline: boolean) {
-  if (status === "OPEN" && isPastDeadline) return { label: "Closed", value: "CLOSED" };
+export function displayStatus(status: string, isPastDeadline: boolean, allFilled = false) {
+  if (status === "OPEN" && (isPastDeadline || allFilled)) return { label: "Closed", value: "CLOSED" };
   const labels: Record<string, string> = {
     OPEN: "Open",
     CLOSED: "Closed",
@@ -51,7 +51,7 @@ export function displayStatus(status: string, isPastDeadline: boolean) {
 }
 
 export function ProjectCard({ project }: { project: ProjectCardData }) {
-  const status = displayStatus(project.status, project.isPastDeadline);
+  const status = displayStatus(project.status, project.isPastDeadline, project.allFilled);
   const inactive = status.value !== "OPEN";
   const hot = isHot(project);
 
@@ -76,7 +76,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
 
       <ProjectCover
         imageUrl={project.imageUrl}
-        ownerName={project.ownerName}
+        title={project.title}
         projectId={project.id}
         className={cn("min-[520px]:aspect-[2/1] lg:aspect-video", inactive && "opacity-60")}
       />
@@ -119,7 +119,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
         )}
       </dl>
 
-      <TagGroup label="Looking for" items={project.positions} tone="bg-soft-peach text-navy" />
+      {!inactive && <TagGroup label="Looking for" items={project.positions} tone="bg-soft-peach text-navy" />}
       {project.skills.length > 0 && (
         <TagGroup label="Recommended Skills" items={project.skills} tone="bg-gray-bg text-slate" />
       )}

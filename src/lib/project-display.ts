@@ -1,4 +1,4 @@
-export type ProjectStatusKind = "recruiting" | "filled" | "closed" | "completed" | "cancelled" | "none";
+export type ProjectStatusKind = "recruiting" | "closed" | "completed" | "cancelled" | "none";
 type Availability = { position_status: string | null; remaining_count: number | null };
 const statusLabels: Record<string, string> = { CLOSED: "Recruitment closed", COMPLETED: "Completed", CANCELLED: "Cancelled" };
 
@@ -12,7 +12,7 @@ export function getProjectRecruitment<T extends Availability>(project: { project
   const allFilled = positions.length > 0 && positions.every((position) => (position.remaining_count ?? 0) === 0);
   const recruiting = isAccepting && openPositions.length > 0;
   const status = project.project_status === "OPEN" && project.is_past_deadline ? "CLOSED" : project.project_status;
-  const kind: ProjectStatusKind = status === "OPEN" ? allFilled ? "filled" : recruiting ? "recruiting" : "none"
+  const kind: ProjectStatusKind = status === "OPEN" ? allFilled ? "closed" : recruiting ? "recruiting" : "none"
     : status === "CLOSED" ? "closed" : status === "COMPLETED" ? "completed" : status === "CANCELLED" ? "cancelled" : "none";
   const label = status === "OPEN" ? allFilled ? "All positions filled" : recruiting ? "Recruiting" : "No open positions" : statusLabels[status ?? ""] ?? "Status unavailable";
   return { isAccepting, openPositions, allFilled, recruiting, label, kind };

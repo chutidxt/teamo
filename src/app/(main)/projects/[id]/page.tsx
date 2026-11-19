@@ -11,7 +11,6 @@ import { getProjectRecruitment, isOpenPosition } from "@/lib/project-display";
 import { backTarget, parseOrigin } from "@/lib/project-origin";
 import { loadApplicationProject } from "./application-project";
 import { ProjectCover } from "@/components/projects/project-cover";
-import { fullName } from "@/lib/format";
 import { ProjectMembers } from "./project-members";
 
 export default async function ProjectDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string }> }) {
@@ -25,7 +24,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
   const isOwner = project.created_by === userId;
   const back = backTarget(id, parseOrigin(from), isOwner);
   const supabase = await createClient();
-  const [preferredSkills, myApplications, owner] = await Promise.all([
+  const [preferredSkills, myApplications] = await Promise.all([
     supabase.from("project_positions")
       .select("project_position_id, project_position_skills(skills(skill_name))")
       .eq("project_id", id),
@@ -33,9 +32,6 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
       .select("project_position_id, application_status")
       .eq("project_id", id).eq("user_id", userId)
       .in("application_status", ["PENDING", "ACCEPTED", "REJECTED"]),
-    project.created_by
-      ? supabase.from("public_profiles").select("first_name, last_name").eq("user_id", project.created_by).maybeSingle()
-      : Promise.resolve(null),
   ]);
   const skillsByPosition = new Map(preferredSkills.data?.map((position) => [
     position.project_position_id,
@@ -52,7 +48,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
       <div><ButtonLink variant="ghost" className="-ml-4" href={back.href}>{back.label}</ButtonLink></div>
       <ProjectCover
         imageUrl={project.image_url}
-        ownerName={fullName(owner?.data)}
+        title={project.title}
         projectId={id}
         className="max-h-80 sm:aspect-21/9"
       />

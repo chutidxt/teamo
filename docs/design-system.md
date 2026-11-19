@@ -84,7 +84,7 @@ On narrow screens, project rows keep the avatar beside the title and details, wi
 
 ## Explore components
 
-Use `ProjectCover` for project images in cards and project details. When no image exists, `CoverFallback` reuses `InitialsAvatar` and selects a stable palette from the project ID. The `cover-1` through `cover-6` background/foreground pairs and the `slate` secondary-action color are shared tokens in `globals.css`; do not duplicate their color values in feature components.
+Use `ProjectCover` for project images in cards and project details. When no image exists, `CoverFallback` reuses `InitialsAvatar` with the initials of the **project name** (so projects owned by the same person still look different) and selects a stable palette from the project ID. The small My Projects rows are the exception: they show the picture when there is one, otherwise the compact soft-peach monogram (`InitialsAvatar`, `text-sm`) instead of the large card fallback. The `cover-1` through `cover-6` background/foreground pairs and the `slate` secondary-action color are shared tokens in `globals.css`; do not duplicate their color values in feature components.
 
 Use `Pagination` for URL-based page navigation. It preserves supplied filters, marks the current page with `aria-current`, and displays unavailable previous/next controls without links. Keep pagination targets and the search-clear button at least 44×44 px even when their glyphs are smaller. Explore search, sorting and filters keep their state in the URL so page links can retain the current selection.
 
