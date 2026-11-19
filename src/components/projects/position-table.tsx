@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SearchPicker } from "@/components/ui/search-picker";
 import { CloseIcon, TrashIcon } from "@/components/ui/icons";
+import { MIN_SEATS_FOR_OWNER_SKILLS } from "@/lib/project-validation";
 
 const STEP_BUTTON =
   "flex size-9 items-center justify-center text-lg text-navy hover:bg-gray-bg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:text-gray-text/40 disabled:hover:bg-transparent sm:size-11";
@@ -124,6 +125,7 @@ export function PositionTable({
           const name = nameOf(positions, row.positionId);
           const unpicked = skills.filter((skill) => !row.skillIds.includes(skill.id));
           const canRemove = !isOwner && !row.locked;
+          const skillsLocked = isOwner && row.count < MIN_SEATS_FOR_OWNER_SKILLS;
           const remove = () => onChange(value.filter((item) => item.positionId !== row.positionId));
           return (
             <div key={row.positionId} className={`grid gap-3 rounded-xl border border-border p-3 sm:items-start sm:rounded-none sm:border-0 sm:border-b sm:px-0 sm:py-4 ${COLUMNS}`}>
@@ -151,7 +153,7 @@ export function PositionTable({
                   value={row.count}
                   canIncrease={!full}
                   min={Math.max(1, row.minCount ?? 1)}
-                  onChange={(count) => update(row.positionId, { count })}
+                  onChange={(count) => update(row.positionId, isOwner && count < MIN_SEATS_FOR_OWNER_SKILLS ? { count, skillIds: [] } : { count })}
                 />
               </div>
 
@@ -176,7 +178,9 @@ export function PositionTable({
                       <CloseIcon className="size-3 text-gray-text" />
                     </button>
                   ))}
-                  {unpicked.length > 0 ? (
+                  {skillsLocked ? (
+                    <p className="text-xs text-gray-text">Skills are for people you&apos;re hiring. Add a second opening for this position to suggest some.</p>
+                  ) : unpicked.length > 0 ? (
                     <SearchPicker
                       variant="pill"
                       label={`Add a skill for ${name}`}

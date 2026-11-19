@@ -50,6 +50,7 @@ function snapshot(form: HTMLFormElement | null) {
   return JSON.stringify([...new FormData(form).entries()].map(([key, value]) => [key, value instanceof File ? `${value.name}:${value.size}` : value]));
 }
 
+const CHECK_ON_LEAVE = ["title", "project_type_id", "description", "max_members"];
 const EVENT_FIELDS = ["event_url", "event_name", "organizer", "event_date", "prize", "event_location"];
 const CAPACITY_PREFIX = "Needs at least";
 
@@ -191,11 +192,9 @@ export function ProjectForm({
     else setTypeId(id);
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
+  function readValues(data: FormData) {
     const raw = String(data.get("max_members") ?? "").trim();
-    const found = validateProject({
+    return {
       title: String(data.get("title") ?? ""),
       typeId: String(data.get("project_type_id") ?? ""),
       description: String(data.get("description") ?? ""),
@@ -213,7 +212,22 @@ export function ProjectForm({
       savedEventDate: initial.eventDate,
       savedDeadline: initial.deadline,
       accepting: switchable ? accepting : undefined,
-    });
+    };
+  }
+
+  function handleBlur(event: React.FocusEvent<HTMLFormElement>) {
+    const target = event.target;
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) return;
+    if (!CHECK_ON_LEAVE.includes(target.name)) return;
+    const found = validateProject(readValues(new FormData(event.currentTarget)));
+    const message = found[target.name];
+    setErrors(({ [target.name]: _previous, ...rest }) => (message ? { ...rest, [target.name]: message } : rest));
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const found = validateProject(readValues(data));
     if (!found.deadline && deadlineError) found.deadline = deadlineError;
     if (Object.keys(found).length > 0) {
       setErrors(found);
@@ -230,6 +244,7 @@ export function ProjectForm({
       ref={formRef}
       noValidate
       onSubmit={handleSubmit}
+      onBlur={handleBlur}
       onChange={(event) => {
         setEdits((n) => n + 1);
         const target = event.target;

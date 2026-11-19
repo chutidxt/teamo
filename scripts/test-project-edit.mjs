@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import ts from "typescript";
-import { validateProject } from "../src/lib/project-validation.ts";
+import * as projectValidation from "../src/lib/project-validation.ts";
+import { randomUUID } from "node:crypto";
+
+const { validateProject } = projectValidation;
 import { isUuid } from "../src/lib/validation.ts";
 
 // Exercise the real action with isolated database/storage boundaries.
@@ -35,7 +38,7 @@ const imports = {
   "@/lib/dates": { bangkokToday: () => "2026-11-15" },
   "@/lib/errors": { toEnglishError: () => "Please try again." },
   "@/lib/notice": null,
-  "@/lib/project-validation": { validateProject },
+  "@/lib/project-validation": projectValidation,
   "@/lib/validation": { isUuid },
   "@/lib/storage/image-field": {
     async prepareImage() { uploads++; return { url: null, uploadedUrl: null }; },
@@ -74,6 +77,20 @@ assert.equal(saved.p_event_description, project.event_description, "The omitted 
 form.delete("event_name");
 await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
 assert.equal(saved.p_event_description, undefined, "Removing the event section clears its description too");
+const skillId = randomUUID();
+const secondPosition = randomUUID();
+const withSkills = (ownerSeats) => JSON.stringify([
+  { position_id: positionId, required_count: ownerSeats, skill_ids: [skillId] },
+  { position_id: secondPosition, required_count: 4 - ownerSeats, skill_ids: [skillId] },
+]);
+form.set("max_members", "4");
+form.set("positions", withSkills(1));
+await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
+assert.deepEqual([...saved.p_positions.find((p) => p.position_id === positionId).skill_ids], [], "A one-seat owner position cannot carry recommended skills");
+assert.deepEqual([...saved.p_positions.find((p) => p.position_id === secondPosition).skill_ids], [skillId], "Other positions keep their skills");
+form.set("positions", withSkills(2));
+await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
+assert.deepEqual([...saved.p_positions.find((p) => p.position_id === positionId).skill_ids], [skillId], "An owner position with two seats keeps its skills");
 project = { ...project, created_by: projectId };
 saved = undefined;
 const before = uploads;
