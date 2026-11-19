@@ -20,6 +20,7 @@
 ### ข้อมูลกลาง (ผู้ใช้อ่านได้อย่างเดียว เพิ่ม/แก้ผ่าน `supabase/seed.sql`)
 
 - `departments`: `department_id`, `department_name`, `faculty_name` — คณะ/ภาควิชาทางการของ มจธ. (D-008)
+  - ไม่มีตัวเลือก "อื่น ๆ" หรือ "ไม่ระบุภาควิชา" ผู้ใช้ต้องเลือกภาควิชาจริง (migration `20261119000300` ลบแถวเหล่านี้ออก) ผลคือ คณะศิลปศาสตร์และบัณฑิตวิทยาลัยการจัดการและนวัตกรรมยังไม่มีภาควิชาในรายการ จนกว่าจะเพิ่มภาควิชาจริงของคณะเหล่านี้
 - `project_types`: `project_type_id`, `type_name` — `Hackathon`, `Competition`, `Personal Project` ทุกประเภทใช้กฎเดียวกัน (D-006)
 - `positions`: `position_id`, `position_name` — รายการกลาง ผู้ใช้เพิ่มเองไม่ได้ (D-005)
 - `skills`: `skill_id`, `skill_name`
