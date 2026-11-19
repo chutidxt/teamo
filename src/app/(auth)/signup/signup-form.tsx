@@ -7,7 +7,6 @@ import { Card } from "@/components/ui/card";
 import { describedById, Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
-import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { signUp, type SignUpState } from "./actions";
 
 export function SignUpForm() {
@@ -28,17 +27,6 @@ export function SignUpForm() {
   const passwordInvalid = Boolean(showPasswordError || showConfirmError);
   // ช่องที่มี error แสดงวงแดงด้านในตลอด ไม่ใช่เฉพาะตอนเลือกช่อง ทั้งสองช่องจึงดูเด่นเท่ากัน
   const invalidRing = "aria-invalid:ring-2 aria-invalid:ring-inset aria-invalid:ring-danger/20";
-
-  // เตือนก่อนออกจากหน้าเมื่อกรอกไปแล้ว (แบบเดียวกับ create project); ส่งอีเมลสำเร็จแล้วไม่ต้องเตือน
-  const dirty = !state.sentTo && Boolean(email || password || confirm);
-  const { dialog: leaveDialog } = useLeaveGuard({
-    dirty,
-    href: "/login",
-    title: "Leave sign up?",
-    description: "Everything you entered will be lost.",
-    confirmLabel: "Leave",
-    cancelLabel: "Keep editing",
-  });
 
   if (state.sentTo) {
     return (
@@ -125,7 +113,6 @@ export function SignUpForm() {
           Log in
         </Link>
       </p>
-      {leaveDialog}
     </form>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { startTransition, useActionState, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
 import { ContactInfoInput } from "@/components/ui/contact-info-input";
@@ -14,7 +14,6 @@ import {
   STUDENT_ID_LENGTH,
   studentIdError,
 } from "@/lib/profile-validation";
-import { useLeaveGuard } from "@/lib/use-leave-guard";
 import type { Row } from "@/types/app";
 import { leaveOnboarding, saveProfile, type ProfileFormState } from "./actions";
 
@@ -61,24 +60,11 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
 
   const [leaving, setLeaving] = useState(false);
 
-  // เตือนก่อนออกจากหน้าเมื่อกรอกไปแล้ว (แบบเดียวกับ create project)
-  const dirty = Object.values(values).some(Boolean) || contacts.some((row) => row.platform || row.value);
-  const { requestLeave, dialog: leaveDialog, releaseGuard, rearmGuard } = useLeaveGuard({
-    dirty,
-    href: "/login",
-    onLeave: () => {
-      setLeaving(true);
-      startTransition(() => leaveOnboarding());
-    },
-    title: "Leave profile setup?",
-    description: "Everything you entered will be lost.",
-    confirmLabel: "Leave",
-    cancelLabel: "Keep editing",
-  });
-  // บันทึกไม่สำเร็จ: กลับมาเตือนตามเดิม
-  useEffect(() => {
-    if (state.error || state.studentIdError) rearmGuard();
-  }, [state, rearmGuard]);
+  // ออกจาก onboarding: ออกจากระบบแล้วกลับหน้า Log in (หน้า auth ไม่มี leave guard)
+  function leave() {
+    setLeaving(true);
+    startTransition(() => leaveOnboarding());
+  }
 
   /** error จริงที่ต้องแสดงในตอนนี้ */
   function errorFor(key: Key) {
@@ -128,8 +114,6 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
       return;
     }
     const formData = new FormData(e.currentTarget);
-    // กำลังไปหน้าถัดไปเอง ไม่ต้องเตือน
-    releaseGuard();
     startTransition(() => action(formData));
   }
 
@@ -233,13 +217,12 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
       </Button>
       <button
         type="button"
-        onClick={requestLeave}
+        onClick={leave}
         disabled={pending || leaving}
         className="self-center text-sm text-gray-text underline hover:text-navy disabled:opacity-50"
       >
         {leaving ? "Returning to log in..." : "Back to log in"}
       </button>
-      {leaveDialog}
     </form>
   );
 }

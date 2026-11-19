@@ -13,4 +13,6 @@
 
 Validation after integrating current main: 12 UI tests, existing CI checks, TypeScript and production build passed. Live login modal verified: Keep editing preserves the email and Leave navigates to signup. Screenshot inspected. No authenticated browser session was available, so profile, apply and board behavior was verified through regression tests rather than live data changes. Newly integrated email and reset forms retain controlled values after errors; successful email delivery resets the dirty baseline.
 
+**Follow-up (2026-11-19):** The team removed the guards from every `(auth)` page (log in, sign up, email request forms, reset password and both onboarding steps). See "Sign up and onboarding" in `docs/design-system.md`. The guards on project, apply, profile and applicant board forms are unchanged.
+
 No schema, authorization or storage behavior changes. Do not save credentials or form snapshots to persistent storage. Preserve unrelated work in this checkout.

@@ -114,7 +114,7 @@ Forms that must keep their values after a failed Server Action keep the values i
 
 ## Sign up and onboarding
 
-The sign-up form and both onboarding steps use `useLeaveGuard` like the project form: once the user has typed something, link clicks, Back, F5 / Ctrl-Cmd+R ask with our modal, and the toolbar reload button or closing the tab shows the browser's own prompt. The onboarding forms call `releaseGuard()` before submitting and `rearmGuard()` when the action returns an error; their actions redirect with `RedirectType.replace`.
+Pages in the `(auth)` group (log in, sign up, the confirmation and password-reset email forms, reset password and both onboarding steps) do not use `useLeaveGuard` or any "leave?" modal. Their fields are short to retype, and their way out is usually on purpose (Forgot password?, Log in, Back to log in), so a prompt there only adds a step. "Back to log in" on onboarding signs out and returns to log in straight away. The onboarding actions still redirect with `RedirectType.replace`, so Back after saving does not return to a finished step. Keep leave guards for forms that create or edit data after sign in (project form, apply, My Account, applicant board).
 
 `OnboardingHeader` (`src/app/(auth)/onboarding/onboarding-header.tsx`) is the shared heading of both steps: a `brand` badge with the step, an orange progress bar, and the title with an orange left rule. The onboarding submit button is the one `primary` action on each step; selected skills are peach chips with a Light Orange border and navy text.
 

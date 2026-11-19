@@ -54,7 +54,7 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
     }
     return { error: "Could not save your profile. Please try again." };
   }
-  // ฟอร์มมี leave guard ที่เพิ่ม history entry ไว้ จึงใช้ replace (แบบเดียวกับ create project)
+  // replace: กด Back หลังบันทึกแล้วจะไม่ย้อนกลับมาหน้าฟอร์มที่กรอกเสร็จแล้ว
   redirect("/onboarding/skills", RedirectType.replace);
 }
 
