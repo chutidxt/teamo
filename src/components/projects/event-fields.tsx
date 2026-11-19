@@ -101,7 +101,7 @@ export function EventFields({
               key={shortcut.label}
               type="button"
               onClick={() => applyShortcut(shortcut.text)}
-              className="min-h-9 rounded-full bg-pure-white px-3 text-xs font-semibold text-navy ring-1 ring-inset ring-border hover:ring-primary"
+              className="relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] min-h-9 rounded-full bg-pure-white px-3 text-xs font-semibold text-navy ring-1 ring-inset ring-border hover:ring-primary"
             >
               {shortcut.label}
             </button>

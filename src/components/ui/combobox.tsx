@@ -288,7 +288,7 @@ export function Combobox({
 }
 
 const PILL =
-  "inline-flex min-h-9 cursor-pointer items-center rounded-full border border-dashed border-gray-text/60 bg-pure-white px-3 text-xs font-semibold text-slate transition-colors hover:border-primary hover:bg-soft-peach hover:text-navy focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "relative after:absolute after:inset-x-0 after:-inset-y-[5px] after:content-[''] inline-flex min-h-9 cursor-pointer items-center rounded-full border border-dashed border-gray-text/60 bg-pure-white px-3 text-xs font-semibold text-slate transition-colors hover:border-primary hover:bg-soft-peach hover:text-navy focus-visible:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 /** ปุ่มเล็ก "+ Skill": กดแล้วเปลี่ยนเป็นช่องค้นหา Combobox เลือกแล้วกลับเป็นปุ่ม */
 export function ComboboxPill({

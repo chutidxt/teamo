@@ -222,7 +222,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
             title="Remove image"
             onClick={requestCoverRemove}
             disabled={busy}
-            className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full bg-pure-white text-navy shadow-picker transition-colors hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+            className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-full bg-pure-white text-navy shadow-picker transition-colors hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
           >
             <TrashIcon className="size-5" />
           </button>
@@ -286,7 +286,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
               title="Remove image"
               onClick={handleRemove}
               disabled={busy}
-              className="absolute -right-1 -top-1 flex size-10 items-center justify-center rounded-full bg-pure-white text-navy shadow-picker transition-colors hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
+              className="absolute -right-1 -top-1 flex size-11 items-center justify-center rounded-full bg-pure-white text-navy shadow-picker transition-colors hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
             >
               <TrashIcon className="size-5" />
             </button>
