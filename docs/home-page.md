@@ -5,7 +5,7 @@
 ลำดับบนหน้า
 
 1. **หัวหน้า:** ทักทายด้วยชื่อ + ปุ่ม Create Project (ปุ่มส้มปุ่มเดียวของหน้า)
-2. **ค้นหา:** ฟอร์ม GET ไป `/explore?q=…` และลิงก์ประเภทไป `/explore?type=<project_type_id>` ไม่กรองบนหน้า Home เอง
+2. **ค้นหา:** ฟอร์ม GET ไป `/explore?q=…` และลิงก์ประเภทไป `/explore?type=<project_type_id>` ไม่กรองบนหน้า Home เอง ปุ่ม Search (`Button` variant `secondary`) แสดงตั้งแต่ `sm` ขึ้นไป บนมือถือซ่อน ใช้ปุ่มค้นหาบนคีย์บอร์ดแทน (`enterKeyHint="search"`) placeholder ใช้ “Find a project to join” เหมือนหน้า Explore บนมือถือ “Browse by type” อยู่บรรทัดหนึ่ง ปุ่มประเภทอยู่บรรทัดถัดไป
 3. **ผู้สมัครรอตัดสิน:** แสดงเมื่อมีใบ `PENDING` ในโปรเจกต์ที่ผู้ใช้เป็นเจ้าของ รวมจำนวนตามโปรเจกต์ ถ้ามีโปรเจกต์เดียวลิงก์ไป `/projects/<id>/manage` ไม่งั้นไป `/my-projects` หายเองเมื่อตัดสินครบ
 4. **Picked for your skills:** โปรเจกต์แนะนำ 3 อัน (กฎด้านล่าง)
 5. **Your applications:** ใบสมัครล่าสุด 3 ใบไปยังโปรเจกต์ของคนอื่น เรียงตาม `applied_at` ไม่รวมใบ `ACCEPTED` อัตโนมัติของเจ้าของ (D-011) และไม่รวม `CANCELLED` (ยังดูได้ที่ `/applications`) ใบ `REJECTED` แสดง `rejection_feedback`

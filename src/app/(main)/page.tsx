@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { RecentApplications, type RecentApplication } from "@/components/home/recent-applications";
 import { RecommendedCard, type RecommendedCardData } from "@/components/home/recommended-card";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowRightIcon, DocumentIcon, PlusIcon, SearchIcon, UsersIcon } from "@/components/ui/icons";
 import { requireProfile } from "@/lib/auth";
@@ -35,7 +35,7 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <section aria-labelledby="home-heading" className="flex flex-col gap-5">
+      <section aria-labelledby="home-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 id="home-heading" className="text-3xl font-bold min-[520px]:text-4xl">
@@ -52,39 +52,45 @@ export default async function HomePage() {
         <form
           role="search"
           action="/explore"
-          className="flex flex-wrap gap-3 rounded-xl border border-border bg-pure-white p-4"
+          className="flex flex-col gap-4 rounded-xl border border-border bg-pure-white p-4 sm:p-5"
         >
           <label htmlFor="home-search" className="sr-only">
             Search projects
           </label>
-          <div className="flex min-h-12 min-w-0 flex-[999_1_18rem] items-center gap-2 rounded-lg border border-border bg-pure-white px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
-            <SearchIcon className="size-5 shrink-0 text-gray-text" />
-            <input
-              id="home-search"
-              name="q"
-              type="search"
-              placeholder="Search by project name, position or skill"
-              className="min-w-0 flex-1 bg-transparent text-navy outline-none placeholder:text-gray-text"
-            />
+          <div className="flex gap-3">
+            <div className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-lg border border-border bg-pure-white px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary">
+              <SearchIcon className="size-5 shrink-0 text-gray-text" />
+              <input
+                id="home-search"
+                name="q"
+                type="search"
+                enterKeyHint="search"
+                placeholder="Find a project to join"
+                className="min-w-0 flex-1 bg-transparent text-navy outline-none placeholder:text-gray-text"
+              />
+            </div>
+            {/* มือถือใช้ปุ่มค้นหาบนคีย์บอร์ด (enterKeyHint) แทน */}
+            <div className="hidden shrink-0 sm:flex">
+              <Button type="submit" variant="secondary" className="px-6">
+                Search
+              </Button>
+            </div>
           </div>
-          <button
-            type="submit"
-            className="inline-flex min-h-12 flex-auto items-center justify-center rounded-lg bg-navy px-6 text-sm font-semibold text-pure-white transition-colors hover:bg-navy/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:flex-none"
-          >
-            Search
-          </button>
           {(types ?? []).length > 0 && (
-            <nav aria-label="Browse by type" className="flex basis-full flex-wrap items-center gap-2">
-              <span className="mr-1 text-sm text-gray-text">Browse by type</span>
-              {(types ?? []).map((t) => (
-                <Link
-                  key={t.project_type_id}
-                  href={`/explore?type=${t.project_type_id}`}
-                  className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium text-navy transition-colors hover:border-primary hover:bg-soft-peach focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                >
-                  {t.type_name}
-                </Link>
-              ))}
+            <nav aria-label="Browse by type" className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+              <span className="text-sm text-gray-text">Browse by type</span>
+              <ul className="flex flex-wrap gap-1.5 sm:gap-2">
+                {(types ?? []).map((t) => (
+                  <li key={t.project_type_id}>
+                    <Link
+                      href={`/explore?type=${t.project_type_id}`}
+                      className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-border px-2.5 text-xs font-medium text-navy transition-colors hover:border-primary hover:bg-soft-peach focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-4 sm:text-sm"
+                    >
+                      {t.type_name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </nav>
           )}
         </form>
