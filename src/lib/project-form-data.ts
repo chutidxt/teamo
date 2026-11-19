@@ -1,3 +1,4 @@
+import { MIN_SEATS_FOR_OWNER_SKILLS } from "@/lib/project-validation";
 import { isUuid } from "@/lib/validation";
 
 export const text = (formData: FormData, key: string) => String(formData.get(key) ?? "").trim();
@@ -21,4 +22,10 @@ export function parsePositions(raw: string): Position[] | null {
   } catch {
     return null;
   }
+}
+
+export function withoutOwnerSkills(positions: Position[], ownerPositionId: string): Position[] {
+  return positions.map((position) =>
+    position.position_id === ownerPositionId && position.required_count < MIN_SEATS_FOR_OWNER_SKILLS ? { ...position, skill_ids: [] } : position,
+  );
 }

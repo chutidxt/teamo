@@ -7,7 +7,7 @@ import { withNotice } from "@/lib/notice";
 import { bangkokToday } from "@/lib/dates";
 import { toEnglishError } from "@/lib/errors";
 import { editBack, parseOrigin, type ProjectOrigin } from "@/lib/project-origin";
-import { optional, parsePositions, text } from "@/lib/project-form-data";
+import { optional, parsePositions, text, withoutOwnerSkills } from "@/lib/project-form-data";
 import { validateProject, type FormState } from "@/lib/project-validation";
 import { finishImage, prepareImage, undoPreparedImage } from "@/lib/storage/image-field";
 import { createClient } from "@/lib/supabase/server";
@@ -86,7 +86,7 @@ async function save(projectId: string, from: ProjectOrigin | null, _prev: FormSt
     p_title: text(formData, "title"),
     p_project_type_id: typeId,
     p_max_members: maxMembers,
-    p_positions: positions,
+    p_positions: withoutOwnerSkills(positions, ownerPositionId),
     p_project_status: status,
     p_description: text(formData, "description"),
     p_deadline: deadline || undefined,

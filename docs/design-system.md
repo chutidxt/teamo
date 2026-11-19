@@ -72,6 +72,8 @@ Two ways to raise one, both with text from `@/lib/notice`:
 
 Keep these inline instead of toasts because they are page state or validation, not passing feedback: field and form errors (`FormError`), load-failure cards, the ended-project note, "Check your email" after sign up, and result counts.
 
+Create/Edit project form: required fields (name, type, description, team members) show their error as soon as you leave them, not only on Publish. Removing the cover image asks first in a `ConfirmModal`; the image is only removed when the form is saved. On the owner's own position row the "+ Skill" picker is replaced by a short note until the position has 2 or more openings, because skills describe the people being hired; lowering the openings back to 1 clears them.
+
 ## Dropdowns
 
 Use `Select` from `src/components/ui/field.tsx`. The shared `teamo-select` styles in `src/app/globals.css` provide a 48 px minimum control, rounded white picker, 44 px minimum option rows, peach selected state, checkmark, and a navy keyboard focus outline. Long labels wrap and long menus scroll within the viewport.
