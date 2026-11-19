@@ -14,7 +14,8 @@ export const getMyProfile = cache(async () => {
   const userId = await getCurrentUserId();
   if (!userId) return null;
   const supabase = await createClient();
-  const { data } = await supabase.from("users").select("*").eq("user_id", userId).maybeSingle();
+  const { data, error } = await supabase.from("users").select("*").eq("user_id", userId).maybeSingle();
+  if (error) throw new Error("Could not load your profile.");
   return data;
 });
 
@@ -23,10 +24,11 @@ export const hasSkills = cache(async (): Promise<boolean> => {
   const userId = await getCurrentUserId();
   if (!userId) return false;
   const supabase = await createClient();
-  const { count } = await supabase
+  const { count, error } = await supabase
     .from("user_skills")
     .select("skill_id", { count: "exact", head: true })
     .eq("user_id", userId);
+  if (error) throw new Error("Could not load your skills.");
   return (count ?? 0) > 0;
 });
 

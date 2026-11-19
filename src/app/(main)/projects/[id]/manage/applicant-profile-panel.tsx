@@ -5,8 +5,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckIcon, CloseIcon, CopyIcon } from "@/components/ui/icons";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
+import { useToast } from "@/components/ui/toast";
 import { applicationDateFormat, applicationStatusLabels } from "@/lib/application-display";
 import { parseContactInfo } from "@/lib/contact-info";
+import { MESSAGES } from "@/lib/notice";
 import { ConfirmDecision, DecisionButtons, type Decision } from "./decision-form";
 import { statusTone, type Applicant } from "./applicant-row";
 
@@ -171,12 +173,14 @@ export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat
 function ContactSection({ contact }: { contact: string | null }) {
   const rows = parseContactInfo(contact);
   const [copied, setCopied] = useState<number | null>(null);
+  const { show } = useToast();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   async function copy(index: number, value: string) {
     try { await navigator.clipboard.writeText(value); } catch { return; }
     setCopied(index);
+    show(MESSAGES.copied);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(null), 2000);
   }
@@ -204,7 +208,6 @@ function ContactSection({ contact }: { contact: string | null }) {
           })}
         </ul>
       )}
-      <p role="status" className="sr-only">{copied !== null ? "Copied" : ""}</p>
     </section>
   );
 }

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { RedirectType, redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
+import { withNotice } from "@/lib/notice";
 import { bangkokToday } from "@/lib/dates";
 import { toEnglishError } from "@/lib/errors";
 import { editBack, parseOrigin, type ProjectOrigin } from "@/lib/project-origin";
@@ -107,7 +108,10 @@ async function save(projectId: string, from: ProjectOrigin | null, _prev: FormSt
 
   await finishImage(image, project.image_url, "project");
   revalidatePath(`/projects/${projectId}`);
+  revalidatePath(`/projects/${projectId}/manage`);
+  revalidatePath("/");
   revalidatePath("/my-projects");
+  revalidatePath("/applications");
   revalidatePath("/explore");
-  redirect(editBack(projectId, from).href, RedirectType.replace);
+  redirect(withNotice(editBack(projectId, from).href, "project-updated"), RedirectType.replace);
 }

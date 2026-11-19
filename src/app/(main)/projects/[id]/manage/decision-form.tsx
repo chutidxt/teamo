@@ -3,6 +3,8 @@
 import { startTransition, useActionState, useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Textarea } from "@/components/ui/field";
+import { useToast } from "@/components/ui/toast";
+import { MESSAGES } from "@/lib/notice";
 import { decideApplication } from "./actions";
 
 export type Decision = "ACCEPTED" | "REJECTED";
@@ -21,9 +23,13 @@ export function ConfirmDecision({ projectId, applicationId, decision, name, onBa
   projectId: string; applicationId: string; decision: Decision; name: string; onBack: () => void;
   reason: string; onReasonChange: (reason: string) => void;
 }) {
+  const { show } = useToast();
   const [error, action, pending] = useActionState(async (previous: string | null, data: FormData) => {
     const result = await decideApplication(projectId, applicationId, previous, data);
-    if (!result) onReasonChange("");
+    if (!result) {
+      onReasonChange("");
+      show(data.get("decision") === "ACCEPTED" ? MESSAGES.applicationAccepted : MESSAGES.applicationRejected);
+    }
     return result;
   }, null);
   const reasonId = useId();

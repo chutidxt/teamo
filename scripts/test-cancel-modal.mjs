@@ -29,6 +29,8 @@ test('only confirming the modal cancels an application, with pending and error h
     '@/components/ui/button': { Button: 'button' },
     '@/components/ui/confirm-modal': { ConfirmModal: 'confirm-modal' },
     '@/components/ui/field': { FormError: 'form-error' },
+    '@/components/ui/toast': { useToast: () => ({ show() {} }) },
+    '@/lib/notice': { MESSAGES: { applicationWithdrawn: {} } },
     './actions': { cancelApplication: async (id) => {
       assert.equal(id, 'application');
       calls++;

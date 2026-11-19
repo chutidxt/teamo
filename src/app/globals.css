@@ -27,6 +27,10 @@
   /* สีสถานะ (ใช้กับ badge) */
   --color-success: #15803d;
   --color-danger: #b91c1c;
+  --color-success-soft: #ecf5ee;
+  --color-success-line: #b9d9c3;
+  --color-danger-soft: #fbeeee;
+  --color-danger-line: #efc3c3;
 
   /* สีโลโก้ Microsoft */
   --color-ms-red: #f25022;
@@ -177,4 +181,24 @@ body {
     font-size: 0.75rem;
     font-weight: 600;
   }
+}
+
+@keyframes toast-in-bottom {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes toast-in-top {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.toast-enter { animation: toast-in-bottom 220ms ease-out; }
+
+@media (min-width: 768px) {
+  .toast-enter { animation-name: toast-in-top; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter { animation: none; }
 }

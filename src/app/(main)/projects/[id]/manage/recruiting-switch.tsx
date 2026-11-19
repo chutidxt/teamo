@@ -2,6 +2,9 @@
 
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { FormError } from "@/components/ui/field";
+import { useToast } from "@/components/ui/toast";
+import { MESSAGES } from "@/lib/notice";
 import { ButtonLink } from "@/components/ui/button";
 import { setProjectStatus } from "./actions";
 
@@ -11,7 +14,12 @@ export function RecruitingSwitch({ projectId, accepting, full, deadlinePassed, e
   projectId: string; accepting: boolean; full: boolean; deadlinePassed: boolean; eventPassed: boolean; text: string;
 }) {
   const [modal, setModal] = useState<Modal>(null);
-  const [error, action, pending] = useActionState(setProjectStatus.bind(null, projectId), null);
+  const { show } = useToast();
+  const [error, action, pending] = useActionState(async (previous: string | null, data: FormData) => {
+    const result = await setProjectStatus(projectId, previous, data);
+    if (!result) show(data.get("status") === "OPEN" ? MESSAGES.applicationsReopened : MESSAGES.applicationsClosed);
+    return result;
+  }, null);
 
   useEffect(() => {
     if (!pending && !error) setModal(null);
@@ -47,7 +55,7 @@ export function RecruitingSwitch({ projectId, accepting, full, deadlinePassed, e
           <span aria-hidden="true" className={`relative h-7 w-12 rounded-full transition-colors after:absolute after:left-1 after:top-1 after:size-5 after:rounded-full after:bg-pure-white after:transition-transform ${accepting ? "bg-primary after:translate-x-5" : "bg-gray-text/40"}`} />
         </button>
       </div>
-      {error && <p role="alert" className="rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
+      <FormError message={error ?? undefined} />
       {modal === "close" && (
         <ConfirmModal tone="neutral" title="Close applications?" confirmLabel="Close applications" cancelLabel="Keep open" busy={pending}
           description="People won't be able to apply until you turn this back on. You can still review applications you already have."
