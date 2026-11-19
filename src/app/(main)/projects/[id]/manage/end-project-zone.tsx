@@ -3,11 +3,19 @@
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { FormError } from "@/components/ui/field";
+import { useToast } from "@/components/ui/toast";
+import { MESSAGES } from "@/lib/notice";
 import { setProjectStatus } from "./actions";
 
 export function EndProjectZone({ projectId, pending: pendingCount, status }: { projectId: string; pending: number; status: string }) {
   const [target, setTarget] = useState<"COMPLETED" | "CANCELLED" | null>(null);
-  const [error, action, saving] = useActionState(setProjectStatus.bind(null, projectId), null);
+  const { show } = useToast();
+  const [error, action, saving] = useActionState(async (previous: string | null, data: FormData) => {
+    const result = await setProjectStatus(projectId, previous, data);
+    if (!result) show(data.get("status") === "COMPLETED" ? MESSAGES.projectCompleted : MESSAGES.projectCancelled);
+    return result;
+  }, null);
 
   useEffect(() => {
     if (!saving && !error) setTarget(null);
@@ -26,7 +34,7 @@ export function EndProjectZone({ projectId, pending: pendingCount, status }: { p
         <Button variant="secondary" onClick={() => setTarget("COMPLETED")}>Mark as completed</Button>
         <Button variant="dangerOutline" onClick={() => setTarget("CANCELLED")}>Cancel project</Button>
       </div>
-      {error && <p role="alert" className="mt-3 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger">{error}</p>}
+      <div className="mt-3"><FormError message={error ?? undefined} /></div>
       {target && (
         <ConfirmModal
           tone={completing ? "neutral" : "danger"} confirmVariant="secondary" busy={saving}

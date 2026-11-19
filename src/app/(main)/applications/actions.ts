@@ -21,5 +21,7 @@ export async function cancelApplication(applicationId: string, _previousError: s
   }
 
   revalidatePath("/applications");
+  revalidatePath("/");
+  revalidatePath("/explore");
   return null;
 }

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { RedirectType, redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
+import { withNotice } from "@/lib/notice";
 import { bangkokToday } from "@/lib/dates";
 import { toEnglishError } from "@/lib/errors";
 import { optional, parsePositions, text } from "@/lib/project-form-data";
@@ -72,7 +73,8 @@ export async function createProject(_prev: FormState, formData: FormData): Promi
   }
 
   await finishImage(image, null, "project");
+  revalidatePath("/");
   revalidatePath("/my-projects");
   revalidatePath("/explore");
-  redirect(`/projects/${projectId}`, RedirectType.replace);
+  redirect(withNotice(`/projects/${projectId}`, "project-created"), RedirectType.replace);
 }

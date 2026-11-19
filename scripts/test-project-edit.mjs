@@ -34,6 +34,7 @@ const imports = {
   "@/lib/auth": { requireProfile: async () => ({ user_id: ownerId }) },
   "@/lib/dates": { bangkokToday: () => "2026-11-15" },
   "@/lib/errors": { toEnglishError: () => "Please try again." },
+  "@/lib/notice": null,
   "@/lib/project-validation": { validateProject },
   "@/lib/validation": { isUuid },
   "@/lib/storage/image-field": {
@@ -55,14 +56,15 @@ function load(path) {
 }
 imports["@/lib/project-form-data"] = load("../src/lib/project-form-data.ts");
 imports["@/lib/project-origin"] = load("../src/lib/project-origin.ts");
+imports["@/lib/notice"] = load("../src/lib/notice.ts");
 const { editProject, editProjectFrom } = load("../src/app/(main)/projects/[id]/edit/actions.ts");
 const form = new FormData();
 for (const [key, value] of Object.entries({ title: "Updated title", description: "Project description", project_type_id: projectId,
   max_members: "2", project_status: "OPEN", event_name: "Event", positions: JSON.stringify([{ position_id: positionId, required_count: 2, skill_ids: [] }]) })) form.set(key, value);
 await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
 assert.equal(saved.p_event_description, project.event_description, "Saving other fields must preserve event details absent from the editor");
-assert.equal(redirectedTo, `/projects/${projectId}`);
-for (const [from, expected] of [["manage", `/projects/${projectId}/manage`], ["explore", `/projects/${projectId}?from=explore`], ["https://evil.example", `/projects/${projectId}`]]) {
+assert.equal(redirectedTo, `/projects/${projectId}?notice=project-updated`);
+for (const [from, expected] of [["manage", `/projects/${projectId}/manage?notice=project-updated`], ["explore", `/projects/${projectId}?from=explore&notice=project-updated`], ["https://evil.example", `/projects/${projectId}?notice=project-updated`]]) {
   await assert.rejects(editProjectFrom(projectId, from, {}, form), /REDIRECT/);
   assert.equal(redirectedTo, expected, `saving after coming from ${from}`);
 }

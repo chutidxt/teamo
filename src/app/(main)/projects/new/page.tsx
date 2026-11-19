@@ -21,6 +21,7 @@ export default async function CreateProjectPage({ searchParams }: PageProps<"/pr
     supabase.from("positions").select("position_id, position_name").order("position_name"),
     supabase.from("skills").select("skill_id, skill_name").order("skill_name"),
   ]);
+  if (types.error || positions.error || skills.error) throw new Error("Could not load the project form options.");
 
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6">

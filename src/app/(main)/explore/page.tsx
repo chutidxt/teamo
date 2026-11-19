@@ -29,9 +29,10 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
 
   const supabase = await createClient();
   const userId = await getCurrentUserId();
-  const { data: mySkills } = userId
+  const { data: mySkills, error: mySkillsError } = userId
     ? await supabase.from("user_skills").select("skill_id").eq("user_id", userId)
-    : { data: [] };
+    : { data: [], error: null };
+  if (mySkillsError) throw new Error("Could not load your skills.");
   const mySkillIds = (mySkills ?? []).map((s) => s.skill_id);
 
   let projectQuery = supabase.from("project_summaries").select("*");
@@ -45,13 +46,14 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
       : projectQuery.order("created_at", { ascending: false });
   projectQuery = projectQuery.order("project_id");
 
-  const [{ data: projects, error }, { data: types }, { data: positions }, { data: skills }] = await Promise.all([
+  const [{ data: projects, error }, { data: types, error: typesError }, { data: positions, error: positionsError }, { data: skills, error: skillsError }] = await Promise.all([
     readAll((from, to) => projectQuery.range(from, to))
       .then((data) => ({ data, error: false }), () => ({ data: [], error: true })),
     supabase.from("project_types").select("*").order("type_name"),
     supabase.from("positions").select("*").order("position_name"),
     supabase.from("skills").select("*").order("skill_name"),
   ]);
+  if (typesError || positionsError || skillsError) throw new Error("Could not load the filter options.");
 
   const isLive = (p: { project_status: string | null; is_past_deadline: boolean | null }) =>
     p.project_status === "OPEN" && !p.is_past_deadline;

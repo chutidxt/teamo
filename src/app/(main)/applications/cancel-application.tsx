@@ -4,13 +4,17 @@ import { startTransition, useActionState, useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { FormError } from "@/components/ui/field";
+import { useToast } from "@/components/ui/toast";
+import { MESSAGES } from "@/lib/notice";
 import { cancelApplication } from "./actions";
 
 export function CancelApplication({ applicationId }: { applicationId: string }) {
   const [confirming, setConfirming] = useState(false);
+  const { show } = useToast();
   const [error, action, pending] = useActionState(async (previousError: string | null) => {
     const result = await cancelApplication(applicationId, previousError);
     setConfirming(false);
+    if (!result) show(MESSAGES.applicationWithdrawn);
     return result;
   }, null);
   const closeModal = useCallback(() => {

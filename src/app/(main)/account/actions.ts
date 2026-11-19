@@ -8,6 +8,7 @@ import { nameError, tidyName } from "@/lib/profile-validation";
 import { readSkills } from "@/lib/skill-form-data";
 import { finishImage, prepareImage, undoPreparedImage } from "@/lib/storage/image-field";
 import { createClient } from "@/lib/supabase/server";
+import { withNotice } from "@/lib/notice";
 import { isUuid } from "@/lib/validation";
 
 export type FormState = { error?: string; saved?: boolean };
@@ -17,7 +18,7 @@ const text = (formData: FormData, key: string) => String(formData.get(key) ?? ""
 export async function signOut() {
   const supabase = await createClient();
   const { error } = await supabase.auth.signOut();
-  if (error) redirect("/account?logout=failed");
+  if (error) redirect(withNotice("/account", "logout-failed"));
   redirect("/login");
 }
 

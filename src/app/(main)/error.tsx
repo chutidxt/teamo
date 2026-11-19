@@ -1,0 +1,19 @@
+"use client";
+
+import { Button, ButtonLink } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/state";
+
+export default function MainError({ reset }: { error: Error; reset: () => void }) {
+  return (
+    <EmptyState
+      title="Something went wrong"
+      description="We could not load this page. Please try again in a moment."
+      action={
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button variant="primary" onClick={reset}>Try again</Button>
+          <ButtonLink href="/" variant="outline">Back to Home</ButtonLink>
+        </div>
+      }
+    />
+  );
+}
