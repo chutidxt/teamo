@@ -52,6 +52,10 @@
 
 เมื่อ pattern ใหม่เกิดซ้ำอย่างน้อย 2 จุด ให้ย้ายเป็น reusable component และบันทึกการตัดสินใจในเอกสารนี้
 
+## Buttons
+
+`Button` and `ButtonLink` (`src/components/ui/button.tsx`) are the only styled text buttons; do not hand-write a `<button>` that repeats their classes. Variants: `primary` (one per section), `secondary` (navy), `outline`, `ghost`, `slate`, `danger`, `dangerOutline`, `neutralOutline`. Sizes: `md` (44 px minimum), `sm` (36 px, only where the control sits inside a denser row), `icon` (44 × 44 px square, for icon-only buttons; always give it an `aria-label`). `Button` is `type="button"` unless you pass `type="submit"`, so it never submits a form by accident. Buttons show a pointer cursor and `opacity-50` when disabled. The focus ring is orange, except on `primary` and `danger` where it is navy so it stays visible against the fill. A link cannot be `disabled`: pass `aria-disabled` to `ButtonLink` and it greys out, ignores clicks and leaves the Tab order. `SubmitButton` (`submit-button.tsx`) is a `Button type="submit"` for a plain `<form action={...}>`: it disables itself and sets `aria-busy` while the form is sending, and shows `pendingLabel` (use "…", not "...", e.g. "Logging out…"). Forms that use `useActionState` already know `pending` and set `disabled` themselves. Tabs, filter pills, the recruiting switch, the whole-row drawer buttons and the Microsoft sign-in button are deliberately custom.
+
 ## Shared application components
 
 `FilterTabs` owns the filter button markup, counts, pressed state and focus styling. Each feature retains its own filtering and focus recovery; option refs point to the actual buttons. Wrapping and horizontal scrolling remain selectable to preserve the existing page layouts.

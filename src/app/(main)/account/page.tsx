@@ -1,6 +1,6 @@
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LogOutIcon } from "@/components/ui/icons";
+import { SubmitButton } from "@/components/ui/submit-button";
 import type { SelectedSkill } from "@/components/ui/skills-input";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -35,10 +35,10 @@ export default async function AccountPage() {
           <p className="text-sm text-gray-text [overflow-wrap:anywhere]">{profile.email}</p>
         </div>
         <form action={signOut}>
-          <Button type="submit" variant="outline" className="w-full sm:w-auto">
+          <SubmitButton variant="outline" pendingLabel="Logging out…" className="w-full sm:w-auto">
             <LogOutIcon className="size-4" />
             Log out
-          </Button>
+          </SubmitButton>
         </form>
       </Card>
 
