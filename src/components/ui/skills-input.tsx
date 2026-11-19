@@ -118,7 +118,7 @@ export function SkillsInput({ skills, selected, onSelectedChange, onDraftChange,
                   title={locked ? "Add another skill before removing this one" : undefined}
                   aria-label={`Remove ${nameOf(x.skillId)}`}
                   className={cn(
-                    "flex size-6 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-primary",
+                    "relative flex size-6 items-center justify-center rounded-full after:absolute after:-inset-2.5 after:content-[''] focus-visible:outline-2 focus-visible:outline-primary",
                     locked ? "cursor-not-allowed opacity-40" : "hover:bg-pure-white",
                   )}
                 >

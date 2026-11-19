@@ -120,7 +120,7 @@ function ToastPill({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: num
         type="button"
         aria-label="Dismiss notification"
         onClick={() => onDismiss(id)}
-        className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-gray-text hover:bg-navy/10 hover:text-navy focus-visible:outline-2 focus-visible:outline-primary"
+        className="relative flex size-8 shrink-0 cursor-pointer after:absolute after:-inset-1.5 after:content-[''] items-center justify-center rounded-full text-gray-text hover:bg-navy/10 hover:text-navy focus-visible:outline-2 focus-visible:outline-primary"
       >
         <CloseIcon className="size-4" aria-hidden="true" />
       </button>

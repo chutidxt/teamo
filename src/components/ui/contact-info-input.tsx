@@ -92,7 +92,6 @@ export function ContactInfoInput({ id, name, rows, onRowsChange, showErrors, ...
         <Button
           type="button"
           variant="outline"
-          size="sm"
           className="self-start"
           onClick={() => onRowsChange([...visible, emptyContactRow()])}
         >

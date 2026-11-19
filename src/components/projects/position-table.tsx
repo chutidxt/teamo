@@ -7,7 +7,7 @@ import { CloseIcon, TrashIcon } from "@/components/ui/icons";
 import { MIN_SEATS_FOR_OWNER_SKILLS } from "@/lib/project-validation";
 
 const STEP_BUTTON =
-  "flex size-9 items-center justify-center text-lg text-navy hover:bg-gray-bg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:text-gray-text/40 disabled:hover:bg-transparent sm:size-11";
+  "flex size-11 items-center justify-center text-lg text-navy hover:bg-gray-bg focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:text-gray-text/40 disabled:hover:bg-transparent";
 
 function Stepper({ value, onChange, label, canIncrease, min = 1 }: { value: number; onChange: (value: number) => void; label: string; canIncrease: boolean; min?: number }) {
   return (
@@ -175,7 +175,7 @@ export function PositionTable({
                       type="button"
                       aria-label={`Remove ${nameOf(skills, skillId)}`}
                       onClick={() => update(row.positionId, { skillIds: row.skillIds.filter((id) => id !== skillId) })}
-                      className="group inline-flex min-h-9 items-center gap-1.5 rounded-full bg-soft-peach px-3 text-xs font-semibold text-navy ring-1 ring-inset ring-light-orange transition-colors hover:bg-pure-white focus-visible:bg-pure-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      className="group relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] inline-flex min-h-9 items-center gap-1.5 rounded-full bg-soft-peach px-3 text-xs font-semibold text-navy ring-1 ring-inset ring-light-orange transition-colors hover:bg-pure-white focus-visible:bg-pure-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       <span className="group-hover:line-through group-focus-visible:line-through">{nameOf(skills, skillId)}</span>
                       <CloseIcon className="size-3 text-gray-text" />
