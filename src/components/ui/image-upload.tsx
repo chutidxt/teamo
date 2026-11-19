@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { resizeImage } from "@/lib/storage/resize-image";
 import { cn } from "@/lib/cn";
+import { ConfirmModal } from "./confirm-modal";
 import { ImageCropModal } from "./image-crop-modal";
 import { PhotoIcon, TrashIcon } from "./icons";
 
@@ -31,6 +32,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
   const [chosenUrl, setChosenUrl] = useState<string | null>(null);
   const [pending, setPending] = useState<File | null>(null);
   const [removed, setRemoved] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
 
@@ -125,6 +127,20 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
     onChange?.(Boolean(initialUrl));
   }
 
+  function discardChosen() {
+    if (fileInput.current) fileInput.current.value = "";
+    resized.current = null;
+    setChosenUrl(null);
+    setError(undefined);
+    onChange?.(false);
+  }
+
+  function requestCoverRemove() {
+    if (chosenUrl) discardChosen();
+    else if (initialUrl) setConfirmRemove(true);
+    else handleRemove();
+  }
+
   const errorText = error && (
     <p role="alert" className="text-sm text-danger">
       {error}
@@ -204,7 +220,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
             type="button"
             aria-label="Remove image"
             title="Remove image"
-            onClick={handleRemove}
+            onClick={requestCoverRemove}
             disabled={busy}
             className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full bg-pure-white text-navy shadow-picker transition-colors hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
           >
@@ -215,6 +231,19 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
         <p className="text-xs text-gray-text">JPEG, PNG or WebP, up to 20 MB. {hint}</p>
         {errorText}
         {cropModal}
+        {confirmRemove && (
+          <ConfirmModal
+            title="Remove this image?"
+            description="The cover image will be removed when you save. You can choose another one before then."
+            confirmLabel="Remove image"
+            cancelLabel="Keep image"
+            onCancel={() => setConfirmRemove(false)}
+            onConfirm={() => {
+              setConfirmRemove(false);
+              handleRemove();
+            }}
+          />
+        )}
         <input type="hidden" name={`${name}_remove`} value={removed ? "1" : "0"} />
       </div>
     );

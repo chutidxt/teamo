@@ -118,6 +118,15 @@ try {
     assert.equal((await owner.client.from("users").update({ student_id: `changed-${run}` }).eq("user_id", owner.id)).error?.code, "42501");
   });
 
+  await test("a team needs at least two people, even when the app is bypassed", async () => {
+    const created = await owner.client.rpc("create_project", { p_title: `Lifecycle tiny ${run}`, p_project_type_id: type.project_type_id,
+      p_max_members: 1, p_owner_position_id: roles[0].position_id, p_positions: [] });
+    assert.equal(created.error?.message, "VALIDATION_ERROR");
+    const p = await project();
+    assert.match(psql(`update public.projects set max_members = 1 where project_id = '${p.id}'`).error ?? "", /VALIDATION_ERROR/);
+    assert.equal(psql(`update public.projects set max_members = 5 where project_id = '${p.id}'`).error, null);
+  });
+
   await test("only the owner may edit or change project status", async () => {
     const p = await project();
     assert.equal((await status(applicants[0], p.id, "COMPLETED")).error?.message, "NOT_FOUND");

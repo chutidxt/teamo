@@ -7,6 +7,7 @@ export const REOPEN_DEADLINE = "Pick a new Apply by date, or clear it, to reopen
 export const QUALIFY_PREFIX = "If we qualify:";
 export const MIN_TEAM_MEMBERS = 2;
 export const MAX_TEAM_MEMBERS = 99;
+export const MIN_SEATS_FOR_OWNER_SKILLS = 2;
 export const FIELD_ORDER = [
   "title",
   "project_type_id",

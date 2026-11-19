@@ -6,7 +6,7 @@ import { requireProfile } from "@/lib/auth";
 import { withNotice } from "@/lib/notice";
 import { bangkokToday } from "@/lib/dates";
 import { toEnglishError } from "@/lib/errors";
-import { optional, parsePositions, text } from "@/lib/project-form-data";
+import { optional, parsePositions, text, withoutOwnerSkills } from "@/lib/project-form-data";
 import { validateProject, type FormState } from "@/lib/project-validation";
 import { finishImage, prepareImage, undoPreparedImage } from "@/lib/storage/image-field";
 import { createClient } from "@/lib/supabase/server";
@@ -54,7 +54,7 @@ export async function createProject(_prev: FormState, formData: FormData): Promi
     p_project_type_id: typeId,
     p_max_members: maxMembers,
     p_owner_position_id: ownerPositionId,
-    p_positions: positions,
+    p_positions: withoutOwnerSkills(positions, ownerPositionId),
     p_description: text(formData, "description"),
     p_deadline: deadline || undefined,
     p_image_url: image.url ?? undefined,
