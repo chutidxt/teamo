@@ -291,11 +291,11 @@ try {
     await guest.context.close();
     const stranger = await open(outsider, viewports[2]);
     const body = await stranger.page.content();
-    assert.ok(body.includes("ไม่พบหน้านี้"), "a signed-in non-owner sees the not-found page");
+    assert.ok(body.includes("Page not found"), "a signed-in non-owner sees the not-found page");
     assert.ok(!body.includes(title) && !body.includes(`Intro from ann Test ${run}`), "no project or applicant data leaks");
     await stranger.context.close();
     const applicant = await open(ann, viewports[2]);
-    assert.ok((await applicant.page.content()).includes("ไม่พบหน้านี้"), "an applicant sees the not-found page");
+    assert.ok((await applicant.page.content()).includes("Page not found"), "an applicant sees the not-found page");
     await applicant.context.close();
   });
 
