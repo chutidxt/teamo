@@ -26,8 +26,8 @@ function Stepper({ value, onChange, label, canIncrease, min = 1 }: { value: numb
 }
 
 export type RoleRow = { positionId: string; count: number; skillIds: string[]; minCount?: number; locked?: boolean };
-type Option = { id: string; name: string };
-const toOptions = (list: Option[]): ComboboxOption[] => list.map((item) => ({ value: item.id, label: item.name }));
+type Option = { id: string; name: string; group?: string };
+const toOptions = (list: Option[]): ComboboxOption[] => list.map((item) => ({ value: item.id, label: item.name, group: item.group }));
 
 const COLUMNS = "sm:grid-cols-[minmax(0,1.1fr)_9.5rem_minmax(0,1.8fr)_2.75rem]";
 

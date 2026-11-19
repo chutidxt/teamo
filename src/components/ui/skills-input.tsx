@@ -37,7 +37,7 @@ export function SkillsInput({ skills, selected, onSelectedChange, onDraftChange,
     () =>
       skills
         .filter((s) => !selected.some((x) => x.skillId === s.skill_id))
-        .map((s) => ({ value: s.skill_id, label: s.skill_name })),
+        .map((s) => ({ value: s.skill_id, label: s.skill_name, group: s.category })),
     [skills, selected],
   );
 

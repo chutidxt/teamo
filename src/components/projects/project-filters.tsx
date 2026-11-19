@@ -8,7 +8,7 @@ import { Field, Input, Select } from "@/components/ui/field";
 import { ChevronRightIcon, CloseIcon, SearchIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
-export type Option = { value: string; label: string };
+export type Option = { value: string; label: string; group?: string };
 
 export type FilterValues = {
   closed: boolean;
@@ -282,7 +282,7 @@ function FilterCombobox({
       recommended.length > 0
         ? [
             ...recommended.map((o) => ({ ...o, group: "Recommended for you" })),
-            ...options.map((o) => ({ ...o, group: "All skills" })),
+            ...options,
           ]
         : options,
     [recommended, options],
@@ -299,7 +299,6 @@ function FilterCombobox({
           placeholder={all}
           value={current}
           onValueChange={setCurrent}
-          searchGroups={false}
           clearOnType={false}
           emptyMessage={`No matching ${label.toLowerCase()}`}
           className="min-h-11 py-2"

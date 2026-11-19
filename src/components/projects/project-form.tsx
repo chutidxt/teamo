@@ -15,7 +15,7 @@ import { CLOSED_TEXT, recruitingHints } from "@/lib/project-display";
 import { FIELD_ORDER, MAX_TEAM_MEMBERS, MIN_TEAM_MEMBERS, REOPEN_DEADLINE, REOPEN_EVENT, validateProject, type FieldErrors, type FormState } from "@/lib/project-validation";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 
-type Option = { id: string; name: string };
+type Option = { id: string; name: string; group?: string };
 
 export type ProjectInitial = {
   title: string;
@@ -408,7 +408,7 @@ export function ProjectForm({
             <Combobox
               id="owner_position_id"
               aria-label="Your position"
-              options={positions.map((position) => ({ value: position.id, label: position.name }))}
+              options={positions.map((position) => ({ value: position.id, label: position.name, group: position.group }))}
               value={ownerPositionId}
               onValueChange={chooseOwnerPosition}
               placeholder="What will you do on this team?"

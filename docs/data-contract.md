@@ -22,8 +22,9 @@
 - `departments`: `department_id`, `department_name`, `faculty_name` — คณะ/ภาควิชาทางการของ มจธ. (D-008)
   - ไม่มีตัวเลือก "อื่น ๆ" หรือ "ไม่ระบุภาควิชา" ผู้ใช้ต้องเลือกภาควิชาจริง (migration `20261119000300` ลบแถวเหล่านี้ออก) ผลคือ คณะศิลปศาสตร์และบัณฑิตวิทยาลัยการจัดการและนวัตกรรมยังไม่มีภาควิชาในรายการ จนกว่าจะเพิ่มภาควิชาจริงของคณะเหล่านี้
 - `project_types`: `project_type_id`, `type_name` — `Hackathon`, `Competition`, `Personal Project` ทุกประเภทใช้กฎเดียวกัน (D-006)
-- `positions`: `position_id`, `position_name` — รายการกลาง ผู้ใช้เพิ่มเองไม่ได้ (D-005)
-- `skills`: `skill_id`, `skill_name`
+- `positions`: `position_id`, `position_name`, `category` — รายการกลาง ผู้ใช้เพิ่มเองไม่ได้ (D-005) `category` ใช้จัดกลุ่มใน dropdown (เช่น Software, Data & AI, Design & Media) ค่าเริ่มต้นคือ `General`
+- `skills`: `skill_id`, `skill_name`, `category` — จัดกลุ่มใน dropdown เหมือน `positions` (เช่น Programming Languages, Design & Media)
+  - เพิ่ม Position/Skill ใหม่ได้ใน migration แต่ห้ามลบหรือเปลี่ยนชื่อแถวที่มีอยู่ เพราะ `user_skills`, `project_position_skills`, `project_positions` อ้างอิงด้วย id
 
 ### ผู้ใช้
 

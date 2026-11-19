@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
 import { controlClass } from "./field";
 
@@ -10,6 +10,11 @@ export type ComboboxOption = {
   /** หัวข้อกลุ่มที่แสดงเหนือผลลัพธ์ และค้นหาได้ด้วย เช่น ชื่อคณะ */
   group?: string;
 };
+
+const MAX_LIST_HEIGHT = 288;
+const MIN_COMFORTABLE_HEIGHT = 220;
+const MIN_LIST_HEIGHT = 160;
+const LIST_GAP = 16;
 
 const normalize = (s: string) => s.normalize("NFC").toLocaleLowerCase().trim();
 
@@ -73,6 +78,7 @@ export function Combobox({
   const [query, setQuery] = useState(() => (value ? labelOf(value) : ""));
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [place, setPlace] = useState({ up: false, maxHeight: MAX_LIST_HEIGHT });
 
   // ถ้าค่าถูกเปลี่ยนจากภายนอก (เช่น ล้างหลังกด Add) ให้ข้อความในช่องตามไปด้วย
   const emitted = useRef(value);
@@ -99,6 +105,31 @@ export function Combobox({
     setOpen(false);
     setActive(-1);
   }
+
+  function measure() {
+    const rect = inputRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const below = window.innerHeight - rect.bottom - LIST_GAP;
+    const above = rect.top - LIST_GAP;
+    const up = below < MIN_COMFORTABLE_HEIGHT && above > below;
+    const room = up ? above : below;
+    const maxHeight = Math.max(MIN_LIST_HEIGHT, Math.min(MAX_LIST_HEIGHT, room));
+    setPlace((current) => (current.up === up && current.maxHeight === maxHeight ? current : { up, maxHeight }));
+  }
+
+  useLayoutEffect(() => {
+    if (open) measure();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("resize", measure);
+    window.addEventListener("scroll", measure, true);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", measure, true);
+    };
+  }, [open]);
 
   function openList() {
     setOpen(true);
@@ -210,7 +241,8 @@ export function Combobox({
         hidden={!open}
         // กันไม่ให้ช่อง input เสีย focus ตอนคลิกตัวเลือก
         onMouseDown={(e) => e.preventDefault()}
-        className="absolute inset-x-0 top-full z-20 mt-2 max-h-72 overflow-y-auto rounded-xl border border-border bg-pure-white p-1.5 shadow-picker"
+        style={{ maxHeight: place.maxHeight }}
+        className={cn("absolute inset-x-0 z-20 overflow-y-auto rounded-xl border border-border bg-pure-white p-1.5 shadow-picker", place.up ? "bottom-full mb-2" : "top-full mt-2")}
       >
         {results.length === 0 ? (
           <p className="px-3 py-2.5 text-sm text-gray-text">{emptyMessage}</p>

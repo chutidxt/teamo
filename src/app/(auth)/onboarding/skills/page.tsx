@@ -10,7 +10,7 @@ export default async function OnboardingSkillsPage() {
 
   const supabase = await createClient();
   const [{ data: skills }, { data: mine }] = await Promise.all([
-    supabase.from("skills").select("*").order("skill_name"),
+    supabase.from("skills").select("*").order("category").order("skill_name"),
     supabase.from("user_skills").select("skill_id, skill_level").eq("user_id", userId),
   ]);
   const current = Object.fromEntries((mine ?? []).map((s) => [s.skill_id, s.skill_level]));

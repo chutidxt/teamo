@@ -49,8 +49,8 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
     readAll((from, to) => projectQuery.range(from, to))
       .then((data) => ({ data, error: false }), () => ({ data: [], error: true })),
     supabase.from("project_types").select("*").order("type_name"),
-    supabase.from("positions").select("*").order("position_name"),
-    supabase.from("skills").select("*").order("skill_name"),
+    supabase.from("positions").select("*").order("category").order("position_name"),
+    supabase.from("skills").select("*").order("category").order("skill_name"),
   ]);
   if (typesError || positionsError || skillsError) throw new Error("Could not load the filter options.");
 
@@ -165,8 +165,8 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
       <ProjectFilters
         values={filters}
         types={(types ?? []).map((t) => ({ value: t.project_type_id, label: t.type_name }))}
-        positions={(positions ?? []).map((p) => ({ value: p.position_id, label: p.position_name }))}
-        skills={(skills ?? []).map((s) => ({ value: s.skill_id, label: s.skill_name }))}
+        positions={(positions ?? []).map((p) => ({ value: p.position_id, label: p.position_name, group: p.category }))}
+        skills={(skills ?? []).map((s) => ({ value: s.skill_id, label: s.skill_name, group: s.category }))}
         mySkillIds={mySkillIds}
       />
 

@@ -36,8 +36,8 @@ export default async function EditProjectPage({ params, searchParams }: PageProp
 
   const [types, positions, skills, availability, applications, positionSkills] = await Promise.all([
     supabase.from("project_types").select("project_type_id, type_name").order("type_name"),
-    supabase.from("positions").select("position_id, position_name").order("position_name"),
-    supabase.from("skills").select("skill_id, skill_name").order("skill_name"),
+    supabase.from("positions").select("position_id, position_name, category").order("category").order("position_name"),
+    supabase.from("skills").select("skill_id, skill_name, category").order("category").order("skill_name"),
     supabase.from("position_availability").select("project_position_id, position_id, required_count, accepted_count").eq("project_id", id),
     supabase.from("applications").select("project_position_id, user_id, application_status").eq("project_id", id),
     supabase.from("project_position_skills").select("project_position_id, skill_id, project_positions!inner(project_id)").eq("project_positions.project_id", id),
@@ -101,8 +101,8 @@ export default async function EditProjectPage({ params, searchParams }: PageProp
         today={bangkokToday()}
         backHref={back.href}
         types={(types.data ?? []).map((t) => ({ id: t.project_type_id, name: t.type_name }))}
-        positions={(positions.data ?? []).map((p) => ({ id: p.position_id, name: p.position_name }))}
-        skills={(skills.data ?? []).map((s) => ({ id: s.skill_id, name: s.skill_name }))}
+        positions={(positions.data ?? []).map((p) => ({ id: p.position_id, name: p.position_name, group: p.category }))}
+        skills={(skills.data ?? []).map((s) => ({ id: s.skill_id, name: s.skill_name, group: s.category }))}
       />
     </div>
   );

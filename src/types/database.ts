@@ -59,14 +59,14 @@ isOneToOne: false
                   ]
                 },"positions": {
                   Row: {
-                    "created_at": string,"position_id": string,"position_name": string
+                    "category": string,"created_at": string,"position_id": string,"position_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"position_id"?: string,"position_name": string
+                    "category"?: string,"created_at"?: string,"position_id"?: string,"position_name": string
                   }
                   Update: {
-                    "created_at"?: string,"position_id"?: string,"position_name"?: string
+                    "category"?: string,"created_at"?: string,"position_id"?: string,"position_name"?: string
                   }
                   Relationships: [
                     
@@ -183,14 +183,14 @@ isOneToOne: false
                   ]
                 },"skills": {
                   Row: {
-                    "created_at": string,"skill_id": string,"skill_name": string
+                    "category": string,"created_at": string,"skill_id": string,"skill_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"skill_id"?: string,"skill_name": string
+                    "category"?: string,"created_at"?: string,"skill_id"?: string,"skill_name": string
                   }
                   Update: {
-                    "created_at"?: string,"skill_id"?: string,"skill_name"?: string
+                    "category"?: string,"created_at"?: string,"skill_id"?: string,"skill_name"?: string
                   }
                   Relationships: [
                     

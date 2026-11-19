@@ -13,7 +13,7 @@ export default async function AccountPage() {
   const supabase = await createClient();
   const [{ data: departments, error: departmentsError }, { data: skills, error: skillsError }, { data: mine, error: mineError }] = await Promise.all([
     supabase.from("departments").select("*").order("faculty_name").order("department_name"),
-    supabase.from("skills").select("*").order("skill_name"),
+    supabase.from("skills").select("*").order("category").order("skill_name"),
     supabase.from("user_skills").select("skill_id, skill_level").eq("user_id", profile.user_id),
   ]);
   if (departmentsError || skillsError || mineError) throw new Error("Could not load your account details.");
