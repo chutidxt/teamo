@@ -10,7 +10,8 @@ export function ImageCropModal({
   aspect = 16 / 9,
   outputWidth = 1280,
   title = "Choose the cover area",
-  description = "Drag the picture to choose what shows on your project card.",
+  description = "Drag the picture, or use the arrow keys, to choose what shows on your project card.",
+  round = false,
   onCancel,
   onConfirm,
 }: {
@@ -19,9 +20,12 @@ export function ImageCropModal({
   outputWidth?: number;
   title?: string;
   description?: string;
+  /** แสดงวงกลมทับกรอบ (รูปโปรไฟล์): ไฟล์ที่ได้ยังเป็นสี่เหลี่ยมตาม aspect วงกลมเป็นแค่ตัวช่วยเล็ง */
+  round?: boolean;
   onCancel: () => void;
   onConfirm: (blob: Blob) => void;
 }) {
+  const panelRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const drag = useRef<{ px: number; py: number; x: number; y: number } | null>(null);
@@ -47,9 +51,33 @@ export function ImageCropModal({
     return () => window.removeEventListener("resize", measure);
   }, []);
 
+  // เปิดแล้วย้าย focus มาที่กรอบรูป และคืนให้จุดเดิมเมื่อปิด
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    frameRef.current?.focus({ preventScroll: true });
+    return () => previous?.focus({ preventScroll: true });
+  }, []);
+
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onCancel();
+      if (event.key === "Escape") {
+        onCancel();
+        return;
+      }
+      // Tab วนอยู่ในหน้าต่าง ไม่หลุดไปถึงหน้าเว็บข้างหลัง
+      if (event.key !== "Tab" || !panelRef.current) return;
+      const focusable = [...panelRef.current.querySelectorAll<HTMLElement>('[tabindex="0"], button:not(:disabled)')];
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const inside = panelRef.current.contains(document.activeElement);
+      if (event.shiftKey && (document.activeElement === first || !inside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+        event.preventDefault();
+        first.focus();
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -61,6 +89,15 @@ export function ImageCropModal({
   const dispH = natural.h * scale;
   const x = clamp(pos.x, frame.w - dispW, 0);
   const y = clamp(pos.y, frame.h - dispH, 0);
+
+  // ปุ่มลูกศรเลื่อนรูป (Shift = เลื่อนทีละมาก) สำหรับคนที่ลากไม่ได้
+  function onFrameKey(event: React.KeyboardEvent<HTMLDivElement>) {
+    const step = event.shiftKey ? 40 : 8;
+    const move = { ArrowLeft: [step, 0], ArrowRight: [-step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[event.key];
+    if (!move || !ready) return;
+    event.preventDefault();
+    setPos({ x: clamp(x + move[0], frame.w - dispW, 0), y: clamp(y + move[1], frame.h - dispH, 0) });
+  }
 
   function onLoad(event: React.SyntheticEvent<HTMLImageElement>) {
     const img = event.currentTarget;
@@ -99,16 +136,22 @@ export function ImageCropModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby="crop-title" className="flex w-full max-w-sm flex-col gap-3 rounded-2xl bg-pure-white p-4 shadow-picker sm:max-w-md lg:max-w-lg lg:gap-4 lg:p-6">
+      <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="crop-title" aria-describedby="crop-description" className="flex w-full max-w-sm flex-col gap-3 rounded-2xl bg-pure-white p-4 shadow-picker sm:max-w-md lg:max-w-lg lg:gap-4 lg:p-6">
         <div className="flex flex-col gap-1">
           <h2 id="crop-title" className="text-lg font-bold">
             {title}
           </h2>
-          <p className="text-sm text-gray-text">{description}</p>
+          <p id="crop-description" className="text-sm text-gray-text">
+            {description}
+          </p>
         </div>
 
         <div
           ref={frameRef}
+          tabIndex={0}
+          role="group"
+          aria-label="Picture position. Use the arrow keys to move the picture."
+          onKeyDown={onFrameKey}
           onPointerDown={(event) => {
             if (!ready) return;
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -125,7 +168,7 @@ export function ImageCropModal({
           onPointerUp={() => (drag.current = null)}
           onPointerCancel={() => (drag.current = null)}
           style={{ aspectRatio: aspect }}
-          className="relative w-full touch-none select-none overflow-hidden rounded-lg bg-gray-bg cursor-grab active:cursor-grabbing"
+          className="relative w-full touch-none select-none overflow-hidden rounded-lg bg-gray-bg cursor-grab focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:cursor-grabbing"
         >
           {src && (
             <img
@@ -137,6 +180,12 @@ export function ImageCropModal({
               onError={() => setError("Could not read this image. Try a different file.")}
               className="absolute max-w-none"
               style={{ left: x, top: y, width: dispW || undefined, height: dispH || undefined }}
+            />
+          )}
+          {round && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-full border-2 border-pure-white/90 shadow-[0_0_0_9999px] shadow-navy/55"
             />
           )}
         </div>

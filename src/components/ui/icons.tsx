@@ -160,11 +160,29 @@ export function TrashIcon(props: IconProps) {
   );
 }
 
+export function LogOutIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="m16 17 5-5-5-5M21 12H9" />
+    </svg>
+  );
+}
+
 export function AlertIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>
       <path d="M12 4 3 19.5h18L12 4Z" />
       <path d="M12 10v4.5M12 17.2v.1" />
+    </svg>
+  );
+}
+
+export function BanIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m5.6 5.6 12.8 12.8" />
     </svg>
   );
 }
@@ -178,10 +196,48 @@ export function ClockIcon(props: IconProps) {
   );
 }
 
+export function CopyIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+    </svg>
+  );
+}
+
+export function EyeIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+export function PencilIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+      <path d="m13.5 6.5 4 4" />
+    </svg>
+  );
+}
+
 export function ArrowRightIcon(props: IconProps) {
   return (
     <svg {...base} {...props}>
       <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+export function MicrosoftIcon(props: IconProps) {
+  return (
+    <svg width={20} height={20} viewBox="0 0 21 21" aria-hidden="true" {...props}>
+      <rect x="1" y="1" width="9" height="9" className="fill-ms-red" />
+      <rect x="11" y="1" width="9" height="9" className="fill-ms-green" />
+      <rect x="1" y="11" width="9" height="9" className="fill-ms-blue" />
+      <rect x="11" y="11" width="9" height="9" className="fill-ms-yellow" />
     </svg>
   );
 }

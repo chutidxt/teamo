@@ -1,57 +1,32 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useId, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Textarea } from "@/components/ui/field";
 import { decideApplication } from "./actions";
 
-type Decision = "ACCEPTED" | "REJECTED";
+export type Decision = "ACCEPTED" | "REJECTED";
 
-export function DecisionForm({ projectId, applicationId, hasSeat }: { projectId: string; applicationId: string; hasSeat: boolean }) {
-  const [decision, setDecision] = useState<Decision | null>(null);
-  const reasonId = useId();
-  const acceptButton = useRef<HTMLButtonElement>(null);
-  const rejectButton = useRef<HTMLButtonElement>(null);
-  const lastDecision = useRef<Decision | null>(null);
-
-  useEffect(() => {
-    if (decision !== null) return;
-    const last = lastDecision.current;
-    if (last) {
-      const target = last === "ACCEPTED" && hasSeat ? acceptButton : rejectButton;
-      target.current?.focus();
-    }
-    lastDecision.current = null;
-  }, [decision, hasSeat]);
-
-  return decision === null ? (
-    <div className="flex flex-wrap gap-2">
-      <Button ref={acceptButton} type="button" variant="secondary" disabled={!hasSeat} onClick={() => setDecision("ACCEPTED")}>Accept applicant</Button>
-      <Button ref={rejectButton} type="button" variant="outline" onClick={() => setDecision("REJECTED")}>Reject applicant</Button>
-      {!hasSeat && <p className="basis-full text-sm text-gray-text">This position is full. You can still review or reject pending applications.</p>}
+export function DecisionButtons({ hasSeat, onChoose, fill = false }: { hasSeat: boolean; onChoose: (decision: Decision) => void; fill?: boolean }) {
+  const layout = hasSeat ? "grid-cols-2" : "grid-cols-1";
+  return (
+    <div className={fill ? `grid ${layout} gap-2` : `grid ${layout} gap-2 sm:flex`}>
+      <Button type="button" variant="neutralOutline" onClick={() => onChoose("REJECTED")}>Reject</Button>
+      {hasSeat && <Button type="button" onClick={() => onChoose("ACCEPTED")}>Accept</Button>}
     </div>
-  ) : (
-    <ConfirmDecision
-      projectId={projectId}
-      applicationId={applicationId}
-      decision={decision}
-      reasonId={reasonId}
-      onBack={() => {
-        lastDecision.current = decision;
-        setDecision(null);
-      }}
-    />
   );
 }
 
-function ConfirmDecision({ projectId, applicationId, decision, reasonId, onBack }: {
-  projectId: string;
-  applicationId: string;
-  decision: Decision;
-  reasonId: string;
-  onBack: () => void;
+export function ConfirmDecision({ projectId, applicationId, decision, name, onBack, reason, onReasonChange }: {
+  projectId: string; applicationId: string; decision: Decision; name: string; onBack: () => void;
+  reason: string; onReasonChange: (reason: string) => void;
 }) {
-  const [error, action, pending] = useActionState(decideApplication.bind(null, projectId, applicationId), null);
+  const [error, action, pending] = useActionState(async (previous: string | null, data: FormData) => {
+    const result = await decideApplication(projectId, applicationId, previous, data);
+    if (!result) onReasonChange("");
+    return result;
+  }, null);
+  const reasonId = useId();
   const accepting = decision === "ACCEPTED";
   const reasonInput = useRef<HTMLTextAreaElement>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
@@ -63,7 +38,7 @@ function ConfirmDecision({ projectId, applicationId, decision, reasonId, onBack 
   return (
     <form
       action={action}
-      className="flex flex-col gap-3 rounded-lg bg-gray-bg p-4"
+      className="flex flex-col gap-3 border-t border-border bg-gray-bg p-4 [--color-gray-text:var(--color-slate)] sm:px-5"
       onSubmit={(event) => {
         event.preventDefault();
         if (pending) return;
@@ -72,18 +47,19 @@ function ConfirmDecision({ projectId, applicationId, decision, reasonId, onBack 
       }}
     >
       <input type="hidden" name="decision" value={decision} />
-      <p className="text-sm font-semibold">{accepting ? "Accept this applicant into your team?" : "Reject this application?"}</p>
-      <p className="text-sm text-gray-text">{accepting ? "This will fill one seat in this position. This decision cannot be undone here." : "The applicant will see your feedback in My Applications. This decision cannot be undone here."}</p>
-      {!accepting && (
-        <Field label="Rejection feedback (required)" htmlFor={reasonId}>
-          <Textarea ref={reasonInput} id={reasonId} name="reason" required autoFocus disabled={pending} />
+      <p className="text-sm font-semibold">{accepting ? `Accept ${name} into your team?` : `Reject ${name}?`}</p>
+      {accepting ? (
+        <p className="text-sm text-gray-text">This fills one seat in this position. You can&apos;t undo it here.</p>
+      ) : (
+        <Field label="Reason for rejecting" htmlFor={reasonId} mark="required" hint="The applicant will see this.">
+          <Textarea ref={reasonInput} id={reasonId} name="reason" rows={3} required autoFocus disabled={pending} value={reason} onChange={(event) => onReasonChange(event.currentTarget.value)} />
         </Field>
       )}
       <FormError message={error ?? undefined} />
-      <div className="flex flex-wrap gap-2">
-        <Button type="button" variant="ghost" disabled={pending} onClick={onBack} autoFocus={accepting}>Back</Button>
-        <Button ref={confirmButton} type="submit" variant="secondary" disabled={pending}>
-          {pending ? "Saving..." : accepting ? "Confirm acceptance" : "Confirm rejection"}
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+        <Button type="button" variant="ghost" disabled={pending} onClick={onBack} autoFocus={accepting}>Go back</Button>
+        <Button ref={confirmButton} type="submit" variant={accepting ? "primary" : "danger"} disabled={pending}>
+          {pending ? "Saving..." : accepting ? "Confirm accept" : "Reject applicant"}
         </Button>
       </div>
     </form>

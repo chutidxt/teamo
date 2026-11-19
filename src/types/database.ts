@@ -438,6 +438,9 @@ isOneToOne: false
 "set_my_skills":
 { Args: { "p_skills": Json }; Returns: undefined
                            },
+"set_project_status":
+{ Args: { "p_project_id": string,"p_status": string }; Returns: undefined
+                           },
 "submit_application":
 { Args: { "p_message"?: string,"p_project_position_id": string }; Returns: {
               "accepted_at": string | null,

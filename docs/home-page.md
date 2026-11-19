@@ -23,6 +23,10 @@
 
 นี่เป็นกฎตายตัว ไม่ใช่ AI recommendation ที่ product scope ยกเว้นไว้
 
+## Merge verification — 17 November 2026
+
+Integrated with the consolidated Auth/login work, keeping both sets of npm scripts and reusing the existing shared Check/Plus icons. `npm run check`, production build and `npm run test:home` passed; CI now runs the Home checks. The existing application-flow integration script also checks Home recommendations, pending-project exclusions, owner pending counts, recent accepted/rejected states, feedback and private-data isolation. These checks passed against an isolated local Supabase stack, preserving the existing local services and data. Orca browser login → Home and search → Explore navigation passed, and the rendered Home screenshot was inspected.
+
 ### Test case (ผู้ใช้มี React, Node.js, Figma)
 
 | โปรเจกต์ | ประเภท | ปิดใน | ตำแหน่งว่าง (Skill) | คะแนน |
