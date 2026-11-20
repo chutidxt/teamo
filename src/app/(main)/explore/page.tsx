@@ -157,7 +157,6 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <p className="text-sm font-semibold uppercase tracking-wide text-primary">Explore</p>
         <h1 className="text-4xl font-bold">Explore Projects</h1>
         <p className="mt-2 text-gray-text">Find projects and teammates to build something together.</p>
       </header>
