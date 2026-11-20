@@ -158,7 +158,7 @@ try {
     await test(`both RPCs reject reopening a passed ${field} and allow repairing it`, async () => {
       const p = await project();
       data(await status(owner, p.id, "CLOSED"), "Close synthetic project");
-      assert.equal(psql(`update public.projects set ${field} = '${past}' where project_id = '${p.id}'`).error, null, "Set synthetic expired date");
+      assert.equal(psql(`alter table public.projects disable trigger require_apply_by_with_event_date; update public.projects set ${field} = '${past}' where project_id = '${p.id}'; alter table public.projects enable trigger require_apply_by_with_event_date`).error, null, "Set synthetic expired date");
       assert.equal((await status(owner, p.id, "OPEN")).error?.message, code);
       const saved = await readProject(p.id);
       assert.equal((await edit(owner, p.id, { p_title: "This edit must roll back", p_project_status: "OPEN" })).error?.message, code);
