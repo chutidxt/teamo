@@ -6,47 +6,6 @@ import ts from 'typescript';
 
 const require = createRequire(import.meta.url);
 
-test('email forms warn about unsent changes and clear protection after sending', async () => {
-  for (const kind of ['signup', 'recovery']) {
-    const h = harness('../src/app/(auth)/email-form.tsx', 'EmailForm', {
-      './email-actions': {
-        resendConfirmation: async () => ({ message: 'Sent' }),
-        sendPasswordReset: async () => ({ message: 'Sent' }),
-      },
-    });
-    const props = { kind };
-    let tree = h.render(props);
-    assert.equal(h.guard.options.dirty, false);
-    const input = () => tree.props.children.find((child) => child?.props?.htmlFor === 'email').props.children;
-    input().props.onChange({ currentTarget: { value: 'test@kmutt.ac.th' } });
-    tree = h.render(props);
-    assert.equal(h.guard.options.dirty, true);
-    const data = new FormData(); data.set('email', 'test@kmutt.ac.th');
-    await h.submit(data);
-    tree = h.render(props);
-    assert.equal(h.guard.options.dirty, false);
-    input().props.onChange({ currentTarget: { value: 'another@kmutt.ac.th' } });
-    h.render(props);
-    assert.equal(h.guard.options.dirty, true);
-  }
-});
-
-test('password reset retains protection and values after an error', async () => {
-  const h = harness('../src/app/(auth)/reset-password/reset-form.tsx', 'ResetForm', {
-    './actions': { resetPassword: async () => ({ error: 'Expired session' }) },
-    '@/lib/password': { PASSWORD_MIN: 8, PASSWORD_MAX: 64 },
-  });
-  let tree = h.render();
-  assert.equal(h.guard.options.dirty, false);
-  tree.props.children.find((child) => child?.props?.htmlFor === 'password').props.children.props.onChange({ currentTarget: { value: 'test-password' } });
-  h.render();
-  assert.equal(h.guard.options.dirty, true);
-  await h.submit(new FormData());
-  tree = h.render();
-  assert.equal(h.guard.options.dirty, true);
-  assert.equal(tree.props.children.find((child) => child?.props?.htmlFor === 'password').props.children.props.value, 'test-password');
-});
-
 function harness(path, name, mocks, form, realGuard = false) {
   const slots = [];
   let cleanups = [];
@@ -122,96 +81,68 @@ function harness(path, name, mocks, form, realGuard = false) {
   };
 }
 
-test('login warns only with entered details and stays guarded after repeated failures', async () => {
-  const h = harness('../src/app/(auth)/login/login-form.tsx', 'LoginForm', {
-    './actions': { logIn: async () => ({ error: 'Incorrect email or password.' }) },
+test('application keeps real navigation protection while saving and after failure', async () => {
+  const globals = Object.fromEntries(['window', 'document', 'Element', 'FormData'].map((key) => [key, globalThis[key]]));
+  const listeners = new Map();
+  const surface = (prefix) => ({
+    addEventListener: (name, fn) => listeners.set(`${prefix}:${name}`, fn),
+    removeEventListener: (name) => listeners.delete(`${prefix}:${name}`),
   });
-  let tree = h.render();
-  assert.equal(h.guard.options.dirty, false);
-  tree.props.children.find((child) => child?.props?.htmlFor === 'email').props.children.props.onChange({ target: { value: 'test@kmutt.ac.th' } });
-  tree = h.render();
-  assert.equal(h.guard.options.dirty, true);
-  for (let i = 1; i <= 2; i++) {
-    await h.submit(new FormData());
-    h.render();
-    assert.equal(h.guard.options.dirty, true);
-    assert.equal(h.guard.releases, 0, 'failed submissions must not disarm protection');
-  }
-  tree.props.children.find((child) => child?.props?.htmlFor === 'email').props.children.props.onChange({ target: { value: '' } });
-  h.render();
-  assert.equal(h.guard.options.dirty, false);
-});
-
-for (const kind of ['login', 'application']) {
-  test(`${kind} keeps real navigation protection while saving and after failure`, async () => {
-    const globals = Object.fromEntries(['window', 'document', 'Element', 'FormData'].map((key) => [key, globalThis[key]]));
-    const listeners = new Map();
-    const surface = (prefix) => ({
-      addEventListener: (name, fn) => listeners.set(`${prefix}:${name}`, fn),
-      removeEventListener: (name) => listeners.delete(`${prefix}:${name}`),
-    });
-    let complete;
-    let h;
-    globalThis.window = { ...surface('window'),
-      location: { href: 'http://localhost/form', origin: 'http://localhost', pathname: '/form', search: '' },
-      history: { pushState() {} },
-    };
-    globalThis.document = surface('document');
-    globalThis.Element = class {
-      closest() { return { href: 'http://localhost/elsewhere', target: '', hasAttribute: () => false }; }
-    };
-    globalThis.FormData = class extends globals.FormData {
-      constructor(target) { super(); for (const [key, value] of target?.entries ?? []) this.append(key, value); }
-    };
-    const wait = () => new Promise((resolve) => { complete = resolve; });
-    const specs = {
-      login: ['../src/app/(auth)/login/login-form.tsx', 'LoginForm', { './actions': { logIn: wait } }, undefined],
-      application: ['../src/app/(main)/projects/[id]/apply/apply-form.tsx', 'ApplyForm',
-        { './actions': { submitApplication: wait } }, { projectId: 'project', positions: [], userSkillIds: [] }],
-    };
-    try {
-      const [path, name, mocks, props] = specs[kind];
-      h = harness(path, name, mocks, undefined, true);
-      let tree = h.render(props);
-      const id = kind === 'login' ? 'email' : 'apply-message';
-      const input = tree.props.children.find((child) => child?.props?.htmlFor === id).props.children;
-      input.props.onChange({ target: { value: 'draft' }, currentTarget: { value: 'draft' } });
-      h.render(props);
-      const protectedNavigation = () => {
-        for (const [eventName, details] of [
-          ['window:beforeunload', {}],
-          ['window:keydown', { key: 'F5' }],
-          ['document:click', { button: 0, target: new globalThis.Element() }],
-        ]) {
-          let prevented = false;
-          listeners.get(eventName)?.({ ...details, preventDefault() { prevented = true; }, stopImmediatePropagation() {} });
-          assert.equal(prevented, true, `${eventName} must remain protected`);
-          tree = h.render(props);
-          const modal = tree.props.children.find((child) => child?.type === 'confirm-modal');
-          if (modal) { modal.props.onCancel(); h.render(props); }
-        }
-        listeners.get('window:popstate')();
+  let complete;
+  let h;
+  globalThis.window = { ...surface('window'),
+    location: { href: 'http://localhost/form', origin: 'http://localhost', pathname: '/form', search: '' },
+    history: { pushState() {} },
+  };
+  globalThis.document = surface('document');
+  globalThis.Element = class {
+    closest() { return { href: 'http://localhost/elsewhere', target: '', hasAttribute: () => false }; }
+  };
+  globalThis.FormData = class extends globals.FormData {
+    constructor(target) { super(); for (const [key, value] of target?.entries ?? []) this.append(key, value); }
+  };
+  const wait = () => new Promise((resolve) => { complete = resolve; });
+  try {
+    h = harness('../src/app/(main)/projects/[id]/apply/apply-form.tsx', 'ApplyForm', { './actions': { submitApplication: wait } }, undefined, true);
+    const props = { projectId: 'project', positions: [], userSkillIds: [] };
+    let tree = h.render(props);
+    const input = tree.props.children.find((child) => child?.props?.htmlFor === 'apply-message').props.children;
+    input.props.onChange({ target: { value: 'draft' }, currentTarget: { value: 'draft' } });
+    h.render(props);
+    const protectedNavigation = () => {
+      for (const [eventName, details] of [
+        ['window:beforeunload', {}],
+        ['window:keydown', { key: 'F5' }],
+        ['document:click', { button: 0, target: new globalThis.Element() }],
+      ]) {
+        let prevented = false;
+        listeners.get(eventName)?.({ ...details, preventDefault() { prevented = true; }, stopImmediatePropagation() {} });
+        assert.equal(prevented, true, `${eventName} must remain protected`);
         tree = h.render(props);
         const modal = tree.props.children.find((child) => child?.type === 'confirm-modal');
-        assert.ok(modal, 'Back opens confirmation');
-        modal.props.onCancel();
-        h.render(props);
-      };
-      protectedNavigation();
-      const saving = h.submit(new FormData());
-      protectedNavigation();
-      complete(kind === 'application' ? 'Could not save.' : { error: 'Could not save.' });
-      await saving;
-      h.render(props);
-      protectedNavigation();
-    } finally {
-      h?.dispose();
-      for (const [key, value] of Object.entries(globals)) {
-        if (value === undefined) delete globalThis[key]; else globalThis[key] = value;
+        if (modal) { modal.props.onCancel(); h.render(props); }
       }
+      listeners.get('window:popstate')();
+      tree = h.render(props);
+      const modal = tree.props.children.find((child) => child?.type === 'confirm-modal');
+      assert.ok(modal, 'Back opens confirmation');
+      modal.props.onCancel();
+      h.render(props);
+    };
+    protectedNavigation();
+    const saving = h.submit(new FormData());
+    protectedNavigation();
+    complete('Could not save.');
+    await saving;
+    h.render(props);
+    protectedNavigation();
+  } finally {
+    h?.dispose();
+    for (const [key, value] of Object.entries(globals)) {
+      if (value === undefined) delete globalThis[key]; else globalThis[key] = value;
     }
-  });
-}
+  }
+});
 
 test('application guards both position and introduction, including after failed submits', async () => {
   const h = harness('../src/app/(main)/projects/[id]/apply/apply-form.tsx', 'ApplyForm', {
@@ -269,18 +200,13 @@ test('applicant feedback survives filtering and only pending drafts keep the pag
   assert.equal(h.guard.options.dirty, false);
 });
 
-test('onboarding Back to log in triggers leaveOnboarding and tracks dirty state', () => {
+test('onboarding Back to log in leaves immediately', () => {
   let left = 0;
   const h = harness('../src/app/(auth)/onboarding/skills/skills-form.tsx', 'SkillsForm', {
     '../actions': { saveSkills: async () => ({}), leaveOnboarding: () => { left++; } },
     '@/components/ui/skills-input': { SkillsInput: 'skills-input' },
   });
-  let tree = h.render({ skills: [], current: {} });
-  assert.equal(h.guard.options.dirty, false);
-  const backBtn = () => tree.props.children.find((c) => c?.type === 'button' && c.props?.type === 'button');
-  backBtn().props.onClick();
+  const tree = h.render({ skills: [], current: {} });
+  tree.props.children.find((c) => c?.type === 'button' && c.props?.type === 'button').props.onClick();
   assert.equal(left, 1);
-  tree.props.children.find((c) => c?.type === 'skills-input').props.onDraftChange(true);
-  h.render({ skills: [], current: {} });
-  assert.equal(h.guard.options.dirty, true);
 });

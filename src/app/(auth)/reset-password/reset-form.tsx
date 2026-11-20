@@ -4,7 +4,6 @@ import { startTransition, useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
 import { PASSWORD_MIN, PASSWORD_MAX } from "@/lib/password";
-import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { resetPassword, type ResetState } from "./actions";
 export function ResetForm() {
   const [password, setPassword] = useState("");
@@ -13,12 +12,6 @@ export function ResetForm() {
     resetPassword,
     {},
   );
-  const { dialog } = useLeaveGuard({
-    dirty: Boolean(password || confirm),
-    href: "/forgot-password",
-    title: "Discard your password changes?",
-    description: "Your new password won't be saved.",
-  });
   return (
     <form action={action} onSubmit={(event) => {
       event.preventDefault();
@@ -26,7 +19,6 @@ export function ResetForm() {
       const data = new FormData(event.currentTarget);
       startTransition(() => action(data));
     }} className="flex flex-col gap-4" aria-busy={pending}>
-      {dialog}
       <FormError message={state.error} />
       <Field
         label="New password"

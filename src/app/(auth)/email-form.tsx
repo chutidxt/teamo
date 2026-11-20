@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
-import { useLeaveGuard } from "@/lib/use-leave-guard";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
 import {
@@ -12,23 +11,10 @@ import {
 
 export function EmailForm({ kind }: { kind: "signup" | "recovery" }) {
   const [email, setEmail] = useState("");
-  const [sentEmail, setSentEmail] = useState("");
   const [state, action, pending] = useActionState<EmailState, FormData>(
-    async (previous, data) => {
-      const send = kind === "signup" ? resendConfirmation : sendPasswordReset;
-      const result = await send(previous, data);
-      if (result.message) setSentEmail(String(data.get("email") ?? ""));
-      return result;
-    },
+    (previous, data) => (kind === "signup" ? resendConfirmation : sendPasswordReset)(previous, data),
     {},
   );
-  const { dialog } = useLeaveGuard({
-    dirty: email !== sentEmail,
-    href: "/login",
-    title: "Leave this form?",
-    description: "The email address you entered won't be saved.",
-    confirmLabel: "Leave",
-  });
   return (
     <form action={action} onSubmit={(event) => {
       event.preventDefault();
@@ -36,7 +22,6 @@ export function EmailForm({ kind }: { kind: "signup" | "recovery" }) {
       const data = new FormData(event.currentTarget);
       startTransition(() => action(data));
     }} className="flex flex-col gap-4" aria-busy={pending}>
-      {dialog}
       <FormError message={state.error} />
       {state.message && (
         <p
