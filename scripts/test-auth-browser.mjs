@@ -210,6 +210,13 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
     await submit();
     await p.waitForURL("**/onboarding");
     console.log("PASS old password denied, new password accepted");
+    // Route prefetches must not clear the session while onboarding is incomplete.
+    await ctx.request.get("http://localhost:3000/signup", {
+      headers: { rsc: "1", "next-router-prefetch": "1" },
+      maxRedirects: 0,
+    });
+    await p.reload();
+    await p.waitForURL("**/onboarding");
     await p.locator("#first_name").fill("Auth");
     await p.locator("#last_name").fill("QA");
     await p.locator("#student_id").fill(String(Date.now()).slice(-11));
