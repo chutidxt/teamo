@@ -34,7 +34,8 @@
     "test:deployment": "node scripts/test-hosted-auth.mjs",
     "test:home": "node scripts/test-home.mjs",
     "test:manage-ui": "node scripts/test-manage-project-ui.mjs",
-    "test:list-select": "node scripts/test-list-select.mjs"
+    "test:list-select": "node scripts/test-list-select.mjs",
+    "test:apply-form": "node scripts/test-apply-form.mjs"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
