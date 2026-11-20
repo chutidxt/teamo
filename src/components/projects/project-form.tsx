@@ -12,8 +12,7 @@ import { Field, FormError, Input, Textarea } from "@/components/ui/field";
 import { ListSelect } from "@/components/ui/list-select";
 import { Combobox } from "@/components/ui/combobox";
 import { ImageUpload } from "@/components/ui/image-upload";
-import { CLOSED_TEXT, recruitingHints } from "@/lib/project-display";
-import { FIELD_ORDER, MAX_TEAM_MEMBERS, MIN_TEAM_MEMBERS, REOPEN_DEADLINE, REOPEN_EVENT, validateProject, type FieldErrors, type FormState } from "@/lib/project-validation";
+import { FIELD_ORDER, MAX_TEAM_MEMBERS, MIN_TEAM_MEMBERS, validateProject, type FieldErrors, type FormState } from "@/lib/project-validation";
 import { useLeaveGuard } from "@/lib/use-leave-guard";
 
 type Option = { id: string; name: string; group?: string };
@@ -29,7 +28,6 @@ export type ProjectInitial = {
   roles: RoleRow[];
   eventDate: string;
   event: EventInitial;
-  status?: string;
 };
 
 const BLANK_EVENT: EventInitial = { url: "", name: "", organizer: "", prize: "", location: "" };
@@ -101,14 +99,10 @@ export function ProjectForm({
   const [eventDate, setEventDate] = useState(initial.eventDate);
   const [eventSeed, setEventSeed] = useState(initial.event);
   const [deadline, setDeadline] = useState(initial.deadline);
-  const [touched, setTouched] = useState(false);
-  const [choice, setChoice] = useState(true);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [, setEdits] = useState(0);
   const [dirty, setDirty] = useState(false);
   const baseline = useRef<string | null>(null);
-  const [confirmClose, setConfirmClose] = useState(false);
-  const [confirmFull, setConfirmFull] = useState(false);
   const [pendingType, setPendingType] = useState<string | null>(null);
   const { requestLeave, dialog: leaveDialog, releaseGuard, rearmGuard } = useLeaveGuard({
     dirty,
@@ -147,17 +141,12 @@ export function ProjectForm({
   const planned = roles.reduce((sum, role) => sum + role.count, 0);
   const teamStep = hasEvent ? 3 : 2;
 
-  const switchable = editing && (initial.status === "OPEN" || initial.status === "CLOSED");
-  const deadlinePassed = deadline !== "" && deadline < today;
-  const eventPassed = eventDate !== "" && eventDate < today;
-  const full = roles.length > 0 && roles.every((role) => role.count === (role.minCount ?? 0));
-  const accepting = touched ? choice : initial.status === "OPEN" && !deadlinePassed && !eventPassed && !full;
-  const hints = switchable && !accepting ? recruitingHints({ full, eventPassed, deadlinePassed }) : [];
-  const bannerText = hints.length > 0 ? hints.join(" ") : accepting ? "People can apply until the deadline." : CLOSED_TEXT;
-  const eventErrors = { ...errors, event_date: errors.event_date ?? (switchable && accepting && eventPassed ? REOPEN_EVENT : undefined) };
-
   const maxError = errors.max_members ?? (max > 0 && planned > max ? `${CAPACITY_PREFIX} ${planned} for the positions below.` : undefined);
-  const deadlineError = errors.deadline ?? (switchable && accepting && deadlinePassed ? REOPEN_DEADLINE : undefined) ?? (deadline && eventDate && deadline > eventDate ? "Apply by must be on or before the event date." : undefined);
+  const deadlineError = errors.deadline ?? (deadline && eventDate && deadline > eventDate ? "Apply by must be on or before the event date." : undefined);
+
+  const deadlineHint = eventDate
+    ? "Applications close at 23:59 that day. Filled in from the event date; pick an earlier day if you want."
+    : "Applications close at 23:59 that day. Leave empty to keep applications open until you close them or the team is full.";
 
   function changeRoles(next: RoleRow[]) {
     setRoles(next);
@@ -213,7 +202,6 @@ export function ProjectForm({
       today,
       savedEventDate: initial.eventDate,
       savedDeadline: initial.deadline,
-      accepting: switchable ? accepting : undefined,
     };
   }
 
@@ -256,55 +244,7 @@ export function ProjectForm({
       }}
       className="flex flex-col gap-6"
     >
-      {editing && (
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-x-6">
-            <div className="min-w-0">{heading}</div>
-            {switchable && (
-              <label className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 rounded-xl bg-soft-peach px-4 py-3 lg:w-auto lg:justify-start lg:gap-3 lg:rounded-full lg:border lg:border-border lg:bg-pure-white lg:py-1.5 lg:pl-4 lg:pr-2">
-                <span className="flex flex-col gap-0.5">
-                  <span className="text-sm font-semibold">Accepting applications</span>
-                  <span className="text-xs text-gray-text lg:hidden">{bannerText}</span>
-                </span>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  checked={accepting}
-                  onChange={(event) => {
-                    if (!event.target.checked) setConfirmClose(true);
-                    else if (full) setConfirmFull(true);
-                    else if (deadlinePassed || eventPassed) {
-                      setErrors((current) => ({
-                        ...current,
-                        ...(eventPassed ? { event_date: REOPEN_EVENT } : {}),
-                        ...(deadlinePassed ? { deadline: REOPEN_DEADLINE } : {}),
-                      }));
-                      focusFirstError.current = true;
-                    } else {
-                      setTouched(true);
-                      setChoice(true);
-                    }
-                  }}
-                  className="peer sr-only"
-                />
-                <span
-                  aria-hidden="true"
-                  className="relative h-7 w-12 shrink-0 rounded-full bg-gray-text/40 transition-colors after:absolute after:left-1 after:top-1 after:size-5 after:rounded-full after:bg-pure-white after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-5 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary"
-                />
-              </label>
-            )}
-          </div>
-          {hints.map((line) => (
-            <p key={line} className="hidden text-right text-xs text-gray-text lg:block">
-              {line}
-            </p>
-          ))}
-          {initial.status && initial.status !== "OPEN" && initial.status !== "CLOSED" && (
-            <p className="text-sm text-gray-text">This project is {initial.status.toLowerCase()}, so its recruitment status can&apos;t be changed.</p>
-          )}
-          {switchable && <input type="hidden" name="project_status" value={accepting ? "OPEN" : "CLOSED"} />}
-        </div>
-      )}
+      {editing && heading}
       <Section step={1} title="Project information">
         <div className="grid gap-4 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
           <ImageUpload
@@ -351,10 +291,11 @@ export function ProjectForm({
         <Section step={2} title={`${selectedType?.name} details`}>
           <EventFields
             today={today}
-            errors={eventErrors}
+            errors={errors}
             date={eventDate}
             initial={eventSeed}
             onDateChange={(value) => {
+              if (value) setDeadline((current) => (!current || current === eventDate || current > value ? value : current));
               setEventDate(value);
               setErrors(({ event_date: _date, deadline: _deadline, ...rest }) => rest);
             }}
@@ -377,7 +318,7 @@ export function ProjectForm({
               {...invalid("max_members", maxError)}
             />
           </Field>
-          <Field label="Apply by" htmlFor="deadline" mark="optional" hint="Applications close at 23:59 that day." error={deadlineError}>
+          <Field label="Apply by" htmlFor="deadline" mark={eventDate ? "required" : "optional"} hint={deadlineHint} error={deadlineError}>
             <DatePicker
               id="deadline"
               name="deadline"
@@ -436,39 +377,6 @@ export function ProjectForm({
         </Button>
       </div>
 
-      {confirmFull && (
-        <ConfirmModal
-          tone="neutral"
-          title="All positions are filled"
-          description="Everyone you need has joined, so nobody is left to apply. Raise Team members, then add openings to a position."
-          confirmLabel="Add openings"
-          cancelLabel="Cancel"
-          onConfirm={() => {
-            setConfirmFull(false);
-            setTimeout(() => {
-              const field = document.getElementById("max_members");
-              field?.scrollIntoView({ block: "center", behavior: "smooth" });
-              field?.focus({ preventScroll: true });
-            }, 50);
-          }}
-          onCancel={() => setConfirmFull(false)}
-        />
-      )}
-      {confirmClose && (
-        <ConfirmModal
-          tone="neutral"
-          title="Close applications?"
-          description="People won't be able to apply until you turn this back on. You can still review applications you already have."
-          confirmLabel="Close applications"
-          cancelLabel="Keep open"
-          onConfirm={() => {
-            setTouched(true);
-            setChoice(false);
-            setConfirmClose(false);
-          }}
-          onCancel={() => setConfirmClose(false)}
-        />
-      )}
       {pendingType && (
         <ConfirmModal
           title="Switch to Personal Project?"

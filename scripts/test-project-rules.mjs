@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { isUuid } from "../src/lib/validation.ts";
-import { validateProject, REOPEN_DEADLINE, REOPEN_EVENT } from "../src/lib/project-validation.ts";
-import { getProjectRecruitment, isOpenPosition } from "../src/lib/project-display.ts";
+import { validateProject } from "../src/lib/project-validation.ts";
+import { getProjectRecruitment, getRecruitingSwitchState, isOpenPosition } from "../src/lib/project-display.ts";
 
 assert.ok(isUuid("12345678-1234-1234-1234-123456789abc"));
 assert.ok(isUuid("ABCDEFAB-1234-1234-1234-ABCDEFABCDEF"));
@@ -36,14 +36,32 @@ const base = {
   maxMembers: 2, deadline: "", ownerPositionId: "owner", plannedSeats: 2, today: "2026-11-15",
 };
 assert.equal(validateProject({ ...base, deadline: "2026-11-10", savedDeadline: "2026-11-10" }).deadline, undefined);
-assert.equal(validateProject({ ...base, deadline: "2026-11-10", savedDeadline: "2026-11-10", accepting: false }).deadline, undefined);
-assert.equal(validateProject({ ...base, deadline: "2026-11-10", savedDeadline: "2026-11-10", accepting: true }).deadline, REOPEN_DEADLINE);
-assert.equal(validateProject({ ...base, deadline: "2026-11-20", accepting: true }).deadline, undefined);
-assert.equal(validateProject({ ...base, deadline: "", accepting: true }).deadline, undefined);
 assert.equal(validateProject({ ...base, deadline: "2026-11-10" }).deadline, "Pick a date that isn't in the past.");
-console.log("PASS: reopening a project needs a current Apply by date, saved past dates stay otherwise");
+console.log("PASS: a saved past Apply by date may stay, a newly picked one may not");
 
-assert.equal(validateProject({ ...base, eventDate: "2026-11-10", savedEventDate: "2026-11-10", accepting: true }).event_date, REOPEN_EVENT);
-assert.equal(validateProject({ ...base, eventDate: "2026-11-10", savedEventDate: "2026-11-10", accepting: false }).event_date, undefined);
-assert.equal(validateProject({ ...base, eventDate: "2026-11-30", accepting: true }).event_date, undefined);
-console.log("PASS: reopening a project also needs an event date that has not passed");
+assert.equal(validateProject({ ...base, eventDate: "2026-11-10", savedEventDate: "2026-11-10", deadline: "2026-11-10", savedDeadline: "2026-11-10" }).event_date, undefined);
+assert.equal(validateProject({ ...base, eventDate: "2026-11-10" }).event_date, "Pick a date that isn't in the past.");
+console.log("PASS: a saved past event date may stay, a newly picked one may not");
+
+const APPLY_BY_NEEDED = "Set an Apply by date. It can be the event date.";
+assert.equal(validateProject({ ...base, eventDate: "2026-11-30" }).deadline, APPLY_BY_NEEDED);
+assert.equal(validateProject({ ...base, eventDate: "2026-11-30", deadline: "2026-11-30" }).deadline, undefined);
+assert.equal(validateProject({ ...base, eventDate: "2026-11-30", deadline: "2026-11-20" }).deadline, undefined);
+assert.equal(validateProject({ ...base, eventDate: "2026-11-30", deadline: "2026-12-01" }).deadline, "Apply by must be on or before the event date.");
+assert.equal(validateProject({ ...base }).deadline, undefined);
+console.log("PASS: an event date needs an Apply by date, a project without an event may leave it empty");
+
+const today = "2026-11-15";
+const seats = [{ required_count: 2, accepted_count: 1 }];
+const state = (project, positions = seats) => getRecruitingSwitchState({ project_status: "OPEN", deadline: null, event_date: null, ...project }, positions, today);
+assert.equal(state({}).accepting, true, "No dates: open until the owner closes it");
+assert.equal(state({ event_date: "2026-11-10" }).accepting, true, "Only Apply by closes applications, not a passed event date");
+assert.equal(state({ deadline: "2026-11-10" }).accepting, false);
+assert.equal(state({ deadline: "2026-11-15" }).accepting, true, "The Apply by day itself is still open");
+assert.equal(state({}, [{ required_count: 2, accepted_count: 2 }]).accepting, false, "A full team is closed");
+assert.equal(state({ project_status: "CLOSED" }).accepting, false);
+assert.equal(state({}).text, "People can apply until you close applications or the team is full.");
+assert.equal(state({ deadline: "2026-11-20" }).text, "People can apply until the Apply by date.");
+assert.deepEqual(state({ deadline: "2026-11-10" }).hints, ["Apply by date has passed. Update it to reopen."]);
+assert.deepEqual(state({ event_date: "2026-11-10" }).hints, []);
+console.log("PASS: the recruiting switch state follows the Apply by date, open seats and the owner's choice");

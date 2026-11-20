@@ -63,7 +63,7 @@ imports["@/lib/notice"] = load("../src/lib/notice.ts");
 const { editProject, editProjectFrom } = load("../src/app/(main)/projects/[id]/edit/actions.ts");
 const form = new FormData();
 for (const [key, value] of Object.entries({ title: "Updated title", description: "Project description", project_type_id: projectId,
-  max_members: "2", project_status: "OPEN", event_name: "Event", positions: JSON.stringify([{ position_id: positionId, required_count: 2, skill_ids: [] }]) })) form.set(key, value);
+  max_members: "2", event_name: "Event", positions: JSON.stringify([{ position_id: positionId, required_count: 2, skill_ids: [] }]) })) form.set(key, value);
 await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
 assert.equal(saved.p_event_description, project.event_description, "Saving other fields must preserve event details absent from the editor");
 assert.equal(redirectedTo, `/projects/${projectId}?notice=project-updated`);
@@ -77,6 +77,31 @@ assert.equal(saved.p_event_description, project.event_description, "The omitted 
 form.delete("event_name");
 await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
 assert.equal(saved.p_event_description, undefined, "Removing the event section clears its description too");
+const statusAfterSave = async (stored, fields = {}) => {
+  const original = project;
+  project = { ...project, ...stored };
+  const data = new FormData();
+  for (const [key, value] of form.entries()) data.set(key, value);
+  for (const [key, value] of Object.entries(fields)) data.set(key, value);
+  await assert.rejects(editProject(projectId, {}, data), /REDIRECT/);
+  project = original;
+  return saved.p_project_status;
+};
+const pastDay = "2026-11-10";
+assert.equal(await statusAfterSave({ project_status: "OPEN" }), "OPEN", "An open project without dates stays open");
+assert.equal(await statusAfterSave({ project_status: "OPEN" }, { deadline: "2026-11-20", event_date: "2026-11-30" }), "OPEN", "Future dates keep an open project open");
+assert.equal(await statusAfterSave({ project_status: "OPEN", deadline: pastDay }, { deadline: pastDay }), "OPEN", "Saving never closes a project because its Apply by date passed");
+assert.equal(await statusAfterSave({ project_status: "OPEN", deadline: pastDay, event_date: pastDay }, { deadline: pastDay, event_date: pastDay }), "OPEN", "Saving never closes a project because its dates passed");
+assert.equal(await statusAfterSave({ project_status: "OPEN", deadline: pastDay }, { deadline: "2026-11-20" }), "OPEN", "Picking a new future Apply by date keeps it open");
+assert.equal(await statusAfterSave({ project_status: "CLOSED" }, { deadline: "2026-11-20", event_date: "2026-11-30" }), "CLOSED", "Saving never reopens a closed project");
+assert.equal(await statusAfterSave({ project_status: "CLOSED" }, { project_status: "OPEN" }), "CLOSED", "A forged status in the form is ignored");
+assert.equal(await statusAfterSave({ project_status: "COMPLETED" }, { project_status: "OPEN" }), "COMPLETED", "A finished project keeps its status");
+const withoutApplyBy = new FormData();
+for (const [key, value] of form.entries()) withoutApplyBy.set(key, value);
+withoutApplyBy.set("event_date", "2026-11-30");
+assert.equal((await editProject(projectId, {}, withoutApplyBy)).fieldErrors?.deadline, "Set an Apply by date. It can be the event date.", "An event date needs an Apply by date");
+withoutApplyBy.set("deadline", "2026-11-25");
+await assert.rejects(editProject(projectId, {}, withoutApplyBy), /REDIRECT/);
 const skillId = randomUUID();
 const secondPosition = randomUUID();
 const withSkills = (ownerSeats) => JSON.stringify([
