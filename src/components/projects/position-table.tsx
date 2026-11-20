@@ -31,6 +31,8 @@ const toOptions = (list: Option[]): ComboboxOption[] => list.map((item) => ({ va
 
 const COLUMNS = "sm:grid-cols-[minmax(0,1.1fr)_9.5rem_minmax(0,1.8fr)_2.75rem]";
 
+const removeButton = "flex size-11 shrink-0 items-center justify-center rounded-lg text-danger hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+
 export function PositionTable({
   positions,
   skills,
@@ -142,7 +144,7 @@ export function PositionTable({
                     type="button"
                     aria-label={`Remove ${name}`}
                     onClick={remove}
-                    className="flex size-11 items-center justify-center rounded-lg text-danger hover:bg-danger/10 sm:hidden"
+                    className={`${removeButton} sm:hidden`}
                   >
                     <TrashIcon className="size-5" />
                   </button>
@@ -204,7 +206,7 @@ export function PositionTable({
                     type="button"
                     aria-label={`Remove ${name}`}
                     onClick={remove}
-                    className="flex size-11 items-center justify-center rounded-lg text-danger hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className={removeButton}
                   >
                     <TrashIcon className="size-5" />
                   </button>

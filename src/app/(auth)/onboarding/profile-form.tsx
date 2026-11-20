@@ -215,14 +215,9 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
       <Button type="submit" disabled={pending || leaving}>
         {pending ? "Saving..." : "Continue"}
       </Button>
-      <button
-        type="button"
-        onClick={leave}
-        disabled={pending || leaving}
-        className="self-center text-sm text-gray-text underline hover:text-navy disabled:opacity-50"
-      >
+      <Button variant="ghost" onClick={leave} disabled={pending || leaving} className="self-center">
         {leaving ? "Returning to log in..." : "Back to log in"}
-      </button>
+      </Button>
     </form>
   );
 }

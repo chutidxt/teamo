@@ -64,7 +64,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
           {!isOwner && active?.application_status === "PENDING" && <p className="mt-3 text-sm text-gray-text">Your application is awaiting a decision.</p>}
           <p className="mt-4 text-sm text-gray-text">Application deadline: {project.deadline ? <time dateTime={project.deadline}>{applicationDateFormat.format(new Date(`${project.deadline}T00:00:00+07:00`))} · 11:59 PM (Bangkok time)</time> : "No deadline set"}</p>
         </div>
-        <div className="flex w-full flex-col items-start gap-2 sm:w-auto sm:max-w-64">
+        <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:max-w-64 sm:items-start">
           {isOwner ? <>
             {back.origin !== "manage" && <>
               <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project <span aria-hidden="true">↗</span></ButtonLink>

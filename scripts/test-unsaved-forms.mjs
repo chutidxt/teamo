@@ -208,6 +208,6 @@ test('onboarding Back to log in leaves immediately', () => {
     '@/components/ui/skills-input': { SkillsInput: 'skills-input' },
   });
   const tree = h.render({ skills: [], current: {} });
-  tree.props.children.find((c) => c?.type === 'button' && c.props?.type === 'button').props.onClick();
+  tree.props.children.find((c) => c?.props?.children === 'Back to log in').props.onClick();
   assert.equal(left, 1);
 });
