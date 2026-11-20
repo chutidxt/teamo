@@ -185,7 +185,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
           <div className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 sm:w-auto sm:gap-x-4">
             <ClosedToggle key={String(closed)} checked={closed} />
             <div className="ml-auto">
-              <SortSelect key={sort} value={sort} />
+              <SortSelect value={sort} />
             </div>
           </div>
         </div>

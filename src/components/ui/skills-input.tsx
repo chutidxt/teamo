@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
-import { Select } from "@/components/ui/field";
+import { ListSelect } from "@/components/ui/list-select";
 import { cn } from "@/lib/cn";
 import { SKILL_LEVELS, type Row, type SkillLevel } from "@/types/app";
 
@@ -83,14 +83,14 @@ export function SkillsInput({ skills, selected, onSelectedChange, onDraftChange,
           <label htmlFor="level" className={labelClass}>
             Level
           </label>
-          <Select id="level" value={level} onChange={(e) => setDraft(skillId, e.target.value as SkillLevel | "")}>
-            <option value="">Select level</option>
-            {SKILL_LEVELS.map((l) => (
-              <option key={l} value={l}>
-                {l}
-              </option>
-            ))}
-          </Select>
+          <ListSelect
+            id="level"
+            className="min-h-12 rounded-xl"
+            placeholder="Select level"
+            value={level}
+            onValueChange={(value) => setDraft(skillId, value as SkillLevel | "")}
+            options={SKILL_LEVELS.map((l) => ({ value: l, label: l }))}
+          />
         </div>
         <Button type="button" variant="secondary" onClick={add} disabled={!skillId || !level}>
           Add

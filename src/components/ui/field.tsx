@@ -72,10 +72,6 @@ export function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return <textarea className={cn(controlClass, "min-h-28", className)} {...props} />;
 }
 
-export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(controlClass, "teamo-select min-h-12 cursor-pointer rounded-xl disabled:cursor-not-allowed", className)} {...props} />;
-}
-
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
   return (

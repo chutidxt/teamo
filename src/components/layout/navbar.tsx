@@ -6,7 +6,7 @@ export function Navbar({ displayName, avatarUrl }: { displayName: string; avatar
   const account = <AccountLink displayName={displayName} avatarUrl={avatarUrl} />;
 
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-pure-white">
+    <header className="sticky top-0 z-40 border-b border-border bg-pure-white">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4">
         <div className="flex items-center gap-8">
           <Logo />
