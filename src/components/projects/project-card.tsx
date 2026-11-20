@@ -1,5 +1,5 @@
 import { ButtonLink } from "@/components/ui/button";
-import { CodeIcon, DocumentIcon, FlameIcon, LightbulbIcon, TrophyIcon, UsersIcon } from "@/components/ui/icons";
+import { CodeIcon, DocumentIcon, EyeIcon, FlameIcon, LightbulbIcon, TrophyIcon, UsersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { ProjectCover } from "./project-cover";
 import { projectHref } from "@/lib/project-origin";
@@ -130,6 +130,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
         aria-label={`View project: ${project.title}`}
         className="mt-auto"
       >
+        <EyeIcon className="size-4" />
         View project
       </ButtonLink>
     </article>

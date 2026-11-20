@@ -1,7 +1,7 @@
 import { ButtonLink } from "@/components/ui/button";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { TypeTag } from "@/components/projects/project-card";
-import { ClockIcon, UsersIcon } from "@/components/ui/icons";
+import { ClockIcon, EyeIcon, UsersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { projectHref } from "@/lib/project-origin";
 
@@ -94,6 +94,7 @@ export function RecommendedCard({ project }: { project: RecommendedCardData }) {
         aria-label={`View project: ${project.title}`}
         className="mt-auto"
       >
+        <EyeIcon className="size-4" />
         View project
       </ButtonLink>
     </article>

@@ -80,7 +80,7 @@ Two ways to raise one, both with text from `@/lib/notice`:
 
 Keep these inline instead of toasts because they are page state or validation, not passing feedback: field and form errors (`FormError`), load-failure cards, the ended-project note, "Check your email" after sign up, and result counts.
 
-Form actions stack on phones in the same order as the DOM and on wider screens (Cancel first, the primary action last), so the visual order and the keyboard order always match; do not use `flex-col-reverse` for action rows. Create/Edit project form: required fields (name, type, description, team members) show their error as soon as you leave them, not only on Publish. Removing the cover image asks first in a `ConfirmModal`; the image is only removed when the form is saved. On the owner's own position row the "+ Skill" picker is replaced by a short note until the position has 2 or more openings, because skills describe the people being hired; lowering the openings back to 1 clears them.
+Any link that opens a project page from a card or list (Explore, Home, My Projects, My Applications, Manage) reads "View project" with the eye icon and uses `ButtonLink variant="outline"` (`muted` on a closed Explore card). Every Create project button is `ButtonLink` primary with the plus icon and the same label. On the project page, an owner's Manage project and Edit project sit side by side on phones and stack from `sm` up; a single action (Apply for a position, or Edit project alone) takes the full width on phones. Form actions stack on phones in the same order as the DOM and on wider screens (Cancel first, the primary action last), so the visual order and the keyboard order always match; do not use `flex-col-reverse` for action rows. Create/Edit project form: required fields (name, type, description, team members) show their error as soon as you leave them, not only on Publish. Removing the cover image asks first in a `ConfirmModal`; the image is only removed when the form is saved. On the owner's own position row the "+ Skill" picker is replaced by a short note until the position has 2 or more openings, because skills describe the people being hired; lowering the openings back to 1 clears them.
 
 ## Dropdowns
 
@@ -88,7 +88,7 @@ Use `ListSelect` from `src/components/ui/list-select.tsx` for a short list of ch
 
 ## Project list actions
 
-On narrow screens, project rows keep the avatar beside the title and details, with recruitment status grouped below the metadata. Actions stack at full width with a 48 px minimum height. Owners see a filled navy `Manage project` action first, followed by an outlined `View Details` action; members see only `View Details`. Visual and keyboard order match. Wider screens place the same links beside the project details. Reuse `ButtonLink`, `Badge`, and `InitialsAvatar`; keep owner visibility and destinations in the feature.
+On narrow screens, project rows keep the avatar beside the title and details, with recruitment status grouped below the metadata. Actions stack at full width with a 48 px minimum height. Owners see a filled navy `Manage project` action first, followed by an outlined `View project` action; members see only `View project`. Visual and keyboard order match. Wider screens place the same links beside the project details. Reuse `ButtonLink`, `Badge`, and `InitialsAvatar`; keep owner visibility and destinations in the feature.
 
 ## Explore components
 

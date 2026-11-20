@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { EyeIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
@@ -91,7 +92,7 @@ function ApplicationCard({ application }: { application: Application }) {
           {application.status === "REJECTED" && application.feedback && <div className="border-l-2 border-border pl-4"><h3 className="text-sm font-semibold">Feedback from the owner</h3><p className="mt-2 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-gray-text">{application.feedback}</p></div>}
           {application.status === "CANCELLED" && <p className="text-sm text-gray-text">You withdrew this application. It stays in your history.</p>}
           <ButtonLink variant="outline" href={application.status === "REJECTED" ? "/explore" : projectHref(application.projectId, "applications")}>
-            {application.status === "REJECTED" ? "Explore more" : "View Project"}
+            {application.status === "REJECTED" ? "Explore more" : <><EyeIcon className="size-4" />View project</>}
           </ButtonLink>
           {application.status === "PENDING" && <CancelApplication applicationId={application.id} />}
         </div>

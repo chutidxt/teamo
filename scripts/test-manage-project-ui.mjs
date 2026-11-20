@@ -328,7 +328,7 @@ try {
     await pg.getByRole("link", { name: "← Manage project" }).click();
     await pg.waitForURL(new RegExp(`/projects/${projectId}/manage$`));
     await pg.goto(app + "/my-projects", { waitUntil: "networkidle" });
-    const link = pg.getByRole("link", { name: new RegExp(`View Details for ${title}`) });
+    const link = pg.getByRole("link", { name: new RegExp(`View project for ${title}`) });
     assert.match(await link.getAttribute("href"), new RegExp(`/projects/${projectId}\\?from=my-projects$`));
     await ctx.close();
   });

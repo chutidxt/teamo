@@ -66,11 +66,11 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
         </div>
         <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:max-w-64 sm:items-start">
           {isOwner ? <>
-            {back.origin !== "manage" && <>
-              <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project <span aria-hidden="true">↗</span></ButtonLink>
-              <p className="text-xs leading-5 text-gray-text">Review applicants and build your team.</p>
-            </>}
-            {kind !== "completed" && kind !== "cancelled" && <ButtonLink variant={back.origin === "manage" ? "secondary" : "outline"} href={`/projects/${id}/edit?from=${back.origin}`}>Edit project</ButtonLink>}
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-col sm:items-start [&>a:only-child]:col-span-2">
+              {back.origin !== "manage" && <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project <span aria-hidden="true">↗</span></ButtonLink>}
+              {kind !== "completed" && kind !== "cancelled" && <ButtonLink variant={back.origin === "manage" ? "secondary" : "outline"} href={`/projects/${id}/edit?from=${back.origin}`}>Edit project</ButtonLink>}
+            </div>
+            {back.origin !== "manage" && <p className="text-xs leading-5 text-gray-text">Review applicants and build your team.</p>}
           </> : active?.application_status === "ACCEPTED" ? (
             back.origin !== "my-projects" && <ButtonLink variant="outline" href="/my-projects">View My Projects</ButtonLink>
           ) : active?.application_status === "PENDING" ? (

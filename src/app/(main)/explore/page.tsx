@@ -1,5 +1,5 @@
 import { ButtonLink } from "@/components/ui/button";
-import { FolderSearchIcon } from "@/components/ui/icons";
+import { FolderSearchIcon, PlusIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/state";
 import { Pagination } from "@/components/ui/pagination";
 import { ProjectCard, type ProjectCardData } from "@/components/projects/project-card";
@@ -213,7 +213,8 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
             action={
               noProjectsAtAll ? (
                 <ButtonLink href="/projects/new?from=explore" variant="primary">
-                  Create a project
+                  <PlusIcon className="size-5" />
+                  Create project
                 </ButtonLink>
               ) : (
                 <ButtonLink href="/explore" variant="primary">

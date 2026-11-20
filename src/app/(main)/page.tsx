@@ -45,7 +45,7 @@ export default async function HomePage() {
           </div>
           <ButtonLink href="/projects/new" variant="primary" className="w-full min-[520px]:w-auto">
             <PlusIcon className="size-5" />
-            Create Project
+            Create project
           </ButtonLink>
         </div>
 
