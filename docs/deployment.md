@@ -60,6 +60,28 @@ Add `teamo.chutidxt.com` under the Vercel project's Domains settings. At Cloudfl
 
 Wait for Vercel to show valid configuration and an issued HTTPS certificate. Confirm the production deployment is publicly accessible; platform preview protection must not prevent the professor from reaching the app's own login page. Do not advertise the domain until it resolves and HTTPS works.
 
+## Release checks
+
+1. Check GitHub CI for the exact commit on `main`. In Vercel, check that the Production Branch is `main`.
+2. Run a Supabase migration dry run against `teamo-demo` from that commit. Apply pending migrations before assigning the production domain to the new deployment.
+3. Check that Vercel shows the intended Git SHA as the current production deployment. If a Git deployment is blocked, open its status in GitHub for the reason. A team member with deployment access can deploy the reviewed SHA from the Vercel dashboard.
+4. Check that `/login` and `/signup` load, and that an anonymous visit to `/explore` redirects to login.
+
+### Demo data and functional checks
+
+Use accounts and projects named `[Demo QA]` and keep their credentials private. Provision confirmed synthetic accounts through Supabase Auth administration so the fixture sends no email. Create projects and move applications through the app or its authenticated RPCs.
+
+| Area | Exercise |
+| --- | --- |
+| Auth and onboarding | Log in, verify protected routes, create a profile and add skills, then log out. Check signup confirmation and password recovery separately with an owned KMUTT mailbox. Check Microsoft sign-in when the hosted provider is enabled. |
+| Profile and account | Edit profile, skills and contact settings, then reload to verify persistence. Use a demo account for any account removal test. |
+| Home and Explore | Check recommendations, search, category and status filters, open project details and inspect vacancies. |
+| Projects and roles | Create and edit a project with several positions. Check open, full, closed, completed and cancelled states, including read-only terminal projects. |
+| Applications and teams | Apply as a non-owner, then test pending, accepted and rejected applications with feedback. Check the owner board, team membership, and access restrictions with an unrelated demo account. |
+| Images and responsive layout | Upload and replace an image when hosted R2 is configured. Check navigation and forms at mobile and desktop widths. |
+
+Record which cases were exercised on production and which require an external provider or owned mailbox.
+
 ## Acceptance check
 
 1. From another device, open `https://teamo.chutidxt.com/signup` and sign up using an owned KMUTT email and a new demo password. Cloud signup is separate from the parked local account.
