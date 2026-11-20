@@ -213,10 +213,10 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
         />
       </Field>
       <Button type="submit" disabled={pending || leaving}>
-        {pending ? "Saving..." : "Continue"}
+        {pending ? "Saving…" : "Continue"}
       </Button>
       <Button variant="ghost" onClick={leave} disabled={pending || leaving} className="self-center">
-        {leaving ? "Returning to log in..." : "Back to log in"}
+        {leaving ? "Returning to log in…" : "Back to log in"}
       </Button>
     </form>
   );

@@ -19,7 +19,7 @@ export function MicrosoftLoginForm() {
         <MicrosoftIcon className="size-5 shrink-0" />
         <span className="flex flex-col">
           <span className="text-sm font-semibold text-navy">
-            {pending ? "Connecting to Microsoft..." : "Continue with Microsoft"}
+            {pending ? "Connecting to Microsoft…" : "Continue with Microsoft"}
           </span>
           <span className="text-xs text-gray-text">@kmutt.ac.th or @mail.kmutt.ac.th</span>
         </span>

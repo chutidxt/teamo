@@ -89,9 +89,9 @@ export function ApplyForm({ projectId, positions, userSkillIds, backHref = `/pro
       <Field label="Introduction (optional)" htmlFor="apply-message" hint="The project owner will see this introduction with your application.">
         <Textarea id="apply-message" name="message" value={message} onChange={(event) => setMessage(event.currentTarget.value)} />
       </Field>
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>{pending ? "Submitting..." : "Submit application"}</Button>
-        <ButtonLink variant="ghost" href={backHref}>Back to Project</ButtonLink>
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+        <ButtonLink variant="outline" href={backHref}>Back to project</ButtonLink>
+        <Button type="submit" disabled={pending}>{pending ? "Submitting…" : "Submit application"}</Button>
       </div>
     </form>
   );

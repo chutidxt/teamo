@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Combobox, ComboboxPill, type ComboboxOption } from "@/components/ui/combobox";
-import { CloseIcon, TrashIcon } from "@/components/ui/icons";
+import { CloseIcon, PlusIcon, TrashIcon } from "@/components/ui/icons";
 import { MIN_SEATS_FOR_OWNER_SKILLS } from "@/lib/project-validation";
 
 const STEP_BUTTON =
@@ -106,8 +106,9 @@ export function PositionTable({
             className="min-h-12"
           />
         </div>
-        <Button type="button" onClick={addPosition} disabled={!choice || full} className="sm:shrink-0">
-          + Add Position
+        <Button type="button" variant="outline" onClick={addPosition} disabled={!choice || full} className="sm:shrink-0">
+          <PlusIcon className="size-4" />
+          Add position
         </Button>
       </div>
 

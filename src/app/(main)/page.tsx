@@ -37,7 +37,7 @@ export default async function HomePage() {
     <div className="flex flex-col gap-10">
       <section aria-labelledby="home-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex flex-col gap-1">
+          <div className="flex min-w-0 flex-1 basis-80 flex-col gap-1">
             <h1 id="home-heading" className="text-3xl font-bold min-[520px]:text-4xl">
               Welcome back, {profile.first_name}
             </h1>
@@ -138,7 +138,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/explore"
-            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:text-navy"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg font-semibold text-primary hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Explore all projects
             <ArrowRightIcon className="size-4" />
@@ -181,7 +181,7 @@ export default async function HomePage() {
           {recent.items.length > 0 && (
             <Link
               href="/applications"
-              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:text-navy"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg font-semibold text-primary hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               View all applications
               <ArrowRightIcon className="size-4" />

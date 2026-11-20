@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { logIn, type FormState } from "./actions";
@@ -45,21 +45,21 @@ export function LoginForm() {
           onValueChange={setPassword}
         />
       </Field>
-      <Link href="/forgot-password" className="self-end text-xs text-gray-text underline">
-        Forgot Password?
-      </Link>
-      <Button type="submit" variant="secondary" disabled={pending}>
-        {pending ? "Logging in..." : "Log in"}
+      <ButtonLink variant="ghost" href="/forgot-password" className="-mr-4 self-end">
+        Forgot password?
+      </ButtonLink>
+      <Button type="submit" disabled={pending}>
+        {pending ? "Logging in…" : "Log in"}
       </Button>
       <p className="text-center text-sm text-gray-text">
         Don&apos;t have an account?{" "}
-        <Link href="/signup" className="font-semibold text-navy underline">
+        <Link href="/signup" className="font-semibold text-navy underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
           Sign up
         </Link>
       </p>
       <p className="text-center text-sm text-gray-text">
         Haven&apos;t confirmed your email?{" "}
-        <Link href="/verify-email" className="underline">
+        <Link href="/verify-email" className="underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
           Resend confirmation email
         </Link>
       </p>

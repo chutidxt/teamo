@@ -23,7 +23,7 @@ export function AccountLink({ displayName, avatarUrl }: { displayName: string; a
       href="/account"
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium text-navy",
+        "flex min-h-11 items-center gap-2 rounded-lg px-2 py-1 text-sm font-medium text-navy focus-visible:outline-2 focus-visible:outline-primary",
         active ? "bg-soft-peach" : "hover:bg-gray-bg",
       )}
     >
@@ -49,7 +49,7 @@ export function NavLinks({ vertical = false }: { vertical?: boolean }) {
             href={item.href}
             aria-current={isActive(pathname, item.href) ? "page" : undefined}
             className={cn(
-              "block rounded-lg px-3 py-2 text-sm font-medium text-navy hover:bg-gray-bg",
+              "flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-navy hover:bg-gray-bg focus-visible:outline-2 focus-visible:outline-primary",
               isActive(pathname, item.href) && "text-primary",
             )}
           >

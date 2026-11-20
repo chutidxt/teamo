@@ -31,7 +31,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
         }
       }}
     >
-      <summary className="flex min-h-11 cursor-pointer list-none items-center rounded-lg px-3 text-xl text-navy hover:bg-gray-bg" aria-label="Toggle navigation menu">
+      <summary className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-lg px-3 text-xl text-navy hover:bg-gray-bg focus-visible:outline-2 focus-visible:outline-primary" aria-label="Toggle navigation menu">
         ☰
       </summary>
       <div className="absolute right-0 mt-2 w-56 rounded-xl border border-border bg-pure-white p-2 shadow-lg">

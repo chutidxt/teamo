@@ -58,8 +58,8 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
                   <div className="mt-3"><ProjectStatusBadge kind={project.kind} label={project.status} /></div>
                 </div>
                 <div className="col-span-2 grid w-full gap-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap sm:justify-end lg:w-88 lg:shrink-0">
-                  {project.owned && <ButtonLink variant="secondary" className="min-h-12" href={`/projects/${project.id}/manage`}>Manage project<span className="sr-only"> for {project.title}</span></ButtonLink>}
                   <ButtonLink variant="outline" className="min-h-12" href={projectHref(project.id, "my-projects")}><EyeIcon className="size-4" />View project<span className="sr-only"> for {project.title}</span></ButtonLink>
+                  {project.owned && <ButtonLink variant="secondary" className="min-h-12" href={`/projects/${project.id}/manage`}>Manage project<span className="sr-only"> for {project.title}</span></ButtonLink>}
                 </div>
               </li>
             );

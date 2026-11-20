@@ -77,24 +77,26 @@ function ApplicationCard({ application }: { application: Application }) {
           <span aria-live="polite" aria-atomic="true"><span className="sr-only">{application.title}: </span><Badge tone={tone}>{label}</Badge></span>
           <p className="text-xs text-gray-text">Applied <time dateTime={application.appliedAt}>{dateFormat.format(new Date(application.appliedAt))}</time></p>
         </div>
-        <Button ref={toggle} type="button" variant="outline" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}>
-          {expanded ? "Hide Details" : "View Details"}<span className="sr-only"> for {application.title}</span>
+        <Button ref={toggle} type="button" variant="outline" className="ml-auto" aria-expanded={expanded} aria-controls={panelId} onClick={() => setExpanded(!expanded)}>
+          {expanded ? "Hide details" : "Show details"}<span className="sr-only"> for {application.title}</span>
         </Button>
       </div>
       {application.status === "ACCEPTED" && application.acceptedAt && (
         <p className="mt-3 text-xs text-gray-text md:ml-16">Accepted on <time dateTime={application.acceptedAt}>{dateFormat.format(new Date(application.acceptedAt))}</time></p>
       )}
-      <div id={panelId} hidden={!expanded} className="mt-5 max-w-2xl border-t border-border pt-5">
-        <div className="flex flex-col items-start gap-5">
+      <div id={panelId} hidden={!expanded} className="mt-5 border-t border-border pt-5">
+        <div className="flex max-w-2xl flex-col items-start gap-5">
           {application.message && <div><h3 className="text-sm font-semibold">Your introduction</h3><p className="mt-2 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-gray-text">{application.message}</p></div>}
           {application.status === "PENDING" && <p className="border-l-2 border-border pl-4 text-sm leading-6 text-gray-text">Your application is with the project owner. You'll see their decision here.</p>}
           {application.status === "ACCEPTED" && <div className="border-l-2 border-success pl-4"><p className="text-sm font-semibold">You're on the team.</p><p className="mt-1 text-sm text-gray-text">This project is now available in My Projects.</p></div>}
           {application.status === "REJECTED" && application.feedback && <div className="border-l-2 border-border pl-4"><h3 className="text-sm font-semibold">Feedback from the owner</h3><p className="mt-2 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-gray-text">{application.feedback}</p></div>}
           {application.status === "CANCELLED" && <p className="text-sm text-gray-text">You withdrew this application. It stays in your history.</p>}
+        </div>
+        <div className="mt-5 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:justify-end">
+          {application.status === "PENDING" && <CancelApplication applicationId={application.id} />}
           <ButtonLink variant="outline" href={application.status === "REJECTED" ? "/explore" : projectHref(application.projectId, "applications")}>
             {application.status === "REJECTED" ? "Explore more" : <><EyeIcon className="size-4" />View project</>}
           </ButtonLink>
-          {application.status === "PENDING" && <CancelApplication applicationId={application.id} />}
         </div>
       </div>
     </li>

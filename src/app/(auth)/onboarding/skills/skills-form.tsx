@@ -32,10 +32,10 @@ export function SkillsForm({ skills, current }: { skills: Row<"skills">[]; curre
       />
 
       <Button type="submit" disabled={pending || leaving || selected.length === 0}>
-        {pending ? "Saving..." : "Get Started"}
+        {pending ? "Saving…" : "Get started"}
       </Button>
       <Button variant="ghost" onClick={leave} disabled={pending || leaving} className="self-center">
-        {leaving ? "Returning to log in..." : "Back to log in"}
+        {leaving ? "Returning to log in…" : "Back to log in"}
       </Button>
     </form>
   );
