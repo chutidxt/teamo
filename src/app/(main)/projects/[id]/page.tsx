@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PencilIcon } from "@/components/ui/icons";
 import { EmptyState, LoadingState } from "@/components/ui/state";
 import { applicationDateFormat } from "@/lib/application-display";
 import { requireUser } from "@/lib/auth";
@@ -67,8 +68,8 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
         <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:max-w-64 sm:items-start">
           {isOwner ? <>
             <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-col sm:items-start [&>a:only-child]:col-span-2">
-              {back.origin !== "manage" && <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project <span aria-hidden="true">↗</span></ButtonLink>}
-              {kind !== "completed" && kind !== "cancelled" && <ButtonLink variant={back.origin === "manage" ? "secondary" : "outline"} href={`/projects/${id}/edit?from=${back.origin}`}>Edit project</ButtonLink>}
+              {back.origin !== "manage" && <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project</ButtonLink>}
+              {kind !== "completed" && kind !== "cancelled" && <ButtonLink variant={back.origin === "manage" ? "secondary" : "outline"} href={`/projects/${id}/edit?from=${back.origin}`}><PencilIcon className="size-4" />Edit project</ButtonLink>}
             </div>
             {back.origin !== "manage" && <p className="text-xs leading-5 text-gray-text">Review applicants and build your team.</p>}
           </> : active?.application_status === "ACCEPTED" ? (
@@ -76,7 +77,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
           ) : active?.application_status === "PENDING" ? (
             back.origin !== "applications" && <ButtonLink variant="outline" href="/applications">View applications</ButtonLink>
           ) : canApply ? <>
-            <ButtonLink variant="secondary" href={`/projects/${id}/apply?from=${back.origin}`}>Apply for a position <span aria-hidden="true">↗</span></ButtonLink>
+            <ButtonLink variant="secondary" href={`/projects/${id}/apply?from=${back.origin}`}>Apply for a position</ButtonLink>
             <p className="text-xs leading-5 text-gray-text">One active application per project.</p>
           </> : null}
         </div>

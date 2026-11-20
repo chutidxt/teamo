@@ -36,7 +36,7 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col gap-10">
       <section aria-labelledby="home-heading" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 id="home-heading" className="text-3xl font-bold min-[520px]:text-4xl">
               Welcome back, {profile.first_name}
