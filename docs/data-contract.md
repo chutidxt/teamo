@@ -70,7 +70,7 @@
   - ถูก `REJECTED` → สมัคร**ตำแหน่งเดิม**ในโปรเจกต์นั้นไม่ได้อีก แต่สมัครตำแหน่งอื่นได้
   - `CANCELLED` (ยกเลิกเอง) → สมัครตำแหน่งเดิมใหม่ได้
   - เจ้าของสมัครโปรเจกต์ตัวเองไม่ได้ (มีใบ `ACCEPTED` อยู่แล้ว)
-- **Deadline (D-007):** สมัครได้ถึง 23:59 เวลาไทยของวัน `deadline` เลยแล้วสมัครไม่ได้ แต่เจ้าของยัง Accept/Reject ได้ ระบบไม่เปลี่ยน `project_status` เอง ถ้าโปรเจกต์มี `event_date` แอปจะบังคับให้มี `deadline` (ค่าเริ่มต้นเท่าวันงาน) ส่วนโปรเจกต์ที่ไม่มี `deadline` ไม่หมดเขตตามเวลา และ `event_date` ไม่ใช้ปิดรับสมัคร
+- **Deadline (D-007):** สมัครได้ถึง 23:59 เวลาไทยของวัน `deadline` เลยแล้วสมัครไม่ได้ แต่เจ้าของยัง Accept/Reject ได้ ระบบไม่เปลี่ยน `project_status` เอง ถ้าโปรเจกต์มี `event_date` ต้องมี `deadline` ด้วย (ฟอร์มใส่ให้เท่าวันงานเป็นค่าเริ่มต้น และ `create_project` / `update_project` ปฏิเสธด้วย `VALIDATION_ERROR` ถ้าส่ง `p_event_date` โดยไม่มี `p_deadline`) ส่วนโปรเจกต์ที่ไม่มี `deadline` ไม่หมดเขตตามเวลา และ `event_date` ไม่ใช้ปิดรับสมัคร
 - **ข้อมูลส่วนตัว (D-009):** `bio`, `contact_info`, `email`, `student_id` อ่านได้เฉพาะตัวเอง + เจ้าของโปรเจกต์ที่ผู้ใช้สมัครไป คนอื่นใช้ view `public_profiles`
 
 ## Views (อ่านด้วย `supabase.from('ชื่อ view')`)
@@ -100,7 +100,7 @@
 | `p_max_members` | ✓ | รวมเจ้าของ |
 | `p_owner_position_id` | ✓ | ตำแหน่งของเจ้าของเอง |
 | `p_positions` | | `[{ "position_id": "...", "required_count": 2, "skill_ids": ["..."] }]` ถ้าไม่มีตำแหน่งของเจ้าของในรายการ ระบบเพิ่มให้ `required_count = 1` |
-| `p_description`, `p_deadline`, `p_image_url` | | `p_deadline` ต้องไม่ใช่วันที่ผ่านมาแล้ว |
+| `p_description`, `p_deadline`, `p_image_url` | | `p_deadline` ต้องไม่ใช่วันที่ผ่านมาแล้ว และต้องมีเมื่อส่ง `p_event_date` |
 | `p_event_name`, `p_event_description`, `p_organizer`, `p_event_date`, `p_event_location`, `p_prize`, `p_event_url` | | |
 
 ### `set_project_status(p_project_id, p_status)` → คืน `void`
@@ -116,7 +116,7 @@
 | `p_project_id`, `p_title`, `p_project_type_id`, `p_max_members` | ✓ | |
 | `p_positions` | ✓ | รายการตำแหน่ง **ทั้งหมด** ที่โปรเจกต์ควรมี (รูปแบบเดียวกับ `create_project`) ตำแหน่งที่ไม่อยู่ในรายการจะถูกลบ แต่ลบได้เฉพาะตำแหน่งที่ไม่เคยมีใบสมัครเลย (`POSITION_HAS_APPLICATIONS`) ตำแหน่งของเจ้าของต้องอยู่ในรายการ (`VALIDATION_ERROR`) ลด `required_count` ต่ำกว่าคนที่รับแล้วไม่ได้ (`REQUIRED_BELOW_ACCEPTED`) ผลรวมเกิน `p_max_members` ไม่ได้ (`CAPACITY_EXCEEDED`) |
 | `p_project_status` | ✓ | เปลี่ยนได้เฉพาะ `OPEN` ↔ `CLOSED` โปรเจกต์ `COMPLETED`/`CANCELLED` ต้องส่งค่าเดิม |
-| `p_description`, `p_deadline`, `p_image_url`, `p_event_*`, `p_organizer`, `p_prize` | | `p_deadline` ต้องไม่เป็นวันที่ผ่านมาแล้ว **ยกเว้นเท่ากับค่าที่บันทึกไว้เดิม** (วัน Event/Apply by ที่ผ่านไปแล้วไม่บล็อกการแก้ฟิลด์อื่น) |
+| `p_description`, `p_deadline`, `p_image_url`, `p_event_*`, `p_organizer`, `p_prize` | | `p_deadline` ต้องไม่เป็นวันที่ผ่านมาแล้ว **ยกเว้นเท่ากับค่าที่บันทึกไว้เดิม** (วัน Event/Apply by ที่ผ่านไปแล้วไม่บล็อกการแก้ฟิลด์อื่น) และต้องมี `p_deadline` เมื่อส่ง `p_event_date` |
 
 เมื่อเปลี่ยน `CLOSED` → `OPEN` ค่า `p_deadline` และ `p_event_date` ที่จะบันทึกต้องไม่ผ่านมาแล้ว แม้เท่ากับค่าที่บันทึกไว้เดิม (`DEADLINE_PASSED` / `EVENT_PASSED`) สามารถแก้วันเป็นวันนี้หรือวันข้างหน้า หรือล้างวัน แล้วเปิดรับใน transaction เดียวกันได้ การตรวจนี้ไม่บล็อกการแก้ฟิลด์อื่นขณะยังปิดรับอยู่
 
