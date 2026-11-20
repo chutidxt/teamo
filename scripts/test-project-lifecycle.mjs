@@ -89,6 +89,7 @@ try {
   const today = data(await owner.client.rpc("bangkok_today"), "Read Bangkok date");
   const past = new Date(Date.parse(`${today}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
   const future = new Date(Date.parse(`${today}T12:00:00Z`) + 10 * 86400000).toISOString().slice(0, 10);
+  const later = new Date(Date.parse(`${today}T12:00:00Z`) + 11 * 86400000).toISOString().slice(0, 10);
 
   await test("direct authenticated status and capacity writes are denied", async () => {
     const p = await project();
@@ -128,14 +129,16 @@ try {
     assert.equal(psql(`update public.projects set max_members = 5 where project_id = '${p.id}'`).error, null);
   });
 
-  await test("an event date needs an Apply by date in both RPCs, even when the app is bypassed", async () => {
+  await test("an event date needs an Apply by date on or before it in both RPCs, even when the app is bypassed", async () => {
     const withEvent = (overrides = {}) => owner.client.rpc("create_project", { p_title: `Lifecycle event ${run}`,
       p_project_type_id: type.project_type_id, p_max_members: 3, p_owner_position_id: roles[0].position_id,
       p_positions: [{ position_id: roles[1].position_id, required_count: 2, skill_ids: [] }], p_event_date: future, ...overrides });
     assert.equal((await withEvent()).error?.message, "VALIDATION_ERROR");
+    assert.equal((await withEvent({ p_deadline: later })).error?.message, "VALIDATION_ERROR", "Apply by cannot be after the event date");
     projects.push(data(await withEvent({ p_deadline: future }), "Create an event project with an Apply by date"));
     const p = await project();
     assert.equal((await edit(owner, p.id, { p_event_date: future })).error?.message, "VALIDATION_ERROR");
+    assert.equal((await edit(owner, p.id, { p_event_date: future, p_deadline: later })).error?.message, "VALIDATION_ERROR", "Apply by cannot be after the event date");
     data(await edit(owner, p.id, { p_event_date: future, p_deadline: future }), "Save an event date with its Apply by date");
     const saved = await readProject(p.id);
     assert.equal(saved.event_date, future);

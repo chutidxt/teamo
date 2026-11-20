@@ -39,6 +39,9 @@ begin
   if p_event_date is not null and p_deadline is null then
     raise exception using message = 'VALIDATION_ERROR', detail = 'deadline is required when event_date is set';
   end if;
+  if p_event_date is not null and p_deadline is not null and p_deadline > p_event_date then
+    raise exception using message = 'VALIDATION_ERROR', detail = 'deadline must be on or before event_date';
+  end if;
 
   insert into public.projects (
     title, description, project_type_id, max_members, deadline, image_url,
@@ -155,6 +158,9 @@ begin
   end if;
   if p_event_date is not null and p_deadline is null then
     raise exception using message = 'VALIDATION_ERROR', detail = 'deadline is required when event_date is set';
+  end if;
+  if p_event_date is not null and p_deadline is not null and p_deadline > p_event_date then
+    raise exception using message = 'VALIDATION_ERROR', detail = 'deadline must be on or before event_date';
   end if;
 
   select a.project_position_id into v_owner_pp
