@@ -179,8 +179,12 @@ export function ProjectForm({
 
   function chooseType(id: string) {
     const next = types.find((t) => t.id === id);
-    if (next?.name === NON_EVENT_TYPE && hasEvent && hasEventData()) setPendingType(id);
-    else setTypeId(id);
+    if (next?.name === NON_EVENT_TYPE && hasEvent && hasEventData()) {
+      setPendingType(id);
+      return;
+    }
+    setTypeId(id);
+    setErrors(({ project_type_id: _type, ...rest }) => rest);
   }
 
   function readValues(data: FormData) {
@@ -384,6 +388,7 @@ export function ProjectForm({
           confirmLabel="Remove details"
           onConfirm={() => {
             setTypeId(pendingType);
+            setErrors(({ project_type_id: _type, ...rest }) => rest);
             setPendingType(null);
             setEventDate("");
             setEventSeed(BLANK_EVENT);

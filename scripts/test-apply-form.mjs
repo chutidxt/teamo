@@ -80,7 +80,7 @@ try {
   const skills = data(await owner.client.from("skills").select("skill_id").order("skill_name").limit(2), "Read reference skills");
   assert.equal(roles.length, 2, "Two reference positions are required.");
   projectId = data(await owner.client.rpc("create_project", { p_title: `ApplyForm ${run}`, p_project_type_id: type[0].project_type_id,
-    p_max_members: 3, p_owner_position_id: roles[0].position_id, p_description: "Synthetic project for the apply form test.",
+    p_max_members: 2, p_owner_position_id: roles[0].position_id, p_description: "Synthetic project for the apply form test.",
     p_positions: [{ position_id: roles[1].position_id, required_count: 1, skill_ids: skills.map((s) => s.skill_id) }] }), "Create synthetic project");
 
   const projectPosition = data(await owner.client.from("project_positions").select("project_position_id")

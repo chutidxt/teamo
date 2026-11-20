@@ -78,6 +78,7 @@ export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat
     ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Bangkok" }).format(applied)
     : applicationDateFormat.format(applied);
   const pending = applicant.status === "PENDING";
+  const detailsHidden = applicant.status === "REJECTED" || applicant.status === "CANCELLED";
   const have = applicant.recommended.filter((name) => applicant.matched.includes(name));
   const other = applicant.skills.filter((skill) => !applicant.recommended.includes(skill.name));
   const levelOf = (name: string) => applicant.skills.find((skill) => skill.name === name)?.level;
@@ -134,6 +135,9 @@ export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat
             </div>
           </section>
 
+          {detailsHidden ? (
+            <p className="rounded-xl bg-gray-bg p-4 text-sm leading-6 text-slate">Skills, bio and contact details are hidden once an application is rejected or withdrawn.</p>
+          ) : (<>
           <section>
             <h3 className={`${heading} mb-2`}>Skills</h3>
             {have.length > 0 && (
@@ -156,6 +160,7 @@ export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat
           </section>
 
           <ContactSection contact={applicant.contact} />
+          </>)}
 
           {applicant.feedback && (
             <section>
