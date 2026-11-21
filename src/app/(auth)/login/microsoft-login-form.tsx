@@ -21,7 +21,7 @@ export function MicrosoftLoginForm() {
           <span className="text-sm font-semibold text-navy">
             {pending ? "Connecting to Microsoft..." : "Continue with Microsoft"}
           </span>
-          <span className="text-xs text-gray-text">@kmutt.ac.th</span>
+          <span className="text-xs text-gray-text">@kmutt.ac.th or @mail.kmutt.ac.th</span>
         </span>
       </button>
     </form>

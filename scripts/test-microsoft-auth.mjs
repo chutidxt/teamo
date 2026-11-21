@@ -14,7 +14,13 @@ async function request(path, options = {}) {
 const html = await (await request("/login")).text();
 const form = [...html.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)]
   .map((match) => match[1]).find((body) => body.includes("Continue with Microsoft"));
-assert.ok(form, "Microsoft form must be present.");
+assert.ok(form, "Microsoft form must be present on /login.");
+assert.ok(html.includes("@kmutt.ac.th") && html.includes("@mail.kmutt.ac.th"), "Both KMUTT domains must be shown on /login.");
+const signupHtml = await (await request("/signup")).text();
+const signupForm = [...signupHtml.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)]
+  .map((match) => match[1]).find((body) => body.includes("Continue with Microsoft"));
+assert.ok(signupForm, "Microsoft form must be present on /signup.");
+assert.ok(signupHtml.includes("@kmutt.ac.th") && signupHtml.includes("@mail.kmutt.ac.th"), "Both KMUTT domains must be shown on /signup.");
 const decode = (value) => value.replaceAll("&quot;", '"').replaceAll("&#x27;", "'").replaceAll("&amp;", "&");
 const data = new FormData();
 for (const input of form.matchAll(/<input\b([^>]+)>/g)) {
