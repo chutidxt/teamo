@@ -3,6 +3,7 @@ export type FormState = { error?: string; fieldErrors?: FieldErrors };
 
 export const INVALID_LINK = "Invalid link. Start with https://";
 export const QUALIFY_PREFIX = "If we qualify:";
+export const EVENT_DESCRIPTION_MAX = 500;
 export const MIN_TEAM_MEMBERS = 2;
 export const MAX_TEAM_MEMBERS = 99;
 export const MIN_SEATS_FOR_OWNER_SKILLS = 2;
@@ -16,6 +17,7 @@ export const FIELD_ORDER = [
   "event_date",
   "prize",
   "event_location",
+  "event_description",
   "max_members",
   "deadline",
   "owner_position_id",
@@ -25,7 +27,7 @@ export const FIELD_ORDER = [
 export function isHttpLink(value: string): boolean {
   try {
     const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
+    return /^https?:\/\//i.test(value) && (url.protocol === "http:" || url.protocol === "https:");
   } catch {
     return false;
   }
@@ -43,6 +45,7 @@ export type ProjectValues = {
   eventDate: string;
   prize: string;
   eventLocation: string;
+  eventDescription: string;
   maxMembers: number;
   deadline: string;
   ownerPositionId: string;
@@ -74,6 +77,8 @@ export function validateProject(v: ProjectValues): FieldErrors {
   const location = v.eventLocation.trim();
   if (location.toLowerCase() === QUALIFY_PREFIX.toLowerCase()) errors.event_location = "Add a place after “If we qualify:”, or clear this field.";
   else if (location.length > 255) errors.event_location = tooLong(255);
+
+  if (v.eventDescription.trim().length > EVENT_DESCRIPTION_MAX) errors.event_description = tooLong(EVENT_DESCRIPTION_MAX);
 
   const validMax = Number.isInteger(v.maxMembers) && v.maxMembers >= MIN_TEAM_MEMBERS;
   if (!validMax) {

@@ -29,44 +29,50 @@ const positions = [
 ];
 
 test('skill comparison follows the selected position without restricting applications', () => {
-  let selected = '';
+  let cursor = 0;
+  const store = new Map([[0, '']]);
   const { ApplyForm } = load('../src/app/(main)/projects/[id]/apply/apply-form.tsx', {
     react: { ...require('react'),
       useActionState: () => [null, () => {}, false],
-      useState: () => [selected, (value) => { selected = value; }],
+      useState: (initial) => {
+        const key = cursor++;
+        if (!store.has(key)) store.set(key, initial);
+        return [store.get(key), (value) => { store.set(key, value); }];
+      },
     },
     '@/components/ui/badge': load('../src/components/ui/badge.tsx', cn),
     '@/components/ui/field': load('../src/components/ui/field.tsx', cn),
     '@/components/ui/button': { Button: 'button', ButtonLink: 'a' },
+    '@/components/ui/icons': { CheckIcon: 'svg' },
     '@/components/ui/list-select': { ListSelect: 'list-select' },
     '@/lib/use-leave-guard': { useLeaveGuard: () => ({ dialog: null }) },
     './actions': { submitApplication: () => {} },
   });
-  const tree = (ids = ['html', 'css']) => ApplyForm({ projectId: 'project', positions, userSkillIds: ids });
+  const tree = (ids = ['html', 'css']) => { cursor = 0; return ApplyForm({ projectId: 'project', positions, userSkillIds: ids }); };
   const render = (ids) => renderToStaticMarkup(tree(ids));
   const choose = (value) => {
     const positionField = tree().props.children.find((child) => child?.props?.htmlFor === 'apply-position');
     positionField.props.children.props.onValueChange(value);
   };
 
-  assert.doesNotMatch(render(), /Recommended skills/);
+  assert.doesNotMatch(render(), /recommended skills/i);
   choose('frontend');
   assert.match(render(), /2\/3 in your profile/);
-  assert.match(render(), /JavaScript.*Not in your profile/);
+  assert.match(render(), /JavaScript.*not in your profile/);
   assert.match(render(), /You can still apply/);
   assert.doesNotMatch(render(), /<button[^>]*disabled/);
   assert.match(render(['html', 'css', 'js']), /3\/3 in your profile/);
   assert.match(render(['html', 'css', 'js']), /You have all the recommended skills/);
   assert.match(render([]), /0\/3 in your profile/);
   assert.match(render(null), /Could not load your profile skills/);
-  assert.doesNotMatch(render(null), /0\/3|Not in your profile/);
+  assert.doesNotMatch(render(null), /0\/3|in your profile/);
   choose('design');
   assert.match(render(), /0\/1 in your profile/);
   assert.doesNotMatch(render(), /HTML|JavaScript/);
   choose('other');
-  assert.doesNotMatch(render(), /Recommended skills|in your profile/);
+  assert.doesNotMatch(render(), /recommended skills|in your profile/i);
   choose('');
-  assert.doesNotMatch(render(), /Recommended skills/);
+  assert.doesNotMatch(render(), /recommended skills/i);
   choose('unavailable');
   assert.match(render(), /Could not load recommended skills. You can still apply/);
   assert.doesNotMatch(render(), /<button[^>]*disabled/);

@@ -81,7 +81,7 @@ export function ContactInfoInput({ id, name, rows, onRowsChange, showErrors, ...
               </button>
             </div>
             {error ? (
-              <p id={errorId} className="text-xs text-danger">
+              <p id={errorId} role="alert" className="text-xs font-semibold text-danger">
                 {error}
               </p>
             ) : null}

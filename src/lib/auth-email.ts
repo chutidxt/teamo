@@ -1,5 +1,7 @@
+export const EMAIL_MAX = 100;
+
 export function validEmail(email: string): boolean {
-  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return email.length <= EMAIL_MAX && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 /** Unknown accounts stay neutral; transport and configuration failures do not. */

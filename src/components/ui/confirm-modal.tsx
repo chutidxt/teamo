@@ -30,6 +30,10 @@ export function ConfirmModal({
 }) {
   const panel = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const cancel = useRef(onCancel);
+  useEffect(() => {
+    cancel.current = onCancel;
+  });
 
   useEffect(() => {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -37,7 +41,7 @@ export function ConfirmModal({
 
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        onCancel();
+        cancel.current();
         return;
       }
       if (event.key !== "Tab" || !panel.current) return;
@@ -58,7 +62,7 @@ export function ConfirmModal({
       window.removeEventListener("keydown", onKey);
       previous?.focus();
     };
-  }, [onCancel]);
+  }, []);
 
   return (
     <div

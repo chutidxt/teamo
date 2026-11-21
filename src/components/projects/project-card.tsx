@@ -1,8 +1,9 @@
 import { ButtonLink } from "@/components/ui/button";
-import { CodeIcon, DocumentIcon, EyeIcon, FlameIcon, LightbulbIcon, TrophyIcon, UsersIcon } from "@/components/ui/icons";
+import { ClockIcon, CodeIcon, DocumentIcon, EyeIcon, FlameIcon, LightbulbIcon, TrophyIcon, UsersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { ProjectCover } from "./project-cover";
 import { projectHref } from "@/lib/project-origin";
+import { bangkokToday, closesLabel, daysUntil } from "@/lib/relative-time";
 
 export type ProjectCardData = {
   id: string;
@@ -20,9 +21,11 @@ export type ProjectCardData = {
   positions: string[];
   skills: string[];
   openSeats: number;
+  matchedSkills?: string[];
 };
 
 const MAX_TAGS = 3;
+const CLOSES_SOON_DAYS = 3;
 const HOT_MIN_APPLICANTS = 5;
 const HOT_RATIO = 2;
 
@@ -37,7 +40,7 @@ const TYPE_ICONS: Record<string, typeof CodeIcon> = {
   "personal project": LightbulbIcon,
 };
 
-const pill = "inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold";
+const pill = "inline-flex items-center rounded-full border border-border px-3 py-1 text-xs font-medium text-navy";
 
 export function displayStatus(status: string, isPastDeadline: boolean, allFilled = false) {
   if (status === "OPEN" && (isPastDeadline || allFilled)) return { label: "Closed", value: "CLOSED" };
@@ -50,27 +53,32 @@ export function displayStatus(status: string, isPastDeadline: boolean, allFilled
   return { label: labels[status] ?? status, value: status };
 }
 
-export function ProjectCard({ project }: { project: ProjectCardData }) {
+export function ProjectCard({ project, origin = "explore" }: { project: ProjectCardData; origin?: "home" | "explore" }) {
   const status = displayStatus(project.status, project.isPastDeadline, project.allFilled);
   const inactive = status.value !== "OPEN";
   const hot = isHot(project);
+  const closes = origin === "home" && !inactive && project.deadline ? closesLabel(project.deadline) : null;
+  const closesSoon = closes !== null && project.deadline !== null && daysUntil(project.deadline, bangkokToday()) <= CLOSES_SOON_DAYS;
+  const matched = project.matchedSkills ?? [];
 
   return (
     <article
       className={cn(
-        "flex h-full w-full flex-col gap-3 rounded-2xl border border-border bg-pure-white p-4 transition-colors focus-within:border-primary hover:border-primary",
+        "flex h-full w-full flex-col gap-3 rounded-xl border border-border bg-pure-white p-4 transition-colors focus-within:border-primary hover:border-primary",
       )}
     >
       <div className="flex items-center justify-between gap-2">
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold",
-            inactive ? "text-gray-text" : "text-success",
-          )}
-        >
-          <span aria-hidden className="size-2 rounded-full bg-current" />
-          {status.label}
-        </span>
+        {closes ? (
+          <span className={cn("inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold", closesSoon ? "text-primary" : "text-gray-text")}>
+            <ClockIcon className="size-4" />
+            {closes}
+          </span>
+        ) : (
+          <span className={cn("inline-flex items-center gap-1.5 text-[0.8125rem] font-semibold", inactive ? "text-gray-text" : "text-success")}>
+            <span aria-hidden className="size-2 rounded-full bg-current" />
+            {status.label}
+          </span>
+        )}
         {project.typeName && <TypeTag name={project.typeName} />}
       </div>
 
@@ -82,7 +90,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
       />
 
       <div className="flex flex-col gap-1">
-        <h3 className="text-lg font-semibold leading-snug">{project.title}</h3>
+        <h3 className="wrap-break-word text-lg font-semibold leading-snug">{project.title}</h3>
         <p className="line-clamp-2 min-h-10 text-sm text-gray-text">{project.description}</p>
       </div>
 
@@ -119,14 +127,18 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
         )}
       </dl>
 
-      {!inactive && <TagGroup label="Looking for" items={project.positions} tone="bg-soft-peach text-navy" />}
-      {project.skills.length > 0 && (
-        <TagGroup label="Recommended Skills" items={project.skills} tone="bg-gray-bg text-slate" />
+      {!inactive && <TagGroup label="Looking for" items={project.positions} />}
+      {matched.length > 0 ? (
+        <p className="rounded-lg bg-soft-peach px-3 py-2 text-xs text-navy">
+          <span className="font-semibold">Matches {matched.length} of your skills:</span> {matched.join(", ")}
+        </p>
+      ) : (
+        project.skills.length > 0 && <TagGroup label="Recommended skills" items={project.skills} />
       )}
 
       <ButtonLink
         variant={inactive ? "muted" : "outline"}
-        href={projectHref(project.id, "explore")}
+        href={projectHref(project.id, origin)}
         aria-label={`View project: ${project.title}`}
         className="mt-auto"
       >
@@ -137,7 +149,7 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
   );
 }
 
-function TagGroup({ label, items, tone }: { label: string; items: string[]; tone: string }) {
+function TagGroup({ label, items }: { label: string; items: string[] }) {
   const shown = items.slice(0, MAX_TAGS);
   const extra = items.length - shown.length;
   return (
@@ -149,12 +161,12 @@ function TagGroup({ label, items, tone }: { label: string; items: string[]; tone
         <ul className="flex flex-wrap gap-1.5" aria-label={label}>
           {shown.map((s) => (
             <li key={s}>
-              <span className={cn(pill, tone)}>{s}</span>
+              <span className={pill}>{s}</span>
             </li>
           ))}
           {extra > 0 && (
             <li>
-              <span className={cn(pill, tone)}>+{extra}</span>
+              <span className={pill}>+{extra}</span>
             </li>
           )}
         </ul>

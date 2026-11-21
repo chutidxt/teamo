@@ -1,7 +1,8 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
-import { EventFields, NON_EVENT_TYPE, type EventInitial } from "./event-fields";
+import { EventFields, type EventInitial } from "./event-fields";
+import { NON_EVENT_TYPE } from "@/lib/project-display";
 import { PositionTable, type RoleRow } from "./position-table";
 import { SeatStrip } from "./seat-strip";
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ export type ProjectInitial = {
   event: EventInitial;
 };
 
-const BLANK_EVENT: EventInitial = { url: "", name: "", organizer: "", prize: "", location: "" };
+const BLANK_EVENT: EventInitial = { url: "", name: "", organizer: "", prize: "", location: "", description: "" };
 const BLANK: ProjectInitial = {
   title: "",
   description: "",
@@ -50,7 +51,7 @@ function snapshot(form: HTMLFormElement | null) {
 }
 
 const CHECK_ON_LEAVE = ["title", "project_type_id", "description", "max_members", "owner_position_id"];
-const EVENT_FIELDS = ["event_url", "event_name", "organizer", "event_date", "prize", "event_location"];
+const EVENT_FIELDS = ["event_url", "event_name", "organizer", "event_date", "prize", "event_location", "event_description"];
 const CAPACITY_PREFIX = "Needs at least";
 
 function Section({ step, title, children }: { step: number; title: string; children: ReactNode }) {
@@ -173,7 +174,7 @@ export function ProjectForm({
     const form = formRef.current;
     return EVENT_FIELDS.some((name) => {
       const field = form?.elements.namedItem(name);
-      return field instanceof HTMLInputElement && field.value.trim() !== "";
+      return (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && field.value.trim() !== "";
     });
   }
 
@@ -199,6 +200,7 @@ export function ProjectForm({
       eventDate: String(data.get("event_date") ?? ""),
       prize: String(data.get("prize") ?? ""),
       eventLocation: String(data.get("event_location") ?? ""),
+      eventDescription: String(data.get("event_description") ?? ""),
       maxMembers: raw === "" ? NaN : Number(raw),
       deadline: String(data.get("deadline") ?? ""),
       ownerPositionId: String(data.get("owner_position_id") ?? ""),
@@ -211,12 +213,16 @@ export function ProjectForm({
 
   function handleBlur(event: React.FocusEvent<HTMLFormElement>) {
     const target = event.target;
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) return;
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement || target instanceof HTMLButtonElement)) return;
     const field = target.name || target.id;
     if (!CHECK_ON_LEAVE.includes(field)) return;
     const found = validateProject(readValues(new FormData(event.currentTarget)));
     const message = found[field];
-    setErrors(({ [field]: _previous, ...rest }) => (message ? { ...rest, [field]: message } : rest));
+    setErrors((current) => {
+      if (current[field] === message) return current;
+      const { [field]: _previous, ...rest } = current;
+      return message ? { ...rest, [field]: message } : rest;
+    });
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -244,7 +250,10 @@ export function ProjectForm({
         setEdits((n) => n + 1);
         const target = event.target;
         const name = target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement ? target.name : "";
-        if (name && errors[name]) setErrors(({ [name]: _cleared, ...rest }) => rest);
+        if (name && errors[name]) {
+          const message = validateProject(readValues(new FormData(event.currentTarget)))[name];
+          setErrors(({ [name]: _cleared, ...rest }) => (message ? { ...rest, [name]: message } : rest));
+        }
       }}
       className="flex flex-col gap-6"
     >
@@ -294,6 +303,7 @@ export function ProjectForm({
       {hasEvent && (
         <Section step={2} title={`${selectedType?.name} details`}>
           <EventFields
+            typeName={selectedType?.name}
             today={today}
             errors={errors}
             date={eventDate}

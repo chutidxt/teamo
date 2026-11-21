@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Badge } from "@/components/ui/badge";
+import { ButtonLink } from "@/components/ui/button";
+import { PencilIcon, UsersIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/state";
 import { applicationStatusLabels } from "@/lib/application-display";
 import { cn } from "@/lib/cn";
@@ -15,10 +17,10 @@ export type BoardPosition = {
 };
 
 const filters = [
-  { value: "PENDING", label: "Pending", counted: true, hint: "Waiting for your decision. Accept or reject them here.", empty: "No one is waiting for your decision." },
-  { value: "ACCEPTED", label: "Accepted", counted: true, hint: "Already on your team.", empty: "No accepted applicants yet." },
-  { value: "REJECTED", label: "Rejected", counted: true, hint: "Declined. The applicant can see your reason.", empty: "No rejected applicants yet." },
-  { value: "ALL", label: "All", counted: false, hint: "Everyone who applied, grouped by position.", empty: "No applicants yet." },
+  { value: "PENDING", label: "Pending", counted: true, hint: "Waiting for your decision. Accept or reject them here.", empty: "No one is waiting for your decision" },
+  { value: "ACCEPTED", label: "Accepted", counted: true, hint: "Already on your team.", empty: "No accepted applicants yet" },
+  { value: "REJECTED", label: "Rejected", counted: true, hint: "Declined. The applicant can see your reason.", empty: "No rejected applicants yet" },
+  { value: "ALL", label: "All", counted: false, hint: "Everyone who applied, grouped by position.", empty: "No applicants yet" },
 ];
 
 export function ApplicantBoard({ projectId, applications, positions, canDecide }: {
@@ -87,8 +89,8 @@ export function ApplicantBoard({ projectId, applications, positions, canDecide }
         {showHint && <p id="status-hint" className="mt-2.5 text-sm text-gray-text">{current.hint}</p>}
       </div>
       <p role="status" aria-atomic="true" className="sr-only">{notice}</p>
-      {positions.length === 0 ? <EmptyState title="No positions yet" description="Add positions in Edit project to start receiving applications." />
-        : visible.length === 0 ? <EmptyState title={current.empty} description={status === "PENDING" ? "Check Accepted or All to see earlier applicants." : undefined} />
+      {positions.length === 0 ? <EmptyState icon={<UsersIcon />} title="No positions yet" description="Add positions in Edit project to start receiving applications." action={<ButtonLink href={`/projects/${projectId}/edit?from=manage`} variant="outline"><PencilIcon className="size-4" />Go to Edit project</ButtonLink>} />
+        : visible.length === 0 ? <EmptyState icon={<UsersIcon />} title={current.empty} description={status === "PENDING" ? "Check Accepted or All to see earlier applicants." : undefined} />
         : visible.map(({ position, rows }) => {
           const remaining = Math.max(position.required - position.accepted, 0);
           const details = [

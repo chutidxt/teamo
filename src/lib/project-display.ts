@@ -18,6 +18,17 @@ export function getProjectRecruitment<T extends Availability>(project: { project
   return { isAccepting, openPositions, allFilled, recruiting, label, kind };
 }
 
+export const NON_EVENT_TYPE = "Personal Project";
+
+export function eventNoun(typeName: string | null | undefined) {
+  const name = typeName?.trim();
+  return name && name !== NON_EVENT_TYPE ? name : "Event";
+}
+
+export function hasEventDetails(project: { event_description: string | null; event_location: string | null; event_url: string | null }) {
+  return Boolean(project.event_description?.trim() || project.event_location?.trim() || project.event_url);
+}
+
 export const CLOSED_TEXT = "Closed. People can't apply, but you can still review applications you already have.";
 
 export function recruitingHints({ full, deadlinePassed }: { full: boolean; deadlinePassed: boolean }) {

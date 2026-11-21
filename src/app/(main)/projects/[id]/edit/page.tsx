@@ -67,6 +67,7 @@ export default async function EditProjectPage({ params, searchParams }: PageProp
       organizer: project.organizer ?? "",
       prize: project.prize ?? "",
       location: project.event_location ?? "",
+      description: project.event_description ?? "",
     },
     roles: (availability.data ?? []).map((row) => ({
       positionId: row.position_id ?? "",

@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
+import { UsersIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/state";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { ApplicantProfilePanel } from "./applicant-profile-panel";
@@ -23,7 +24,7 @@ export function TeamPanel({ projectId, members, maxMembers, needs, applicants }:
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:items-start lg:gap-4">
       <TeamSummary members={members.length} maxMembers={maxMembers} needs={needs} className="lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1" />
-      {members.length === 0 ? <EmptyState title="No team members yet" /> : (
+      {members.length === 0 ? <EmptyState size="compact" icon={<UsersIcon />} title="No team members yet" description="Accepted applicants will appear here." className="lg:col-start-1 lg:row-start-1" /> : (
         <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-pure-white lg:col-start-1 lg:row-start-1">
           {members.map((member) => {
             const profile = member.isOwner ? undefined : byId.get(member.id);

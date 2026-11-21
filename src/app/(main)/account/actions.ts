@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireProfile } from "@/lib/auth";
 import { validateContactInfoText } from "@/lib/contact-info";
-import { nameError, tidyName } from "@/lib/profile-validation";
+import { BIO_MAX, BIO_TOO_LONG, nameError, tidyName } from "@/lib/profile-validation";
 import { readSkills } from "@/lib/skill-form-data";
 import { finishImage, prepareImage, undoPreparedImage } from "@/lib/storage/image-field";
 import { createClient } from "@/lib/supabase/server";
@@ -40,6 +40,7 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   const nameInvalid = nameError(values.first_name, "first name") ?? nameError(values.last_name, "last name");
   if (nameInvalid) return { error: nameInvalid };
   if (!isUuid(values.department_id)) return { error: "Select a department from the list." };
+  if ((values.bio ?? "").length > BIO_MAX) return { error: BIO_TOO_LONG };
   const contactInvalid = validateContactInfoText(values.contact_info ?? "");
   if (contactInvalid) return { error: contactInvalid };
 

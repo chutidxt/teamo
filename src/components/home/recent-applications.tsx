@@ -48,21 +48,23 @@ export function RecentApplications({ applications }: { applications: RecentAppli
                 </span>
               )}
               <span className="flex min-w-0 flex-[999_1_14rem] flex-col gap-0.5">
-                <span className="font-semibold text-navy">{app.title}</span>
-                <span className="text-sm text-gray-text">
+                <span className="wrap-break-word font-semibold text-navy">{app.title}</span>
+                <span className="wrap-break-word text-sm text-gray-text">
                   {app.position} · {app.when}
                 </span>
                 {app.status === "REJECTED" && app.feedback && (
-                  <span className="text-sm text-navy">
+                  <span className="wrap-break-word text-sm text-navy">
                     Owner&apos;s feedback: <q>{app.feedback}</q>
                   </span>
                 )}
               </span>
-              <Badge tone={badge.tone} className="text-[0.8125rem]">
-                {badge.icon}
-                {badge.label}
-              </Badge>
-              <ChevronRightIcon className="size-5 text-gray-text" />
+              <span className="ml-auto flex items-center gap-2">
+                <Badge tone={badge.tone} className="text-[0.8125rem]">
+                  {badge.icon}
+                  {badge.label}
+                </Badge>
+                <ChevronRightIcon className="size-5 text-gray-text" />
+              </span>
             </Link>
           </li>
         );

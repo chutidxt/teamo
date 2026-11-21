@@ -92,6 +92,18 @@ export function DatePicker({
     if (open) panel.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [open, mode, up]);
 
+  useEffect(() => {
+    const el = panel.current;
+    if (!open || !el) return;
+    el.style.transform = "";
+    const margin = 8;
+    const rect = el.getBoundingClientRect();
+    let shift = 0;
+    if (rect.right > window.innerWidth - margin) shift = window.innerWidth - margin - rect.right;
+    if (rect.left + shift < margin) shift = margin - rect.left;
+    if (shift) el.style.transform = `translateX(${shift}px)`;
+  }, [open, mode]);
+
   function toggle() {
     if (!open) {
       const base = parse(value || today);

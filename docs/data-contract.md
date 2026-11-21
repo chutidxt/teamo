@@ -33,12 +33,13 @@
   - `email` ระบบดึงจากบัญชี login ให้เอง ไม่ต้องส่งจากฟอร์ม
   - insert/update ได้เฉพาะแถวของตัวเอง
 - `user_skills`: `user_id`, `skill_id`, `skill_level` — `skill_level` เป็น `Beginner`, `Intermediate`, `Advanced` เขียนผ่าน `set_my_skills()` เท่านั้น (ต้องมีอย่างน้อย 1 skill, ไม่มีสิทธิ์ insert/update/delete ตรง)
+  - อ่านได้: ผู้ใช้ที่ล็อกอินอ่านได้ทุกแถวโดยตั้งใจ (ทักษะเป็นข้อมูลอาชีพที่อ่อนไหวต่ำ ใช้ให้เจ้าของเห็นทักษะของผู้สมัคร) ส่วน `bio` และข้อมูลติดต่อ (ตาราง `users`) เจ้าของโปรเจกต์เห็นได้เฉพาะของผู้สมัครที่ใบสมัครเป็น `PENDING` หรือ `ACCEPTED` เว็บไม่มีหน้าโปรไฟล์ของผู้ใช้อื่น จึงไม่มีทางเห็นทักษะคนอื่นในหน้าเว็บ ยกเว้นเจ้าของที่ดูผู้สมัคร
 
 ### โปรเจกต์
 
 - `projects`: `project_id`, `image_url`, `title`, `description`, `project_type_id`, `event_name`, `event_description`, `organizer`, `event_date`, `event_location`, `prize`, `event_url`, `created_by`, `max_members`, `deadline`, `project_status`
   - `created_by` = เจ้าของโปรเจกต์
-  - `project_status`: `OPEN`, `CLOSED`, `COMPLETED`, `CANCELLED` (ไม่มีการลบโปรเจกต์ ใช้ `CANCELLED`)
+  - `project_status`: `OPEN`, `CLOSED`, `COMPLETED`, `CANCELLED` (ไม่มีการลบโปรเจกต์ ใช้ `CANCELLED`) การไม่ลบข้อมูลนี้คือ soft-delete ของระบบ: โปรเจกต์ใช้ `CANCELLED`/`COMPLETED` และใบสมัครใช้ `REJECTED`/`CANCELLED` เพื่อเก็บประวัติ ส่วน `users` ไม่มีการลบหรือปิดบัญชีในเว็บ (ลบได้เฉพาะผู้ดูแลผ่าน Supabase Auth แล้ว cascade) และไม่มีหน้าโปรไฟล์ของผู้ใช้อื่น
   - ฟิลด์ `event_*`, `organizer`, `prize` ไม่บังคับ ใช้แสดงผลเท่านั้น
   - **สร้างผ่าน `create_project()` เท่านั้น** แก้ไขได้เฉพาะเจ้าของ
   - `project_status` เขียนผ่าน `set_project_status()` / `update_project()` เท่านั้น; `max_members` เขียนผ่าน `update_project()` เท่านั้น ไม่มีสิทธิ์ update คอลัมน์เหล่านี้ตรงผ่าน Data API
@@ -58,6 +59,10 @@
   - `REJECTED` ต้องมี `rejection_feedback`; `accepted_at` มีค่าเฉพาะ `ACCEPTED`
   - อ่านได้: ใบของตัวเอง + ใบที่ส่งมาโปรเจกต์ของเรา
   - **เขียนผ่านฟังก์ชันเท่านั้น** ไม่มีการ insert/update ตรง
+
+### สมาชิกทีม (นอกขอบเขต MVP)
+
+สมาชิกของโปรเจกต์คือใบสมัครที่ `ACCEPTED` (และเจ้าของ) ยังไม่มีการออกจากทีม การนำสมาชิกออก การยกเลิกการรับหรือการปฏิเสธ และการแก้ข้อความใบสมัคร (ต้องยกเลิกแล้วสมัครใหม่ ซึ่งทำได้เมื่อสถานะเป็น `CANCELLED`) เป็นการตัดสินใจที่ตั้งใจ: `cancel_application` ใช้ได้เฉพาะ `PENDING` และ `decide_application` ใช้ได้เฉพาะ `PENDING` ทางออกของทีมคือจบ (`COMPLETED`) หรือยกเลิก (`CANCELLED`) โปรเจกต์ ถ้าจะเพิ่มต้องมี RPC และ migration ใหม่
 
 ## กฎที่ฐานข้อมูลบังคับ
 
@@ -155,6 +160,8 @@
 | `ACTIVE_APPLICATION_EXISTS` | มีใบสมัครที่ยังดำเนินอยู่ในโปรเจกต์นี้ | You already have an active application for this project. |
 | `PREVIOUSLY_REJECTED` | เคยถูกปฏิเสธตำแหน่งนี้ | Try another position in this project. |
 | `APPLICATION_NOT_PENDING` | ใบสมัครไม่ได้อยู่ในสถานะรอ | This application has already been processed. |
+| `POSITION_HAS_APPLICATIONS` | ตำแหน่งที่เคยมีใบสมัครลบไม่ได้ (ใช้กับ `update_project`) | A position that already has applications can't be removed. Refresh this page to see the latest positions. |
+| `EMAIL_DOMAIN_NOT_ALLOWED` | อีเมลไม่ใช่โดเมน KMUTT ที่อนุญาต (Auth hook ตอนสมัคร) | Use your KMUTT student email address. |
 | `CAPACITY_EXCEEDED` | จำนวนรับรวมเกิน `max_members` | Position capacity exceeds the project member limit. |
 | `REQUIRED_BELOW_ACCEPTED` | ลดจำนวนรับต่ำกว่าคนที่รับแล้ว | Capacity cannot be lower than the number of accepted members. |
 

@@ -131,7 +131,7 @@ try {
       await page.keyboard.press("ArrowDown");
       await page.keyboard.press("Enter");
       assert.equal(await position.evaluate((el) => el.id === document.activeElement.id), true, "Focus should stay on Position");
-      await page.getByLabel("Introduction (optional)").fill(`Hello from ${run}`);
+      await page.getByLabel("Introduction").fill(`Hello from ${run}`);
       await page.getByRole("button", { name: "Submit application" }).click();
       await page.waitForURL(/\/applications/);
       const rows = data(await owner.client.from("applications").select("application_id,message,project_position_id")

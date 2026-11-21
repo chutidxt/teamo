@@ -1,6 +1,9 @@
 /** กติกาข้อมูลโปรไฟล์ ใช้ร่วมกันทั้งในฟอร์ม (client) และ Server Action */
 
 export const STUDENT_ID_LENGTH = 11;
+export const NAME_MAX = 100;
+export const BIO_MAX = 500;
+export const BIO_TOO_LONG = `Keep your bio to ${BIO_MAX} characters or fewer.`;
 
 /** ตัวอักษรที่ไม่อนุญาตในชื่อ: ทุกอย่างที่ไม่ใช่ตัวอักษร สระ/วรรณยุกต์ หรือเว้นวรรค */
 // ใช้ RegExp constructor เพราะ tsconfig target เป็น ES2017 (regex literal \p{...} ต้อง ES2018)
@@ -30,6 +33,7 @@ export function nameError(name: string, label: string): string | undefined {
   const value = tidyName(name);
   if (!value) return `Enter your ${label}.`;
   if (sanitizeName(value) !== value) return `Your ${label} can only contain letters.`;
+  if (value.length > NAME_MAX) return `Keep your ${label} under ${NAME_MAX} characters.`;
   return undefined;
 }
 

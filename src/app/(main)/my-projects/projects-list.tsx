@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { ProjectStatusBadge } from "@/components/projects/status-badge";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { EyeIcon, PlusIcon } from "@/components/ui/icons";
+import { EyeIcon, FolderSearchIcon, PlusIcon } from "@/components/ui/icons";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { EmptyState } from "@/components/ui/state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
@@ -40,9 +40,9 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
           ref: value === "all" ? allButton : undefined }))} />
       <p role="status" aria-atomic="true" className="text-sm text-gray-text">Showing {visible.length} {visible.length === 1 ? "project" : "projects"} · {filters.find(({ value }) => value === filter)?.label}</p>
       {visible.length === 0 ? (
-        <EmptyState title={projects.length === 0 ? "No projects yet" : filter === "owned" ? "No projects owned by you" : "No joined projects yet"}
+        <EmptyState icon={<FolderSearchIcon />} title={projects.length === 0 ? "No projects yet" : filter === "owned" ? "No projects owned by you" : "No joined projects yet"}
           description={projects.length === 0 ? "Projects you own or join after acceptance will appear here." : filter === "owned" ? "You are a member of a team, but don't own a project yet." : "Projects will appear here after an owner accepts your application."}
-          action={projects.length ? <Button variant="outline" onClick={() => { setFilter("all"); allButton.current?.focus(); }}>Show all projects</Button> : undefined} />
+          action={projects.length ? <Button variant="outline" onClick={() => { setFilter("all"); allButton.current?.focus(); }}>Show all projects</Button> : <ButtonLink href="/explore" variant="outline">Explore projects</ButtonLink>} />
       ) : (
         <ul className="divide-y divide-border border-b border-border">
           {visible.map((project) => {

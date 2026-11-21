@@ -76,10 +76,10 @@ const box = async (locator) => {
   return found;
 };
 
-async function expectOrder(page, vp, first, second, { phoneLayout = "stack" } = {}) {
+async function expectOrder(page, vp, first, second, { phoneLayout = "stack", wideLayout = "row" } = {}) {
   const a = await box(first);
   const b = await box(second);
-  const stacked = vp.width < 640 && phoneLayout === "stack";
+  const stacked = (vp.width < 640 && phoneLayout === "stack") || (vp.width >= 1024 && wideLayout === "stack");
   if (stacked) assert.ok(Math.abs(a.x - b.x) < 4 && a.y < b.y, `stacked: ${JSON.stringify([a.x, a.y])} then ${JSON.stringify([b.x, b.y])}`);
   else assert.ok(Math.abs(a.y - b.y) < 4 && a.x < b.x, `row: ${JSON.stringify([a.x, a.y])} then ${JSON.stringify([b.x, b.y])}`);
 }
@@ -156,12 +156,24 @@ try {
       } finally { await context.close(); }
     });
 
+    await scenario(`Project page: the seat badge sits at the top right of each position [${vp.name}]`, async () => {
+      const { context, page } = await open(owner, vp, `/projects/${first.id}?from=explore`);
+      try {
+        const row = page.locator("#project-positions").locator("xpath=ancestor::section[1]").locator("li", { has: page.locator("h3") }).first();
+        const heading = await box(row.locator("h3").first());
+        const badge = await box(row.locator("span", { hasText: /seats? open|Filled|Closed/ }).first());
+        const rowBox = await box(row);
+        assert.ok(Math.abs(badge.y - heading.y) < 16, `The badge is ${Math.round(badge.y - heading.y)}px below the position name`);
+        assert.ok(rowBox.x + rowBox.width - (badge.x + badge.width) < 40, "The badge should sit at the right edge of the row");
+      } finally { await context.close(); }
+    });
+
     await scenario(`Project page, applicant: Apply for a position is the one orange button [${vp.name}]`, async () => {
       const { context, page } = await open(applicant, vp, `/projects/${second.id}`);
       try {
         const apply = page.getByRole("link", { name: "Apply for a position" });
         assert.equal(await apply.evaluate((el) => getComputedStyle(el).backgroundColor), ORANGE);
-        if (!tablet) assert.ok((await box(apply)).width > vp.width * 0.8, "Apply takes the full width on a phone");
+        if (!tablet) assert.ok((await box(apply)).width >= (await box(apply.locator("xpath=.."))).width * 0.95, "Apply takes the full width on a phone");
         await noOverflow(page);
       } finally { await context.close(); }
     });
@@ -171,6 +183,23 @@ try {
       try {
         await expectOrder(page, vp, page.getByRole("link", { name: "Back to project" }), page.getByRole("button", { name: "Submit application" }));
         if (tablet) await expectRightAligned(page.getByRole("button", { name: "Submit application" }), "form");
+        await noOverflow(page);
+      } finally { await context.close(); }
+    });
+
+    await scenario(`My Account: Edit profile is full width on phones and fits its text from sm [${vp.name}]`, async () => {
+      const { context, page } = await open(owner, vp, "/account");
+      try {
+        const button = page.getByRole("button", { name: "Edit profile" });
+        const edit = await box(button);
+        const header = await box(page.locator("main header").first());
+        if (tablet) {
+          assert.ok(edit.width < header.width / 2, `Edit profile should fit its text (${Math.round(edit.width)}px of ${Math.round(header.width)}px)`);
+          await expectRightAligned(button, "header");
+        } else {
+          assert.ok(Math.abs(edit.width - header.width) < 2, `Edit profile should fill the header on phones (${Math.round(edit.width)}px of ${Math.round(header.width)}px)`);
+        }
+        assert.ok(edit.height >= 43.5, `Edit profile is at least 44px tall (${Math.round(edit.height)}px)`);
         await noOverflow(page);
       } finally { await context.close(); }
     });
@@ -239,6 +268,34 @@ try {
       }
     });
   }
+  for (const vp of [...widths, { name: "phone 600px", width: 600, height: 900 }]) {
+    const tablet = vp.width >= 640;
+    await scenario(`Home and My Projects: Create project is full width below sm and fits its text from sm [${vp.name}]`, async () => {
+      for (const path of ["/", "/my-projects"]) {
+        const { context, page } = await open(owner, vp, path);
+        try {
+          const create = await box(page.getByRole("link", { name: "Create project" }));
+          const header = await box(page.locator("main header, main section").first());
+          if (tablet) assert.ok(create.width < header.width / 2, `${path}: Create project should fit its text (${Math.round(create.width)}px of ${Math.round(header.width)}px)`);
+          else assert.ok(create.width >= header.width - 2, `${path}: Create project should fill the width on phones (${Math.round(create.width)}px of ${Math.round(header.width)}px)`);
+          await noOverflow(page);
+        } finally { await context.close(); }
+      }
+    });
+  }
+
+  await scenario("Edit profile: the skill Add button is outline like Add position and Add contact", async () => {
+    const { context, page } = await open(owner, widths[0], "/account");
+    try {
+      await page.getByRole("button", { name: "Edit profile" }).click();
+      const add = page.getByRole("button", { name: "Add", exact: true });
+      await add.waitFor();
+      const style = await add.evaluate((el) => ({ background: getComputedStyle(el).backgroundColor, border: getComputedStyle(el).borderTopWidth }));
+      assert.equal(style.background, "rgb(255, 255, 255)", `Add should have a white background, not ${style.background}`);
+      assert.equal(style.border, "1px", "Add should have an outline");
+    } finally { await context.close(); }
+  });
+
 } catch (error) {
   failures++;
   console.log(`ERROR: ${error.message}`);

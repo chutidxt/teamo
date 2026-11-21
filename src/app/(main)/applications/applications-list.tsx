@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { EyeIcon } from "@/components/ui/icons";
+import { DocumentIcon, EyeIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
@@ -44,8 +44,10 @@ export function ApplicationsList({ applications }: { applications: Application[]
           ref: filter === status ? activeFilter : undefined }))} />
       <span role="status" aria-live="polite" className="sr-only">{visible.length} {visible.length === 1 ? "application" : "applications"} shown. Filter: {filters.find(({ status }) => status === filter)?.label}.</span>
       {visible.length === 0 ? (
-        <EmptyState title={applications.length ? "No applications with this status" : "No applications yet"}
-          description={applications.length ? "Choose another filter to see your applications." : "Your applications will appear here after you apply for a position."} />
+        <EmptyState icon={<DocumentIcon />}
+          title={applications.length ? `No ${(filters.find(({ status }) => status === filter)?.label ?? "").toLowerCase()} applications` : "No applications yet"}
+          description={applications.length ? "Choose another filter to see your applications." : "Your applications will appear here after you apply for a position."}
+          action={applications.length ? <Button variant="outline" onClick={() => setFilter("All")}>Show all applications</Button> : <ButtonLink href="/explore" variant="outline">Explore projects</ButtonLink>} />
       ) : (
         <ul className="grid gap-3">{visible.map((application) => <ApplicationCard key={application.id} application={application} />)}</ul>
       )}
