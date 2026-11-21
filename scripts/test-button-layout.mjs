@@ -268,6 +268,34 @@ try {
       }
     });
   }
+  for (const vp of [...widths, { name: "phone 600px", width: 600, height: 900 }]) {
+    const tablet = vp.width >= 640;
+    await scenario(`Home and My Projects: Create project is full width below sm and fits its text from sm [${vp.name}]`, async () => {
+      for (const path of ["/", "/my-projects"]) {
+        const { context, page } = await open(owner, vp, path);
+        try {
+          const create = await box(page.getByRole("link", { name: "Create project" }));
+          const header = await box(page.locator("main header, main section").first());
+          if (tablet) assert.ok(create.width < header.width / 2, `${path}: Create project should fit its text (${Math.round(create.width)}px of ${Math.round(header.width)}px)`);
+          else assert.ok(create.width >= header.width - 2, `${path}: Create project should fill the width on phones (${Math.round(create.width)}px of ${Math.round(header.width)}px)`);
+          await noOverflow(page);
+        } finally { await context.close(); }
+      }
+    });
+  }
+
+  await scenario("Edit profile: the skill Add button is outline like Add position and Add contact", async () => {
+    const { context, page } = await open(owner, widths[0], "/account");
+    try {
+      await page.getByRole("button", { name: "Edit profile" }).click();
+      const add = page.getByRole("button", { name: "Add", exact: true });
+      await add.waitFor();
+      const style = await add.evaluate((el) => ({ background: getComputedStyle(el).backgroundColor, border: getComputedStyle(el).borderTopWidth }));
+      assert.equal(style.background, "rgb(255, 255, 255)", `Add should have a white background, not ${style.background}`);
+      assert.equal(style.border, "1px", "Add should have an outline");
+    } finally { await context.close(); }
+  });
+
 } catch (error) {
   failures++;
   console.log(`ERROR: ${error.message}`);

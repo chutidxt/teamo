@@ -43,7 +43,7 @@ export default async function HomePage() {
             </h1>
             <p className="text-gray-text">Find a project that fits your skills, or check how your applications are going.</p>
           </div>
-          <ButtonLink href="/projects/new" variant="primary" className="w-full min-[520px]:w-auto">
+          <ButtonLink href="/projects/new" variant="primary" className="w-full sm:w-auto">
             <PlusIcon className="size-5" />
             Create project
           </ButtonLink>

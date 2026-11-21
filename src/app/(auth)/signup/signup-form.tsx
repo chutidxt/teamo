@@ -31,8 +31,8 @@ export function SignUpForm() {
         <p className="text-sm text-gray-text">
           If this address can be registered, a confirmation link will be sent to <strong>{state.sentTo}</strong>. Check your inbox and junk folder.
         </p>
-        <ButtonLink variant="ghost" href="/verify-email" className="-ml-4 self-start">Resend confirmation email</ButtonLink>
-        <ButtonLink variant="ghost" href="/login" className="-ml-4 self-start">Back to log in</ButtonLink>
+        <ButtonLink variant="ghost" href="/verify-email" className="self-center">Resend confirmation email</ButtonLink>
+        <ButtonLink variant="ghost" href="/login" className="self-center">Back to log in</ButtonLink>
       </Card>
     );
   }

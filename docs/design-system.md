@@ -97,7 +97,7 @@ Every form follows one rule:
 
 ## Empty states
 
-Use `EmptyState` from `src/components/ui/state.tsx` for every "nothing here" state: a centred dashed box with an icon, a heading, one line of text and, when it helps, a button. `size="compact"` is a one-row version for narrow slots (the team list on the project page and Manage, positions on the project page). The icon is required. Headings are sentence case with no full stop.
+Use `EmptyState` from `src/components/ui/state.tsx` for every "nothing here" state: a centred dashed box with an icon, a heading, one line of text and, when it helps, a button. `size="compact"` is a one-row version for narrow slots (the team list on the project page and Manage, positions on the project page). The icon is required. Headings are sentence case with no full stop. Error pages (`src/app/error.tsx`, `src/app/(main)/error.tsx`) put "Back to Home" (outline) before "Try again" (orange), centred and wrapping, like every other secondary-then-primary pair.
 
 The button in an empty state never repeats a button in the page header. Home and My Projects already have Create project in their header, so Home's recommendations have no button and My Projects points to Explore instead. A filter that hides everything offers "Show all projects" or "Show all applications". Empty values inside a profile ("No bio yet.") are plain text in a box, not an empty state.
 
@@ -145,7 +145,7 @@ Every submit button in the `(auth)` group and onboarding is `primary` (orange), 
 
 `ContactInfoInput` (`src/components/ui/contact-info-input.tsx`) edits contact info as rows of a channel name plus a username or link. Both are plain text inputs (no suggestion list). On phones each row is a bordered group with the channel and remove button on the first line and the username or link on its own full-width line; from `sm` up the three sit on one line. The rows are saved in `users.contact_info` as one `Channel: value` line each.
 
-`SkillsInput` (`src/components/ui/skills-input.tsx`) is the shared skill picker of onboarding step 2 and the My Account edit form: a searchable Skill `Combobox`, a Level `Select`, a `secondary` Add button, and the chosen skills as peach chips with a ✕. It submits one hidden `skill:<skill_id>` input per skill; read them on the server with `readSkills()` from `@/lib/skill-form-data`. `keepOne` disables the ✕ on the last remaining chip and explains why; `sublabels` shrinks the Skill/Level labels when a "Skills" heading already sits above; `onDraftChange` reports a half-filled picker for leave guards.
+`SkillsInput` (`src/components/ui/skills-input.tsx`) is the shared skill picker of onboarding step 2 and the My Account edit form: a searchable Skill `Combobox`, a Level `Select`, an `outline` Add button (like Add position and Add contact, every "add a row" button in a form is `outline`; the form's Publish or Save stays the one orange button), and the chosen skills as peach chips with a ✕. It submits one hidden `skill:<skill_id>` input per skill; read them on the server with `readSkills()` from `@/lib/skill-form-data`. `keepOne` disables the ✕ on the last remaining chip and explains why; `sublabels` shrinks the Skill/Level labels when a "Skills" heading already sits above; `onDraftChange` reports a half-filled picker for leave guards.
 
 ## My Account
 
