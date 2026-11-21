@@ -36,7 +36,13 @@ export function EmailForm({ kind }: { kind: "signup" | "recovery" }) {
           {state.message}
         </p>
       )}
-      <Field label="KMUTT email" htmlFor="email" mark="required" error={errors.error("email")}>
+      <Field
+        label="KMUTT email"
+        htmlFor="email"
+        mark="required"
+        hint="Use your @kmutt.ac.th or @mail.kmutt.ac.th email."
+        error={errors.error("email")}
+      >
         <Input
           id="email"
           name="email"

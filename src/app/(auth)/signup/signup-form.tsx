@@ -49,13 +49,19 @@ export function SignUpForm() {
   return (
     <form action={action} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <FormError message={banner.message} />
-      <Field label="Email" htmlFor="email" mark="required" hint="Use your KMUTT student email." error={errors.error("email")}>
+      <Field
+        label="Email"
+        htmlFor="email"
+        mark="required"
+        hint="Use your @kmutt.ac.th or @mail.kmutt.ac.th email."
+        error={errors.error("email")}
+      >
         <Input
           id="email"
           name="email"
           type="email"
           maxLength={EMAIL_MAX}
-          placeholder="name.surname@kmutt.ac.th"
+          placeholder="name@kmutt.ac.th"
           autoComplete="email"
           value={email}
           onChange={(e) => { setEmail(e.target.value); banner.dismiss(); }}

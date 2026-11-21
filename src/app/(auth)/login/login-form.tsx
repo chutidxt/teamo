@@ -31,7 +31,13 @@ export function LoginForm() {
   return (
     <form action={action} onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
       <FormError message={banner.message} />
-      <Field label="Email" htmlFor="email" mark="required" error={errors.error("email")}>
+      <Field
+        label="Email"
+        htmlFor="email"
+        mark="required"
+        hint="Use your @kmutt.ac.th or @mail.kmutt.ac.th email."
+        error={errors.error("email")}
+      >
         <Input
           id="email"
           name="email"
