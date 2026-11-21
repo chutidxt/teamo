@@ -127,30 +127,8 @@ function ProfileView({ profile, departments, skills, mySkills }: AccountProfileP
       <hr className="border-border" />
 
       <dl className="flex flex-col gap-6">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <ViewField label="First name">
-            <p className={valueBox}>{profile.first_name}</p>
-          </ViewField>
-          <ViewField label="Last name">
-            <p className={valueBox}>{profile.last_name}</p>
-          </ViewField>
-        </div>
-
         <ViewField label="Student ID">
           <p className={valueBox}>{profile.student_id}</p>
-        </ViewField>
-
-        <ViewField label="Department">
-          <div className={valueBox}>
-            {department ? (
-              <>
-                <p>{department.department_name}</p>
-                <p className="text-xs text-gray-text">{department.faculty_name}</p>
-              </>
-            ) : (
-              <p className="text-gray-text">No department selected.</p>
-            )}
-          </div>
         </ViewField>
 
         <ViewField label="Bio">

@@ -1,5 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { UsersIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/state";
 import { createClient } from "@/lib/supabase/server";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
@@ -25,7 +26,7 @@ export async function ProjectMembers({ projectId, maxMembers }: { projectId: str
         {!failed && <span className="text-sm text-gray-text">{members?.length ?? 0} {members?.length === 1 ? "member" : "members"}</span>}
       </header>
       {failed ? <Card role="alert">Could not load team members. Refresh this page to try again.</Card>
-        : !members?.length ? <EmptyState title="No team members yet" />
+        : !members?.length ? <EmptyState size="compact" icon={<UsersIcon />} title="No team members yet" description="Accepted applicants will appear here." />
           : <ul className="divide-y divide-border">
             {members.map((member) => {
               const profile = byUser.get(member.user_id);

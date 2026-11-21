@@ -76,10 +76,10 @@ const box = async (locator) => {
   return found;
 };
 
-async function expectOrder(page, vp, first, second, { phoneLayout = "stack" } = {}) {
+async function expectOrder(page, vp, first, second, { phoneLayout = "stack", wideLayout = "row" } = {}) {
   const a = await box(first);
   const b = await box(second);
-  const stacked = vp.width < 640 && phoneLayout === "stack";
+  const stacked = (vp.width < 640 && phoneLayout === "stack") || (vp.width >= 1024 && wideLayout === "stack");
   if (stacked) assert.ok(Math.abs(a.x - b.x) < 4 && a.y < b.y, `stacked: ${JSON.stringify([a.x, a.y])} then ${JSON.stringify([b.x, b.y])}`);
   else assert.ok(Math.abs(a.y - b.y) < 4 && a.x < b.x, `row: ${JSON.stringify([a.x, a.y])} then ${JSON.stringify([b.x, b.y])}`);
 }
@@ -148,10 +148,10 @@ try {
       } finally { await context.close(); }
     });
 
-    await scenario(`Project page, owner: Edit project then Manage project in one row [${vp.name}]`, async () => {
+    await scenario(`Project page, owner: Edit project then Manage project, a row below 1024px and stacked in the summary card above [${vp.name}]`, async () => {
       const { context, page } = await open(owner, vp, `/projects/${first.id}?from=explore`);
       try {
-        await expectOrder(page, vp, page.getByRole("link", { name: "Edit project" }), page.getByRole("link", { name: "Manage project" }), { phoneLayout: "row" });
+        await expectOrder(page, vp, page.getByRole("link", { name: "Edit project" }), page.getByRole("link", { name: "Manage project" }), { phoneLayout: "row", wideLayout: "stack" });
         await noOverflow(page);
       } finally { await context.close(); }
     });
@@ -161,7 +161,7 @@ try {
       try {
         const apply = page.getByRole("link", { name: "Apply for a position" });
         assert.equal(await apply.evaluate((el) => getComputedStyle(el).backgroundColor), ORANGE);
-        if (!tablet) assert.ok((await box(apply)).width > vp.width * 0.8, "Apply takes the full width on a phone");
+        if (!tablet) assert.ok((await box(apply)).width >= (await box(apply.locator("xpath=.."))).width * 0.95, "Apply takes the full width on a phone");
         await noOverflow(page);
       } finally { await context.close(); }
     });

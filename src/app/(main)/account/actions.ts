@@ -40,6 +40,7 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   const nameInvalid = nameError(values.first_name, "first name") ?? nameError(values.last_name, "last name");
   if (nameInvalid) return { error: nameInvalid };
   if (!isUuid(values.department_id)) return { error: "Select a department from the list." };
+  if ((values.bio ?? "").length > 500) return { error: "Keep your bio to 500 characters or fewer." };
   const contactInvalid = validateContactInfoText(values.contact_info ?? "");
   if (contactInvalid) return { error: contactInvalid };
 

@@ -82,6 +82,25 @@ Keep these inline instead of toasts because they are page state or validation, n
 
 Any link that opens a project page from a card or list (Explore, Home, My Projects, My Applications, Manage) reads "View project" with the eye icon and uses `ButtonLink variant="outline"` (`muted` on a closed Explore card). Every Create project button is `ButtonLink` primary with the plus icon and the same label. Page headings stand alone: no small uppercase label above the title (Explore, Create and Edit used to have one), so every page header looks the same. Buttons carry an icon only when it says what the action is (plus for Create project, eye for View project, pencil for Edit project); arrow glyphs such as ↗ and → are not used inside buttons because they suggest leaving the site (the plain "see all" text links in a Home section header, "Explore all projects →" and "View all applications →", keep their arrow icon because they are text links, not buttons). The Create project button on Home is top-aligned with the heading, like the one on My Projects. On the project page an owner's Edit project and Manage project sit in one row (Manage last), full width on phones and right-aligned from `sm` up; a single action (Apply for a position, which is the page's `primary` button, or Edit project alone) takes the full width on phones. **One layout rule for every group of actions:** the secondary action (Cancel, Back, View) comes first and the primary or darker action last, so it is on the right in a row and at the bottom when stacked; rows are right-aligned from `sm` up and stack at full width on phones (the exceptions are a lone full-width form submit in an auth card and centered empty states). Cancel and Back buttons are `outline` everywhere (`ghost` is for "←" back links and text-like tertiary actions), there is one `primary` (orange) button per form or section, every control is at least 44 px with a visible focus ring, and busy labels end with "…" (not "..."). The visual order and the keyboard order always match, so do not use `flex-col-reverse` for action rows. Modal buttons follow the same rule and stay stacked, Cancel above the confirm button. Create/Edit project form: required fields (name, type, description, team members) show their error as soon as you leave them, not only on Publish. Removing the cover image asks first in a `ConfirmModal`; the image is only removed when the form is saved. On the owner's own position row the "+ Skill" picker is replaced by a short note until the position has 2 or more openings, because skills describe the people being hired; lowering the openings back to 1 clears them.
 
+## Forms and errors
+
+Every form follows one rule:
+
+- Forms use `noValidate`, so the browser never shows its own "Please fill out this field" bubble.
+- A required field uses `Field mark="required"` and an optional one `mark="optional"`.
+- An error shows under the field when the person leaves it or presses the submit button. The first invalid field gets focus.
+- Once an error is showing, the field is checked again on every keystroke or choice, so fixing the value removes the message at once.
+- A server error shown in the `FormError` banner clears as soon as the person edits any field.
+- Messages say what to do: "Enter your email address.", "Choose the position you want to apply for.", "Passwords do not match."
+
+`src/lib/use-field-errors.ts` holds the shared logic: `useFieldErrors(values, rules)` returns `error(name)`, `touch(name)` and `submit()` (focuses the first invalid field and returns whether the form is valid), and `useBannerError` hides a server banner after an edit. Log in, Sign up, Forgot password, Reset password use it. Onboarding and My Account keep their own copy of the same rule, and the project form and Reject reason follow it with their own checks. `npm run test:form-errors` covers Log in, Sign up, Forgot password, Apply and the Create project type.
+
+## Empty states
+
+Use `EmptyState` from `src/components/ui/state.tsx` for every "nothing here" state: a centred dashed box with an icon, a heading, one line of text and, when it helps, a button. `size="compact"` is a one-row version for narrow slots (the team list on the project page and Manage, positions on the project page). The icon is required. Headings are sentence case with no full stop.
+
+The button in an empty state never repeats a button in the page header. Home and My Projects already have Create project in their header, so Home's recommendations have no button and My Projects points to Explore instead. A filter that hides everything offers "Show all projects" or "Show all applications". Empty values inside a profile ("No bio yet.") are plain text in a box, not an empty state.
+
 ## Dropdowns
 
 Use `ListSelect` from `src/components/ui/list-select.tsx` for a short list of choices (Project type, Level, Sort, Project Type filter, a project position on the apply form). It is a button that opens a `role="listbox"` panel, not a native `<select>`: the browser's own select menu is drawn above the whole page, so the navbar cannot cover it, while this panel sits in the page's stacking order (`z-20`) and is covered by the navbar (`z-40`) as intended. It shows `placeholder` until a value is picked, takes an `allLabel` option for "All …" filters, and writes its value to a hidden input with `name` (and `form` when it sits outside the form). The panel opens above the button when there is no room below. Keyboard: Enter, Space, or Arrow keys open it; Arrow keys, Home and End move; Enter or Space picks; typing a letter jumps to the next option starting with that letter; Escape closes and returns focus; Tab closes. Options are at least 44 px tall. Use `Combobox` instead when the list is long or needs searching.
@@ -89,6 +108,10 @@ Use `ListSelect` from `src/components/ui/list-select.tsx` for a short list of ch
 ## Project list actions
 
 On narrow screens, project rows keep the avatar beside the title and details, with recruitment status grouped below the metadata. Actions stack at full width with a 48 px minimum height. Owners see an outlined `View project` action first, followed by a filled navy `Manage project` action; members see only `View project`. Visual and keyboard order match. Wider screens place the same links beside the project details. Reuse `ButtonLink`, `Badge`, and `InitialsAvatar`; keep owner visibility and destinations in the feature.
+
+## Project card
+
+Home and Explore use one `ProjectCard` (`src/components/projects/project-card.tsx`). The top row shows the closing date (orange when it is within 3 days) or the status, with the bold `TypeTag` on the right. Then the cover, title, two lines of description, members and applicants, the "Open positions" pills and a "View project" button. Home passes `origin="home"` and `matchedSkills`, which swaps the recommended skills for "Matches N of your skills". Cards use `rounded-xl`.
 
 ## Explore components
 
@@ -133,6 +156,10 @@ In the edit form, first name, last name, student ID (disabled, cannot be changed
 The profile photo in the edit form is `ImageUpload` with `shape="circle"` and `crop`. The 112 px circle opens the file picker when clicked, like the outline "Choose image" / "Change image" button beside it; it is dashed with "Add photo" while empty and shows a navy "Change" overlay on hover or focus. The remove action is the same 44 px white trash button as the cover image, on the circle's top-right; there is no "Remove image" text button. Choosing a file opens `ImageCropModal` with `aspect={1}` and `round`: the saved file is still a square, the circle is only an aiming guide. `ImageUpload` calls `onChange(changed)` so a leave guard can tell when the photo is back to how it started (a new photo that was then removed, with no saved photo, is not a change).
 
 `ImageCropModal` (cover and profile photo) moves focus to the picture frame when it opens and returns it on close, keeps Tab inside the dialog, closes on Escape, and moves the picture with the arrow keys (Shift for bigger steps). It only pans; there is no zoom. Clicking the backdrop does nothing, so the page behind cannot be reached while it is open.
+## Project page (`/projects/[id]`)
+
+The header has the cover (3:1 on wide screens), the type and status badges, the title and "by {owner}". Below it, from `lg` the page is two columns: About, Event (only when the owner filled it in) and Positions on the left, and on the right a summary card (Apply by, Event date, Open seats, Team size, then the role's buttons) above the team. The owner's Edit project and Manage project sit in one row below `lg` and stack (Edit above Manage) in the narrow card. On a phone the order is summary card, About, Event, Positions, team. The description is `text-base` and no wider than 68 characters. Preferred skills are explained once above the positions list. "All positions filled" is a green outline badge with the people icon.
+
 ## Manage Project (`/projects/[id]/manage`)
 
 One owner-only page replaces the old Applicant Board. Order: back link, summary card, "Accepting applications" switch, tabs, "End this project" card.

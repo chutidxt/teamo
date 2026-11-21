@@ -211,7 +211,7 @@ export function ProjectForm({
 
   function handleBlur(event: React.FocusEvent<HTMLFormElement>) {
     const target = event.target;
-    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement)) return;
+    if (!(target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement || target instanceof HTMLButtonElement)) return;
     const field = target.name || target.id;
     if (!CHECK_ON_LEAVE.includes(field)) return;
     const found = validateProject(readValues(new FormData(event.currentTarget)));
@@ -244,7 +244,10 @@ export function ProjectForm({
         setEdits((n) => n + 1);
         const target = event.target;
         const name = target instanceof HTMLInputElement || target instanceof HTMLSelectElement || target instanceof HTMLTextAreaElement ? target.name : "";
-        if (name && errors[name]) setErrors(({ [name]: _cleared, ...rest }) => rest);
+        if (name && errors[name]) {
+          const message = validateProject(readValues(new FormData(event.currentTarget)))[name];
+          setErrors(({ [name]: _cleared, ...rest }) => (message ? { ...rest, [name]: message } : rest));
+        }
       }}
       className="flex flex-col gap-6"
     >

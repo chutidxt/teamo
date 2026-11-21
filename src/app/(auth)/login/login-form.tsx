@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Field, FormError, Input } from "@/components/ui/field";
+import { describedById, Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
+import { validEmail } from "@/lib/auth-email";
+import { useBannerError, useFieldErrors } from "@/lib/use-field-errors";
 import { logIn, type FormState } from "./actions";
 
 export function LoginForm() {
@@ -12,37 +14,47 @@ export function LoginForm() {
   // เก็บค่าไว้ใน state เพื่อให้ข้อมูลยังอยู่เมื่อ Log in ไม่สำเร็จ
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const errors = useFieldErrors({ email, password }, {
+    email: (value) => (value.trim() ? (validEmail(value.trim()) ? undefined : "Enter a valid email address.") : "Enter your email address."),
+    password: (value) => (value ? undefined : "Enter your password."),
+  });
+  const banner = useBannerError(state, state.error);
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     // ส่งเองแทน <form action> เพื่อไม่ให้ React ล้างค่าในฟอร์มหลังส่ง
     e.preventDefault();
+    if (!errors.submit()) return;
     const formData = new FormData(e.currentTarget);
     startTransition(() => action(formData));
   }
 
   return (
-    <form action={action} onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <FormError message={state.error} />
-      <Field label="Email" htmlFor="email" hint="Use your @kmutt.ac.th or @mail.kmutt.ac.th email.">
+    <form action={action} onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      <FormError message={banner.message} />
+      <Field label="Email" htmlFor="email" mark="required" error={errors.error("email")}>
         <Input
           id="email"
           name="email"
           type="email"
           placeholder="name@kmutt.ac.th"
           autoComplete="email"
-          required
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => { setEmail(e.target.value); banner.dismiss(); }}
+          onBlur={() => errors.touch("email")}
+          aria-invalid={errors.error("email") ? true : undefined}
+          aria-describedby={describedById("email")}
         />
       </Field>
-      <Field label="Password" htmlFor="password">
+      <Field label="Password" htmlFor="password" mark="required" error={errors.error("password")}>
         <PasswordInput
           id="password"
           name="password"
           autoComplete="current-password"
-          required
           value={password}
-          onValueChange={setPassword}
+          onValueChange={(value) => { setPassword(value); banner.dismiss(); }}
+          onBlur={() => errors.touch("password")}
+          aria-invalid={errors.error("password") ? true : undefined}
+          aria-describedby={describedById("password")}
         />
       </Field>
       <ButtonLink variant="ghost" href="/forgot-password" className="-mr-4 self-end">

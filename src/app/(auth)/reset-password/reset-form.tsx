@@ -1,7 +1,9 @@
 "use client";
 import { startTransition, useActionState, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Field, FormError, Input } from "@/components/ui/field";
+import { describedById, Field, FormError } from "@/components/ui/field";
+import { PasswordInput } from "@/components/ui/password-input";
+import { useBannerError, useFieldErrors } from "@/lib/use-field-errors";
 import { PASSWORD_MIN, PASSWORD_MAX } from "@/lib/password";
 import { resetPassword, type ResetState } from "./actions";
 export function ResetForm() {
@@ -11,42 +13,49 @@ export function ResetForm() {
     resetPassword,
     {},
   );
+  const errors = useFieldErrors({ password, confirm }, {
+    password: (value) => (value ? (value.length < PASSWORD_MIN ? `Use at least ${PASSWORD_MIN} characters.` : undefined) : "Enter a new password."),
+    confirm: (value, values) => (value ? (value === values.password ? undefined : "Passwords do not match.") : "Confirm your new password."),
+  });
+  const banner = useBannerError(state, state.error);
   return (
-    <form action={action} onSubmit={(event) => {
+    <form action={action} noValidate onSubmit={(event) => {
       event.preventDefault();
-      if (pending) return;
+      if (pending || !errors.submit()) return;
       const data = new FormData(event.currentTarget);
       startTransition(() => action(data));
     }} className="flex flex-col gap-4" aria-busy={pending}>
-      <FormError message={state.error} />
+      <FormError message={banner.message} />
       <Field
         label="New password"
         htmlFor="password"
+        mark="required"
+        error={errors.error("password")}
         hint={`Use ${PASSWORD_MIN}–${PASSWORD_MAX} characters. Choose a password for Teamo, not your university email password.`}
       >
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
-          minLength={PASSWORD_MIN}
           maxLength={PASSWORD_MAX}
-          required
           value={password}
-          onChange={(event) => setPassword(event.currentTarget.value)}
+          onValueChange={(value) => { setPassword(value); banner.dismiss(); }}
+          onBlur={() => errors.touch("password")}
+          aria-invalid={errors.error("password") ? true : undefined}
+          aria-describedby={describedById("password")}
         />
       </Field>
-      <Field label="Confirm new password" htmlFor="confirm">
-        <Input
+      <Field label="Confirm new password" htmlFor="confirm" mark="required" error={errors.error("confirm")}>
+        <PasswordInput
           id="confirm"
           name="confirm"
-          type="password"
           autoComplete="new-password"
-          minLength={PASSWORD_MIN}
           maxLength={PASSWORD_MAX}
-          required
           value={confirm}
-          onChange={(event) => setConfirm(event.currentTarget.value)}
+          onValueChange={(value) => { setConfirm(value); banner.dismiss(); }}
+          onBlur={() => errors.touch("confirm")}
+          aria-invalid={errors.error("confirm") ? true : undefined}
+          aria-describedby={describedById("confirm")}
         />
       </Field>
       <Button type="submit" disabled={pending}>

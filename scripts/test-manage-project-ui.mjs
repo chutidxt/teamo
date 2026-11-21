@@ -307,7 +307,7 @@ try {
       const back = pg.locator("section > div").first().getByRole("link");
       assert.equal((await back.innerText()).trim(), backText, `back label for "${query}"`);
       assert.equal(await back.getAttribute("href"), backHref, `back href for "${query}"`);
-      const header = pg.locator("section > header");
+      const header = pg.getByRole("complementary", { name: "Project summary" });
       for (const name of absent) assert.equal(await header.getByRole("link", { name }).count(), 0, `"${name}" is hidden for "${query}"`);
       for (const name of present) assert.equal(await header.getByRole("link", { name }).count(), 1, `"${name}" is shown for "${query}"`);
       await ctx.close();
@@ -374,7 +374,7 @@ try {
 
   await scenario("filters: Accepted empty state, Rejected row with chevron, All lists everyone", async () => {
     await pill(page, "Accepted").click();
-    await page.getByText("No accepted applicants yet.").waitFor();
+    await page.getByText("No accepted applicants yet").waitFor();
     await pill(page, "Rejected").click();
     await page.getByText("Declined. The applicant can see your reason.").waitFor();
     const row = page.getByRole("button", { name: "View eve Test's profile" });
@@ -551,7 +551,7 @@ try {
     assert.equal(await page.getByText("End this project").count(), 0, "no End project card on an ended project");
     assert.equal(await page.getByText(/This project has ended/).count(), 0, "no second ended message above the list");
     await pill(page, "Pending").click();
-    await page.getByText("No one is waiting for your decision.").waitFor();
+    await page.getByText("No one is waiting for your decision").waitFor();
     assert.equal(await page.getByText("Accept or reject them here.").count(), 0, "no 'accept or reject' hint over an empty Pending list");
     await pill(page, "All").click();
     assert.equal(await page.getByRole("button", { name: "Accept", exact: true }).count(), 0, "decisions are locked");

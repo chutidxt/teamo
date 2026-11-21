@@ -42,6 +42,7 @@ function harness(path, name, mocks, form, realGuard = false) {
     '@/components/ui/list-select': { ListSelect: 'list-select' },
     '@/components/ui/password-input': { PasswordInput: 'input' },
     '@/components/ui/badge': { Badge: 'span' },
+    '@/components/ui/icons': { CheckIcon: 'svg' },
     'next/link': { default: 'a' },
     ...mocks,
   };

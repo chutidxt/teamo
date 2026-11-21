@@ -302,7 +302,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
           >
             {busy ? "Resizing…" : shown ? "Change image" : "Choose image"}
           </label>
-          <p className="text-xs text-gray-text">JPEG, PNG or WebP. Saved when you save the form.</p>
+          <p className="text-xs text-gray-text">JPEG, PNG or WebP, up to 20 MB. {hint}</p>
         </div>
       </div>
       {errorText}

@@ -38,7 +38,7 @@
 
 - `projects`: `project_id`, `image_url`, `title`, `description`, `project_type_id`, `event_name`, `event_description`, `organizer`, `event_date`, `event_location`, `prize`, `event_url`, `created_by`, `max_members`, `deadline`, `project_status`
   - `created_by` = เจ้าของโปรเจกต์
-  - `project_status`: `OPEN`, `CLOSED`, `COMPLETED`, `CANCELLED` (ไม่มีการลบโปรเจกต์ ใช้ `CANCELLED`)
+  - `project_status`: `OPEN`, `CLOSED`, `COMPLETED`, `CANCELLED` (ไม่มีการลบโปรเจกต์ ใช้ `CANCELLED`) การไม่ลบข้อมูลนี้คือ soft-delete ของระบบ: โปรเจกต์ใช้ `CANCELLED`/`COMPLETED` และใบสมัครใช้ `REJECTED`/`CANCELLED` เพื่อเก็บประวัติ ส่วน `users` ไม่มีการลบหรือปิดบัญชีในเว็บ (ลบได้เฉพาะผู้ดูแลผ่าน Supabase Auth แล้ว cascade) และไม่มีหน้าโปรไฟล์ของผู้ใช้อื่น
   - ฟิลด์ `event_*`, `organizer`, `prize` ไม่บังคับ ใช้แสดงผลเท่านั้น
   - **สร้างผ่าน `create_project()` เท่านั้น** แก้ไขได้เฉพาะเจ้าของ
   - `project_status` เขียนผ่าน `set_project_status()` / `update_project()` เท่านั้น; `max_members` เขียนผ่าน `update_project()` เท่านั้น ไม่มีสิทธิ์ update คอลัมน์เหล่านี้ตรงผ่าน Data API

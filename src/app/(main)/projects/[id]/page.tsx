@@ -1,8 +1,8 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { PencilIcon } from "@/components/ui/icons";
+import { ExternalLinkIcon, PencilIcon, UsersIcon } from "@/components/ui/icons";
 import { EmptyState, LoadingState } from "@/components/ui/state";
 import { applicationDateFormat } from "@/lib/application-display";
 import { requireUser } from "@/lib/auth";
@@ -25,7 +25,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
   const isOwner = project.created_by === userId;
   const back = backTarget(id, parseOrigin(from), isOwner);
   const supabase = await createClient();
-  const [preferredSkills, myApplications] = await Promise.all([
+  const [preferredSkills, myApplications, owner] = await Promise.all([
     supabase.from("project_positions")
       .select("project_position_id, project_position_skills(skills(skill_name))")
       .eq("project_id", id),
@@ -33,7 +33,9 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
       .select("project_position_id, application_status")
       .eq("project_id", id).eq("user_id", userId)
       .in("application_status", ["PENDING", "ACCEPTED", "REJECTED"]),
+    project.created_by ? supabase.from("public_profiles").select("first_name, last_name").eq("user_id", project.created_by).maybeSingle() : Promise.resolve(null),
   ]);
+  const ownerName = [owner?.data?.first_name, owner?.data?.last_name].filter(Boolean).join(" ");
   const skillsByPosition = new Map(preferredSkills.data?.map((position) => [
     position.project_position_id,
     position.project_position_skills.map(({ skills }) => skills.skill_name).sort(),
@@ -41,8 +43,18 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
   const active = myApplications?.data?.find(({ application_status }) => application_status === "PENDING" || application_status === "ACCEPTED");
   const rejectedPositions = new Set(myApplications?.data?.filter(({ application_status }) => application_status === "REJECTED").map(({ project_position_id }) => project_position_id));
   const { isAccepting, openPositions, allFilled, label: statusLabel, kind } = getProjectRecruitment(project, positions);
+  const openSeats = isAccepting ? openPositions.reduce((total, position) => total + (position.remaining_count ?? 0), 0) : 0;
+  const hasEvent = Boolean(project.event_name || project.event_description || project.event_location || project.event_url);
+  const dateFormat = (value: string) => applicationDateFormat.format(new Date(`${value}T00:00:00+07:00`));
   const canApply = isAccepting && !isOwner && !active && !myApplications?.error
     && openPositions.some((position) => position.project_position_id && !rejectedPositions.has(position.project_position_id));
+
+  const facts: [string, ReactNode][] = [
+    ["Apply by", project.deadline ? <time dateTime={project.deadline}>{dateFormat(project.deadline)}</time> : "No deadline"],
+    ...(project.event_date ? [["Event date", <time key="event" dateTime={project.event_date}>{dateFormat(project.event_date)}</time>] as [string, ReactNode]] : []),
+    ["Open seats", isAccepting ? String(openSeats) : "Closed"],
+    ["Team size", project.max_members ? `${project.max_members} people` : "Not set"],
+  ];
 
   return (
     <section className="flex flex-col gap-8">
@@ -51,51 +63,77 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
         imageUrl={project.image_url}
         title={project.title}
         projectId={id}
-        className="max-h-80 sm:aspect-21/9"
+        className="max-h-64 sm:aspect-3/1"
       />
-      <header className="flex flex-wrap items-start justify-between gap-6 border-b border-border pb-8">
-        <div className="min-w-0 flex-1 basis-96">
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <Badge>{project.type_name ?? "Project"}</Badge>
-            <ProjectStatusBadge kind={kind} label={statusLabel} />
-          </div>
-          <h1 className="wrap-break-word text-3xl font-bold tracking-tight md:text-4xl">{project.title}</h1>
-          {isOwner && <p className="mt-3 text-sm text-gray-text">You own this project.</p>}
-          {!isOwner && active?.application_status === "ACCEPTED" && <p className="mt-3 text-sm text-gray-text">You're on this team.</p>}
-          {!isOwner && active?.application_status === "PENDING" && <p className="mt-3 text-sm text-gray-text">Your application is awaiting a decision.</p>}
-          <p className="mt-4 text-sm text-gray-text">Application deadline: {project.deadline ? <time dateTime={project.deadline}>{applicationDateFormat.format(new Date(`${project.deadline}T00:00:00+07:00`))} · 11:59 PM (Bangkok time)</time> : "No deadline set"}</p>
+      <header className="min-w-0">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <Badge>{project.type_name ?? "Project"}</Badge>
+          <ProjectStatusBadge kind={kind} label={statusLabel} />
         </div>
-        <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
-          {isOwner ? <>
-            <div className="flex gap-2 [&>a]:flex-1 sm:[&>a]:flex-none">
-              {kind !== "completed" && kind !== "cancelled" && <ButtonLink variant={back.origin === "manage" ? "secondary" : "outline"} href={`/projects/${id}/edit?from=${back.origin}`}><PencilIcon className="size-4" />Edit project</ButtonLink>}
-              {back.origin !== "manage" && <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project</ButtonLink>}
-            </div>
-            {back.origin !== "manage" && <p className="text-xs leading-5 text-gray-text sm:max-w-64 sm:text-right">Review applicants and build your team.</p>}
-          </> : active?.application_status === "ACCEPTED" ? (
-            back.origin !== "my-projects" && <ButtonLink variant="outline" href="/my-projects">View My Projects</ButtonLink>
-          ) : active?.application_status === "PENDING" ? (
-            back.origin !== "applications" && <ButtonLink variant="outline" href="/applications">View applications</ButtonLink>
-          ) : canApply ? <>
-            <ButtonLink href={`/projects/${id}/apply?from=${back.origin}`}>Apply for a position</ButtonLink>
-            <p className="text-xs leading-5 text-gray-text sm:text-right">One active application per project.</p>
-          </> : null}
-        </div>
+        <h1 className="wrap-break-word text-3xl font-bold tracking-tight md:text-4xl">{project.title}</h1>
+        <p className="mt-3 text-sm text-gray-text">
+          {ownerName && <>by {ownerName}</>}
+          {isOwner && <>{ownerName ? " · " : ""}You own this project.</>}
+          {!isOwner && active?.application_status === "ACCEPTED" && <> · You&apos;re on this team.</>}
+          {!isOwner && active?.application_status === "PENDING" && <> · Your application is awaiting a decision.</>}
+        </p>
       </header>
       {myApplications?.error && <p role="alert" className="text-sm text-gray-text">Could not check your application status. Refresh this page before applying.</p>}
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 space-y-8">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+        <aside aria-label="Project summary" className="rounded-xl border border-border bg-pure-white p-5 lg:col-start-2 lg:row-start-1">
+          <dl className="divide-y divide-border">
+            {facts.map(([label, value]) => (
+              <div key={label} className="flex items-baseline justify-between gap-4 py-2.5 text-sm first:pt-0">
+                <dt className="text-gray-text">{label}</dt>
+                <dd className="text-right font-medium">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-4 flex flex-col gap-2">
+            {isOwner ? <>
+              <div className="flex gap-2 lg:flex-col [&>a]:flex-1 lg:[&>a]:flex-none">
+                {kind !== "completed" && kind !== "cancelled" && <ButtonLink variant={back.origin === "manage" ? "secondary" : "outline"} href={`/projects/${id}/edit?from=${back.origin}`}><PencilIcon className="size-4" />Edit project</ButtonLink>}
+                {back.origin !== "manage" && <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project</ButtonLink>}
+              </div>
+              {back.origin !== "manage" && <p className="text-xs leading-5 text-gray-text">Review applicants and build your team.</p>}
+            </> : active?.application_status === "ACCEPTED" ? (
+              back.origin !== "my-projects" && <ButtonLink variant="outline" href="/my-projects">View My Projects</ButtonLink>
+            ) : active?.application_status === "PENDING" ? (
+              back.origin !== "applications" && <ButtonLink variant="outline" href="/applications">View applications</ButtonLink>
+            ) : canApply ? <>
+              <ButtonLink href={`/projects/${id}/apply?from=${back.origin}`}>Apply for a position</ButtonLink>
+              <p className="text-xs leading-5 text-gray-text">One active application per project.</p>
+            </> : <p className="text-sm text-gray-text">{!isAccepting ? "This project is not accepting new applications." : "No positions are currently accepting applications."}</p>}
+          </div>
+        </aside>
+        <div className="min-w-0 space-y-8 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <section aria-labelledby="project-about">
             <h2 id="project-about" className="text-xl font-semibold">About this project</h2>
-            <p className="mt-3 wrap-break-word whitespace-pre-wrap text-sm leading-7 text-gray-text">{project.description || "The owner hasn't added a description yet."}</p>
+            <p className="mt-3 max-w-[68ch] wrap-break-word whitespace-pre-wrap text-base leading-7">{project.description || "The owner hasn't added a description yet."}</p>
           </section>
+          {hasEvent && (
+            <section aria-labelledby="project-event">
+              <h2 id="project-event" className="text-xl font-semibold">Event</h2>
+              <div className="mt-3 flex max-w-[68ch] flex-col gap-1.5 rounded-xl border border-border bg-pure-white p-5">
+                {project.event_name && <p className="wrap-break-word font-semibold">{project.event_name}</p>}
+                {project.event_description && <p className="wrap-break-word whitespace-pre-wrap text-sm leading-6">{project.event_description}</p>}
+                {project.event_location && <p className="wrap-break-word text-sm text-gray-text">{project.event_location}</p>}
+                {project.event_url && (
+                  <a href={project.event_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-lg text-sm font-semibold text-primary hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                    Event page<ExternalLinkIcon className="size-4" /><span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                )}
+              </div>
+            </section>
+          )}
           <section aria-labelledby="project-positions">
-            <header className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <header className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="project-positions" className="text-xl font-semibold">Positions</h2>
               <span className="text-sm text-gray-text">{positions.length} {positions.length === 1 ? "role" : "roles"}</span>
             </header>
+            <p className="mb-4 text-sm text-gray-text">Preferred skills are a guide, not a requirement to apply.</p>
             {preferredSkills.error && <p role="alert" className="mb-3 text-sm text-gray-text">Could not load preferred skills. Refresh this page to try again.</p>}
-            {positions.length === 0 ? <EmptyState title="No positions yet" description="Positions will appear here when the owner adds them." /> : (
+            {positions.length === 0 ? <EmptyState size="compact" icon={<UsersIcon />} title="No positions yet" description="Positions will appear here when the owner adds them." /> : (
               <ul className="divide-y divide-border rounded-xl border border-border bg-pure-white px-5 md:px-6">
                 {positions.map((position) => {
                   const open = isAccepting && isOpenPosition(position);
@@ -103,13 +141,12 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
                   const skills = position.project_position_id ? skillsByPosition.get(position.project_position_id) : undefined;
                   const previouslyRejected = position.project_position_id && rejectedPositions.has(position.project_position_id);
                   return (
-                    <li key={position.project_position_id} className="flex flex-wrap items-start justify-between gap-4 py-6">
+                    <li key={position.project_position_id} className="flex flex-wrap items-start justify-between gap-4 py-5">
                       <div className="min-w-0 flex-1 basis-56">
                         <h3 className="wrap-break-word font-semibold">{position.position_name ?? "Unnamed position"}</h3>
-                        <p className="mt-1 text-xs leading-5 text-gray-text">Preferred skills · Not required to apply</p>
                         {!preferredSkills.error && (skills?.length ? (
                           <ul className="mt-3 flex flex-wrap gap-2">{skills.map((skill) => <li key={skill}><Badge className="whitespace-normal wrap-break-word">{skill}</Badge></li>)}</ul>
-                        ) : <p className="mt-3 text-sm text-gray-text">No preferred skills listed.</p>)}
+                        ) : <p className="mt-2 text-sm text-gray-text">No preferred skills listed.</p>)}
                         {previouslyRejected && <p className="mt-3 text-sm leading-6 text-gray-text">You were previously declined for this position. You can apply for a different open position.</p>}
                       </div>
                       <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -121,13 +158,18 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
                 })}
               </ul>
             )}
-            <p className="mt-4 text-sm leading-6 text-gray-text">{!isAccepting ? "This project is not accepting new applications." : openPositions.length === 0 ? allFilled ? "All positions are filled. This project is not accepting new applications." : "No positions are currently accepting applications." : !isOwner && !active && !myApplications?.error && !canApply ? "You have already been declined for the available positions. You can apply when a different position opens." : "Preferred skills are a guide, not a requirement to apply."}</p>
+            {isAccepting && !isOwner && !active && !myApplications?.error && openPositions.length > 0 && !canApply && (
+              <p className="mt-4 text-sm leading-6 text-gray-text">You have already been declined for the available positions. You can apply when a different position opens.</p>
+            )}
+            {isAccepting && openPositions.length === 0 && allFilled && <p className="mt-4 text-sm leading-6 text-gray-text">All positions are filled. This project is not accepting new applications.</p>}
           </section>
         </div>
-        <aside className="min-w-0 border-t border-border pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7" aria-label="Project team">
-          <Suspense fallback={<LoadingState label="Loading team members…" />}>
-            <ProjectMembers projectId={id} maxMembers={project.max_members} />
-          </Suspense>
+        <aside className="min-w-0 lg:col-start-2 lg:row-start-2" aria-label="Project team">
+          <div className="rounded-xl border border-border bg-pure-white p-5">
+            <Suspense fallback={<LoadingState label="Loading team members…" />}>
+              <ProjectMembers projectId={id} maxMembers={project.max_members} />
+            </Suspense>
+          </div>
         </aside>
       </div>
     </section>

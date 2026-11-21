@@ -63,3 +63,15 @@ npm run build && npm run test:button-layout
 Needs: the same as the Manage Project test, with a free port 3018.
 
 For My Projects, the project page (owner and applicant), the Apply form, the Create project form, Manage (End project, Reject and Accept, the confirm modal), My Applications (expanded) and the auth pages it checks that the secondary action comes first and the stronger one last (a row on wider screens, stacked on phones), that rows are right-aligned from 768 px, that the form has one orange button, that the auth submit buttons are orange, that every button is at least 44 px tall, and that no page scrolls sideways. It prints one PASS or FAIL line per scenario and exits with a non-zero code if any failed.
+
+## Form error browser test
+
+`scripts/test-form-errors.mjs` checks the form rule in `docs/design-system.md` in a real Chrome at 375 and 1280 px with two synthetic accounts and one synthetic project (removed afterwards).
+
+```bash
+npm run build && npm run test:form-errors
+```
+
+Needs: the same as the apply form test, with a free port 3019.
+
+It submits Log in, Sign up and Forgot password empty, then checks that each error shows under its field with no browser bubble and goes away once the field is fixed. It also checks the Apply form's Position error and that leaving Project type empty on Create project shows its error at once.
