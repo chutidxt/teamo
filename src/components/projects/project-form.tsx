@@ -1,7 +1,8 @@
 "use client";
 
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
-import { EventFields, NON_EVENT_TYPE, type EventInitial } from "./event-fields";
+import { EventFields, type EventInitial } from "./event-fields";
+import { NON_EVENT_TYPE } from "@/lib/project-display";
 import { PositionTable, type RoleRow } from "./position-table";
 import { SeatStrip } from "./seat-strip";
 import { Button } from "@/components/ui/button";
@@ -298,6 +299,7 @@ export function ProjectForm({
       {hasEvent && (
         <Section step={2} title={`${selectedType?.name} details`}>
           <EventFields
+            typeName={selectedType?.name}
             today={today}
             errors={errors}
             date={eventDate}

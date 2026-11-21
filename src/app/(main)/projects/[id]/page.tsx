@@ -9,7 +9,7 @@ import { applicationDateFormat } from "@/lib/application-display";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ProjectStatusBadge } from "@/components/projects/status-badge";
-import { getProjectRecruitment, hasEventDetails, isOpenPosition } from "@/lib/project-display";
+import { eventNoun, getProjectRecruitment, hasEventDetails, isOpenPosition } from "@/lib/project-display";
 import { backTarget, parseOrigin } from "@/lib/project-origin";
 import { loadApplicationProject } from "./application-project";
 import { ProjectCover } from "@/components/projects/project-cover";
@@ -50,16 +50,17 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
     && openPositions.some((position) => position.project_position_id && !rejectedPositions.has(position.project_position_id));
 
   const showEvent = hasEventDetails(project);
+  const noun = eventNoun(project.type_name);
   const facts: [string, ReactNode][] = [
     ["Apply by", project.deadline ? <time dateTime={project.deadline}>{dateFormat(project.deadline)}</time> : "No deadline"],
-    ...(!showEvent && project.event_name ? [["Event", <span key="event-name" className="wrap-break-word">{project.event_name}</span>] as [string, ReactNode]] : []),
-    ...(project.event_date ? [["Event date", <time key="event" dateTime={project.event_date}>{dateFormat(project.event_date)}</time>] as [string, ReactNode]] : []),
+    ...(!showEvent && project.event_name ? [[`${noun} name`, <span key="event-name" className="wrap-break-word">{project.event_name}</span>] as [string, ReactNode]] : []),
+    ...(project.event_date ? [[`${noun} date`, <time key="event" dateTime={project.event_date}>{dateFormat(project.event_date)}</time>] as [string, ReactNode]] : []),
     ["Open seats", isAccepting ? String(openSeats) : "Closed"],
     ["Team size", project.max_members ? `${project.max_members} people` : "Not set"],
   ];
   const eventLink = project.event_url ? (
     <a href={project.event_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-pure-white px-4 text-sm font-semibold text-primary transition-colors hover:border-primary hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-      Event page<ExternalLinkIcon className="size-4" /><span className="sr-only"> (opens in a new tab)</span>
+      {noun} page<ExternalLinkIcon className="size-4" /><span className="sr-only"> (opens in a new tab)</span>
     </a>
   ) : null;
   const eventMeta = (
@@ -131,12 +132,12 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
             <section aria-labelledby="project-event" className="border-t border-border pt-8">
               {compactEvent ? (
                 <div className={cn(eventRow, "justify-between")}>
-                  <h2 id="project-event" className="text-xl font-semibold">Event</h2>
+                  <h2 id="project-event" className="text-xl font-semibold">{noun} details</h2>
                   <div className={eventRow}>{eventMeta}</div>
                 </div>
               ) : (
                 <>
-                  <h2 id="project-event" className="text-xl font-semibold">Event</h2>
+                  <h2 id="project-event" className="text-xl font-semibold">{noun} details</h2>
                   {project.event_name && <p className="mt-3 wrap-break-word font-semibold">{project.event_name}</p>}
                   {project.organizer && <p className="mt-0.5 wrap-break-word text-sm text-gray-text">Organized by {project.organizer}</p>}
                   {project.event_description && <p className="mt-2 max-w-[68ch] wrap-break-word whitespace-pre-wrap text-sm leading-6 text-slate">{project.event_description}</p>}

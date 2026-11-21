@@ -4,9 +4,8 @@ import { useRef, useState } from "react";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { CheckIcon, ExternalLinkIcon } from "@/components/ui/icons";
+import { eventNoun } from "@/lib/project-display";
 import { EVENT_DESCRIPTION_MAX, INVALID_LINK, QUALIFY_PREFIX } from "@/lib/project-validation";
-
-export const NON_EVENT_TYPE = "Personal Project";
 
 const LOCATION_SHORTCUTS = [
   { label: "If we qualify: ", text: `${QUALIFY_PREFIX} ` },
@@ -31,13 +30,16 @@ export function EventFields({
   date,
   onDateChange,
   initial,
+  typeName,
 }: {
+  typeName?: string;
   initial?: EventInitial;
   today: string;
   errors: Record<string, string | undefined>;
   date: string;
   onDateChange: (value: string) => void;
 }) {
+  const noun = eventNoun(typeName);
   const [link, setLink] = useState(initial?.url ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
@@ -53,9 +55,9 @@ export function EventFields({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm text-gray-text">The Event section appears on the project page when you add a description, location or link. Without one of these, only the name and date show, next to the project title.</p>
+      <p className="text-sm text-gray-text">{noun} details appear on the project page when you add a description, location or link. Without one of these, only the name and date show, next to the project title.</p>
       <Field
-        label="Event link"
+        label={`${noun} link`}
         htmlFor="event_url"
         mark="optional"
         error={invalid ? INVALID_LINK : errors.event_url}
@@ -82,13 +84,13 @@ export function EventFields({
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Event name" htmlFor="event_name" mark="optional" error={errors.event_name}>
+        <Field label={`${noun} name`} htmlFor="event_name" mark="optional" error={errors.event_name}>
           <Input id="event_name" name="event_name" defaultValue={initial?.name} placeholder="e.g. KMUTT Hackathon 2026" maxLength={150} aria-invalid={Boolean(errors.event_name) || undefined} />
         </Field>
         <Field label="Organizer" htmlFor="organizer" mark="optional" error={errors.organizer}>
           <Input id="organizer" name="organizer" defaultValue={initial?.organizer} placeholder="e.g. Faculty of Science" maxLength={150} aria-invalid={Boolean(errors.organizer) || undefined} />
         </Field>
-        <Field label="Event date" htmlFor="event_date" mark="optional" error={errors.event_date}>
+        <Field label={`${noun} date`} htmlFor="event_date" mark="optional" error={errors.event_date}>
           <DatePicker id="event_date" name="event_date" today={today} value={date} onChange={onDateChange} invalid={Boolean(errors.event_date)} />
         </Field>
         <Field label="Prize" htmlFor="prize" mark="optional" error={errors.prize}>
@@ -96,7 +98,7 @@ export function EventFields({
         </Field>
       </div>
 
-      <Field label="Event description" htmlFor="event_description" mark="optional" error={errors.event_description} hint={`A short summary so applicants know what the event is before opening the link. ${description.length} / ${EVENT_DESCRIPTION_MAX}`}>
+      <Field label={`${noun} description`} htmlFor="event_description" mark="optional" error={errors.event_description} hint={`A short summary so applicants know what the event is before opening the link. ${description.length} / ${EVENT_DESCRIPTION_MAX}`}>
         <Textarea
           id="event_description"
           name="event_description"
