@@ -53,6 +53,7 @@ export function EventFields({
 
   return (
     <div className="flex flex-col gap-4">
+      <p className="text-sm text-gray-text">The Event section appears on the project page when you add a description, location or link. Without one of these, only the name and date show, next to the project title.</p>
       <Field
         label="Event link"
         htmlFor="event_url"
@@ -95,6 +96,17 @@ export function EventFields({
         </Field>
       </div>
 
+      <Field label="Event description" htmlFor="event_description" mark="optional" error={errors.event_description} hint={`A short summary so applicants know what the event is before opening the link. ${description.length} / ${EVENT_DESCRIPTION_MAX}`}>
+        <Textarea
+          id="event_description"
+          name="event_description"
+          placeholder="What happens at the event, who it is for, how teams are judged…"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          aria-invalid={Boolean(errors.event_description) || undefined}
+        />
+      </Field>
+
       <Field label="Location" htmlFor="event_location" mark="optional" error={errors.event_location}>
         <div className="flex flex-wrap gap-2">
           {LOCATION_SHORTCUTS.map((shortcut) => (
@@ -117,17 +129,6 @@ export function EventFields({
           value={location}
           onChange={(event) => setLocation(event.target.value)}
           aria-invalid={Boolean(errors.event_location) || undefined}
-        />
-      </Field>
-
-      <Field label="Event description" htmlFor="event_description" mark="optional" error={errors.event_description} hint={`${description.length} / ${EVENT_DESCRIPTION_MAX}`}>
-        <Textarea
-          id="event_description"
-          name="event_description"
-          placeholder="What happens at the event, who it is for, how teams are judged…"
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          aria-invalid={Boolean(errors.event_description) || undefined}
         />
       </Field>
     </div>

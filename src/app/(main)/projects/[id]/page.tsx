@@ -1,9 +1,10 @@
-import { Fragment, Suspense, type ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ExternalLinkIcon, PencilIcon, UsersIcon } from "@/components/ui/icons";
 import { EmptyState, LoadingState } from "@/components/ui/state";
+import { cn } from "@/lib/cn";
 import { applicationDateFormat } from "@/lib/application-display";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -48,21 +49,28 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
   const canApply = isAccepting && !isOwner && !active && !myApplications?.error
     && openPositions.some((position) => position.project_position_id && !rejectedPositions.has(position.project_position_id));
 
+  const showEvent = hasEventDetails(project);
   const facts: [string, ReactNode][] = [
     ["Apply by", project.deadline ? <time dateTime={project.deadline}>{dateFormat(project.deadline)}</time> : "No deadline"],
+    ...(!showEvent && project.event_name ? [["Event", <span key="event-name" className="wrap-break-word">{project.event_name}</span>] as [string, ReactNode]] : []),
     ...(project.event_date ? [["Event date", <time key="event" dateTime={project.event_date}>{dateFormat(project.event_date)}</time>] as [string, ReactNode]] : []),
     ["Open seats", isAccepting ? String(openSeats) : "Closed"],
     ["Team size", project.max_members ? `${project.max_members} people` : "Not set"],
   ];
-  const eventMeta: ReactNode[] = [
-    ...(project.event_location ? [<span key="location" className="wrap-break-word">{project.event_location}</span>] : []),
-    ...(project.prize ? [<span key="prize" className="wrap-break-word">{project.prize}</span>] : []),
-    ...(project.event_url ? [(
-      <a key="url" href={project.event_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg font-semibold text-primary hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-        Event page<ExternalLinkIcon className="size-4" /><span className="sr-only"> (opens in a new tab)</span>
-      </a>
-    )] : []),
-  ];
+  const eventLink = project.event_url ? (
+    <a href={project.event_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-pure-white px-4 text-sm font-semibold text-primary transition-colors hover:border-primary hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      Event page<ExternalLinkIcon className="size-4" /><span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  ) : null;
+  const eventMeta = (
+    <>
+      {project.event_location && <span className="wrap-break-word text-sm text-gray-text">{project.event_location}</span>}
+      {project.prize && <span className="wrap-break-word text-sm text-gray-text">{project.prize}</span>}
+      {eventLink}
+    </>
+  );
+  const eventRow = "flex flex-wrap items-center gap-x-4 gap-y-2";
+  const compactEvent = !project.event_description && !project.event_name && !project.organizer;
 
   return (
     <section className="flex flex-col gap-8">
@@ -119,16 +127,21 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
             <h2 id="project-about" className="text-xl font-semibold">About this project</h2>
             <p className="mt-3 max-w-[68ch] wrap-break-word whitespace-pre-wrap text-base leading-7">{project.description || "The owner hasn't added a description yet."}</p>
           </section>
-          {hasEventDetails(project) && (
+          {showEvent && (
             <section aria-labelledby="project-event" className="border-t border-border pt-8">
-              <h2 id="project-event" className="text-xl font-semibold">Event</h2>
-              {project.event_name && <p className="mt-3 wrap-break-word font-semibold">{project.event_name}</p>}
-              {project.organizer && <p className="mt-0.5 wrap-break-word text-sm text-gray-text">Organized by {project.organizer}</p>}
-              {project.event_description && <p className="mt-2 max-w-[68ch] wrap-break-word whitespace-pre-wrap text-sm leading-6 text-slate">{project.event_description}</p>}
-              {eventMeta.length > 0 && (
-                <p className="mt-2 flex flex-col text-sm text-gray-text sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
-                  {eventMeta.map((item, index) => <Fragment key={index}>{index > 0 && <span aria-hidden="true" className="hidden sm:inline">·</span>}{item}</Fragment>)}
-                </p>
+              {compactEvent ? (
+                <div className={cn(eventRow, "justify-between")}>
+                  <h2 id="project-event" className="text-xl font-semibold">Event</h2>
+                  <div className={eventRow}>{eventMeta}</div>
+                </div>
+              ) : (
+                <>
+                  <h2 id="project-event" className="text-xl font-semibold">Event</h2>
+                  {project.event_name && <p className="mt-3 wrap-break-word font-semibold">{project.event_name}</p>}
+                  {project.organizer && <p className="mt-0.5 wrap-break-word text-sm text-gray-text">Organized by {project.organizer}</p>}
+                  {project.event_description && <p className="mt-2 max-w-[68ch] wrap-break-word whitespace-pre-wrap text-sm leading-6 text-slate">{project.event_description}</p>}
+                  <div className={cn(eventRow, "mt-2")}>{eventMeta}</div>
+                </>
               )}
             </section>
           )}
