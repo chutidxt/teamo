@@ -5,7 +5,7 @@ Read `docs/product-scope.md`, `docs/architecture.md`, and the relevant files bef
 ## Current state
 
 - Database: `supabase/migrations/` (10 tables, RLS, views, RPC functions) and reference data in `supabase/seed.sql`.
-- Web app: Next.js 16 App Router in `src/`. Authentication, profile setup, and application/team flows are implemented. Explore and project creation/editing remain assigned follow-up work.
+- Web app: Next.js 16 App Router in `src/`. Authentication, profile setup, Explore, project creation and editing, and the application/team flows are implemented.
 - Before designing shared data, implementing a feature, or changing fields, read `docs/data-contract.md`. Migrations are the source of truth. Never hardcode IDs (they change on every `db:reset`). Use `docs/mock-data.json` for UI examples only.
 - Before changing Docker, Supabase CLI, or local configuration, read `docs/local-development.md`.
 - Keep changes scoped to the assigned task.

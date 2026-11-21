@@ -39,7 +39,8 @@
     "test:recruiting-rules": "node scripts/test-recruiting-rules.mjs",
     "test:button-layout": "node scripts/test-button-layout.mjs",
     "test:form-errors": "node scripts/test-form-errors.mjs",
-    "test:project-detail": "node scripts/test-project-detail.mjs"
+    "test:project-detail": "node scripts/test-project-detail.mjs",
+    "test:responsive": "node scripts/test-responsive.mjs"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

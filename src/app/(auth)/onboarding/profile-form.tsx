@@ -7,6 +7,8 @@ import { ContactInfoInput } from "@/components/ui/contact-info-input";
 import { describedById, Field, FormError, Input, Textarea } from "@/components/ui/field";
 import { contactInfoError, contactRowError, emptyContactRow, type ContactRow } from "@/lib/contact-info";
 import {
+  BIO_MAX,
+  NAME_MAX,
   nameError,
   sanitizeLetters,
   sanitizeName,
@@ -121,10 +123,11 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
     <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <FormError message={state.error} />
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Firstname" htmlFor="first_name" required error={shown("first_name")}>
+        <Field label="First name" htmlFor="first_name" required error={shown("first_name")}>
           <Input
             id="first_name"
             name="first_name"
+            maxLength={NAME_MAX}
             autoComplete="given-name"
             value={values.first_name}
             onChange={filtered("first_name", sanitizeName, LETTERS_ONLY)}
@@ -134,10 +137,11 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
             aria-required="true"
           />
         </Field>
-        <Field label="Lastname" htmlFor="last_name" required error={shown("last_name")}>
+        <Field label="Last name" htmlFor="last_name" required error={shown("last_name")}>
           <Input
             id="last_name"
             name="last_name"
+            maxLength={NAME_MAX}
             autoComplete="family-name"
             value={values.last_name}
             onChange={filtered("last_name", sanitizeName, LETTERS_ONLY)}
@@ -188,10 +192,11 @@ export function ProfileForm({ departments }: { departments: Row<"departments">[]
           aria-required="true"
         />
       </Field>
-      <Field label="Bio" htmlFor="bio">
+      <Field label="Bio" mark="optional" htmlFor="bio" hint={`${values.bio.length} / ${BIO_MAX}`}>
         <Textarea
           id="bio"
           name="bio"
+          maxLength={BIO_MAX}
           placeholder="Tell us a bit about yourself..."
           value={values.bio}
           onChange={(e) => set("bio", e.target.value)}

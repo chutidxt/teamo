@@ -59,6 +59,10 @@
   - อ่านได้: ใบของตัวเอง + ใบที่ส่งมาโปรเจกต์ของเรา
   - **เขียนผ่านฟังก์ชันเท่านั้น** ไม่มีการ insert/update ตรง
 
+### สมาชิกทีม (นอกขอบเขต MVP)
+
+สมาชิกของโปรเจกต์คือใบสมัครที่ `ACCEPTED` (และเจ้าของ) ยังไม่มีการออกจากทีม การนำสมาชิกออก การยกเลิกการรับหรือการปฏิเสธ และการแก้ข้อความใบสมัคร (ต้องยกเลิกแล้วสมัครใหม่ ซึ่งทำได้เมื่อสถานะเป็น `CANCELLED`) เป็นการตัดสินใจที่ตั้งใจ: `cancel_application` ใช้ได้เฉพาะ `PENDING` และ `decide_application` ใช้ได้เฉพาะ `PENDING` ทางออกของทีมคือจบ (`COMPLETED`) หรือยกเลิก (`CANCELLED`) โปรเจกต์ ถ้าจะเพิ่มต้องมี RPC และ migration ใหม่
+
 ## กฎที่ฐานข้อมูลบังคับ
 
 - **เจ้าของคือสมาชิกคนแรก:** `create_project()` สร้างใบสมัคร `ACCEPTED` ให้เจ้าของในตำแหน่งที่เจ้าของเลือก สมาชิกทีมจึงนับจากใบ `ACCEPTED` อย่างเดียว ไม่ต้องบวกเจ้าของเพิ่ม
@@ -155,6 +159,8 @@
 | `ACTIVE_APPLICATION_EXISTS` | มีใบสมัครที่ยังดำเนินอยู่ในโปรเจกต์นี้ | You already have an active application for this project. |
 | `PREVIOUSLY_REJECTED` | เคยถูกปฏิเสธตำแหน่งนี้ | Try another position in this project. |
 | `APPLICATION_NOT_PENDING` | ใบสมัครไม่ได้อยู่ในสถานะรอ | This application has already been processed. |
+| `POSITION_HAS_APPLICATIONS` | ตำแหน่งที่เคยมีใบสมัครลบไม่ได้ (ใช้กับ `update_project`) | A position that already has applications can't be removed. Refresh this page to see the latest positions. |
+| `EMAIL_DOMAIN_NOT_ALLOWED` | อีเมลไม่ใช่โดเมน KMUTT ที่อนุญาต (Auth hook ตอนสมัคร) | Use your KMUTT student email address. |
 | `CAPACITY_EXCEEDED` | จำนวนรับรวมเกิน `max_members` | Position capacity exceeds the project member limit. |
 | `REQUIRED_BELOW_ACCEPTED` | ลดจำนวนรับต่ำกว่าคนที่รับแล้ว | Capacity cannot be lower than the number of accepted members. |
 

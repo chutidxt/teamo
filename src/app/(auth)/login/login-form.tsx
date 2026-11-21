@@ -5,7 +5,7 @@ import { startTransition, useActionState, useState, type FormEvent } from "react
 import { Button, ButtonLink } from "@/components/ui/button";
 import { describedById, Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
-import { validEmail } from "@/lib/auth-email";
+import { EMAIL_MAX, validEmail } from "@/lib/auth-email";
 import { useBannerError, useFieldErrors } from "@/lib/use-field-errors";
 import { logIn, type FormState } from "./actions";
 
@@ -36,6 +36,7 @@ export function LoginForm() {
           id="email"
           name="email"
           type="email"
+          maxLength={EMAIL_MAX}
           placeholder="name@kmutt.ac.th"
           autoComplete="email"
           value={email}

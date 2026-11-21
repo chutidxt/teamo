@@ -6,7 +6,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { describedById, Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
-import { validEmail } from "@/lib/auth-email";
+import { EMAIL_MAX, validEmail } from "@/lib/auth-email";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
 import { useBannerError, useFieldErrors } from "@/lib/use-field-errors";
 import { signUp, type SignUpState } from "./actions";
@@ -54,7 +54,8 @@ export function SignUpForm() {
           id="email"
           name="email"
           type="email"
-          placeholder="name@kmutt.ac.th"
+          maxLength={EMAIL_MAX}
+          placeholder="name.surname@kmutt.ac.th"
           autoComplete="email"
           value={email}
           onChange={(e) => { setEmail(e.target.value); banner.dismiss(); }}

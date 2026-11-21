@@ -2,7 +2,7 @@
 import { startTransition, useActionState, useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { describedById, Field, FormError, Input } from "@/components/ui/field";
-import { validEmail } from "@/lib/auth-email";
+import { EMAIL_MAX, validEmail } from "@/lib/auth-email";
 import { useBannerError, useFieldErrors } from "@/lib/use-field-errors";
 import {
   resendConfirmation,
@@ -43,7 +43,7 @@ export function EmailForm({ kind }: { kind: "signup" | "recovery" }) {
           type="email"
           placeholder="name@kmutt.ac.th"
           autoComplete="email"
-          maxLength={254}
+          maxLength={EMAIL_MAX}
           value={email}
           onChange={(event) => { setEmail(event.currentTarget.value); banner.dismiss(); }}
           onBlur={() => errors.touch("email")}

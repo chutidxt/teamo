@@ -90,7 +90,7 @@ export function ProjectCard({ project, origin = "explore" }: { project: ProjectC
       />
 
       <div className="flex flex-col gap-1">
-        <h3 className="text-lg font-semibold leading-snug">{project.title}</h3>
+        <h3 className="wrap-break-word text-lg font-semibold leading-snug">{project.title}</h3>
         <p className="line-clamp-2 min-h-10 text-sm text-gray-text">{project.description}</p>
       </div>
 

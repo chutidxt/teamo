@@ -84,7 +84,7 @@ export function ApplyForm({ projectId, positions, userSkillIds, backHref = `/pro
               })}
             </ul>
             {skills.length > CHIP_LIMIT && !showAll && (
-              <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setShowAll(true)}>Show all {skills.length}</Button>
+              <Button type="button" variant="ghost" className="self-start" onClick={() => setShowAll(true)}>Show all {skills.length}</Button>
             )}
             <p className="text-xs text-gray-text">
               {userSkillIds === null

@@ -12,7 +12,7 @@ import { ImageUpload } from "@/components/ui/image-upload";
 import { PageHeader } from "@/components/ui/page-header";
 import { SkillsInput, type SelectedSkill } from "@/components/ui/skills-input";
 import { contactInfoError, contactRowError, parseContactInfo, serializeContactInfo } from "@/lib/contact-info";
-import { nameError, sanitizeLetters, sanitizeName } from "@/lib/profile-validation";
+import { BIO_MAX, NAME_MAX, nameError, sanitizeLetters, sanitizeName } from "@/lib/profile-validation";
 import type { AccountProfileProps } from "./account-profile";
 import { updateProfile, type FormState } from "./actions";
 
@@ -23,7 +23,6 @@ type Values = { first_name: string; last_name: string; department_id: string; bi
 type RequiredKey = "first_name" | "last_name" | "department_id";
 
 const LETTERS_ONLY = "Letters only. Numbers and special characters are not allowed.";
-const BIO_MAX = 500;
 const SECTION_TITLE = "text-xl font-bold";
 const ORDER: RequiredKey[] = ["first_name", "last_name", "department_id"];
 
@@ -171,6 +170,7 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
             <Input
               id="first_name"
               name="first_name"
+              maxLength={NAME_MAX}
               autoComplete="given-name"
               value={values.first_name}
               onChange={nameChange("first_name")}
@@ -184,6 +184,7 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
             <Input
               id="last_name"
               name="last_name"
+              maxLength={NAME_MAX}
               autoComplete="family-name"
               value={values.last_name}
               onChange={nameChange("last_name")}

@@ -3,7 +3,7 @@
 import { RedirectType, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
-import { nameError, studentIdError, tidyName } from "@/lib/profile-validation";
+import { BIO_MAX, BIO_TOO_LONG, nameError, studentIdError, tidyName } from "@/lib/profile-validation";
 import { readSkills } from "@/lib/skill-form-data";
 import { isUuid } from "@/lib/validation";
 import { validateContactInfoText } from "@/lib/contact-info";
@@ -43,6 +43,7 @@ export async function saveProfile(_prev: ProfileFormState, formData: FormData): 
   const idInvalid = studentIdError(profile.student_id);
   if (idInvalid) return { studentIdError: { message: idInvalid, studentId: profile.student_id } };
   if (!isUuid(profile.department_id)) return { error: "Select a department from the list." };
+  if ((profile.bio ?? "").length > BIO_MAX) return { error: BIO_TOO_LONG };
   const contactInvalid = validateContactInfoText(profile.contact_info ?? "");
   if (contactInvalid) return { error: contactInvalid };
 

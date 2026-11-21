@@ -38,7 +38,7 @@ export default async function HomePage() {
       <section aria-labelledby="home-heading" className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex min-w-0 flex-1 basis-80 flex-col gap-1">
-            <h1 id="home-heading" className="text-3xl font-bold min-[520px]:text-4xl">
+            <h1 id="home-heading" className="wrap-break-word text-3xl font-bold min-[520px]:text-4xl">
               Welcome back, {profile.first_name}
             </h1>
             <p className="text-gray-text">Find a project that fits your skills, or check how your applications are going.</p>
@@ -108,7 +108,7 @@ export default async function HomePage() {
             <p className="font-semibold">
               {pending.total} {pending.total === 1 ? "applicant is" : "applicants are"} waiting for your decision
             </p>
-            <p className="text-sm text-gray-text">
+            <p className="wrap-break-word text-sm text-gray-text">
               {pending.projects
                 .map((p) => `${p.title} · ${p.count} ${p.count === 1 ? "applicant" : "applicants"}`)
                 .join("  |  ")}

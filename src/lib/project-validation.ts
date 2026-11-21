@@ -27,7 +27,7 @@ export const FIELD_ORDER = [
 export function isHttpLink(value: string): boolean {
   try {
     const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
+    return /^https?:\/\//i.test(value) && (url.protocol === "http:" || url.protocol === "https:");
   } catch {
     return false;
   }

@@ -87,7 +87,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
             <ProjectStatusBadge kind={kind} label={statusLabel} />
           </div>
           <h1 className="wrap-break-word text-3xl font-bold tracking-tight md:text-4xl">{project.title}</h1>
-          <p className="mt-3 text-sm text-gray-text">
+          <p className="mt-3 wrap-break-word text-sm text-gray-text">
             {ownerName && <>by {ownerName}</>}
             {isOwner && <>{ownerName ? " · " : ""}You own this project.</>}
             {!isOwner && active?.application_status === "ACCEPTED" && <> · You&apos;re on this team.</>}
