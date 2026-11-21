@@ -74,4 +74,4 @@ npm run build && npm run test:form-errors
 
 Needs: the same as the apply form test, with a free port 3019.
 
-It submits Log in, Sign up and Forgot password empty, then checks that each error shows under its field with no browser bubble and goes away once the field is fixed. It also checks the Apply form's Position error and that leaving Project type empty on Create project shows its error at once.
+It submits Log in, Sign up and Forgot password empty, then checks that each error shows under its field with no browser bubble and goes away once the field is fixed. It also checks the Apply form's Position error and that leaving Project type empty on Create project shows its error at once. It also types into an event field on Create project, switches the type to Personal Project, and checks that the confirm opens, that Keep editing leaves the text, that Remove details removes the fields, and that the page raises no errors (a past regression made the page freeze here).

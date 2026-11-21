@@ -174,7 +174,7 @@ export function ProjectForm({
     const form = formRef.current;
     return EVENT_FIELDS.some((name) => {
       const field = form?.elements.namedItem(name);
-      return field instanceof HTMLInputElement && field.value.trim() !== "";
+      return (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && field.value.trim() !== "";
     });
   }
 
@@ -218,7 +218,11 @@ export function ProjectForm({
     if (!CHECK_ON_LEAVE.includes(field)) return;
     const found = validateProject(readValues(new FormData(event.currentTarget)));
     const message = found[field];
-    setErrors(({ [field]: _previous, ...rest }) => (message ? { ...rest, [field]: message } : rest));
+    setErrors((current) => {
+      if (current[field] === message) return current;
+      const { [field]: _previous, ...rest } = current;
+      return message ? { ...rest, [field]: message } : rest;
+    });
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {

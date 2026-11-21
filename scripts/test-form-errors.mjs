@@ -159,6 +159,31 @@ try {
         await page.locator("#project_type_id-error").waitFor();
       } finally { await context.close(); }
     });
+
+    for (const field of ["event_name", "event_description"]) {
+      await scenario(`Create project: switching to Personal Project after typing in ${field} asks first and the page stays usable [${vp.name}]`, async () => {
+        const { context, page } = await open(vp, "/projects/new", owner);
+        const pageErrors = [];
+        page.on("pageerror", (error) => pageErrors.push(error.message));
+        try {
+          await page.locator("#project_type_id").click();
+          await page.getByRole("option", { name: "Hackathon", exact: true }).click();
+          await page.locator(`#${field}`).fill("Something typed");
+          await page.locator("#project_type_id").click();
+          await page.getByRole("option", { name: "Personal Project", exact: true }).click({ timeout: 5000 });
+          const dialog = page.getByRole("alertdialog");
+          await dialog.waitFor({ timeout: 5000 });
+          assert.match(await dialog.innerText(), /event details/i);
+          await dialog.getByRole("button", { name: "Keep editing" }).click({ timeout: 5000 });
+          assert.equal(await page.locator(`#${field}`).inputValue(), "Something typed", "Keeping the details leaves what was typed");
+          await page.locator("#project_type_id").click();
+          await page.getByRole("option", { name: "Personal Project", exact: true }).click({ timeout: 5000 });
+          await dialog.getByRole("button", { name: "Remove details" }).click({ timeout: 5000 });
+          assert.equal(await page.locator(`#${field}`).count(), 0, "Event fields are removed after confirming");
+          assert.deepEqual(pageErrors, [], "The form raised no page errors");
+        } finally { await context.close(); }
+      });
+    }
   }
 } catch (error) {
   failures++;
