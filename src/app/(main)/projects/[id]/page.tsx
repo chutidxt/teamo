@@ -120,10 +120,11 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
             <p className="mt-3 max-w-[68ch] wrap-break-word whitespace-pre-wrap text-base leading-7">{project.description || "The owner hasn't added a description yet."}</p>
           </section>
           {hasEventDetails(project) && (
-            <section aria-labelledby="project-event">
-              <h2 id="project-event" className="wrap-break-word text-xl font-semibold">{project.event_name || "Event"}</h2>
-              {project.organizer && <p className="mt-1 wrap-break-word text-sm text-gray-text">Organized by {project.organizer}</p>}
-              {project.event_description && <p className="mt-3 max-w-[68ch] wrap-break-word whitespace-pre-wrap text-base leading-7">{project.event_description}</p>}
+            <section aria-labelledby="project-event" className="border-t border-border pt-8">
+              <h2 id="project-event" className="text-xl font-semibold">Event</h2>
+              {project.event_name && <p className="mt-3 wrap-break-word font-semibold">{project.event_name}</p>}
+              {project.organizer && <p className="mt-0.5 wrap-break-word text-sm text-gray-text">Organized by {project.organizer}</p>}
+              {project.event_description && <p className="mt-2 max-w-[68ch] wrap-break-word whitespace-pre-wrap text-sm leading-6 text-slate">{project.event_description}</p>}
               {eventMeta.length > 0 && (
                 <p className="mt-2 flex flex-col text-sm text-gray-text sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
                   {eventMeta.map((item, index) => <Fragment key={index}>{index > 0 && <span aria-hidden="true" className="hidden sm:inline">·</span>}{item}</Fragment>)}
@@ -131,7 +132,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
               )}
             </section>
           )}
-          <section aria-labelledby="project-positions">
+          <section aria-labelledby="project-positions" className="border-t border-border pt-8">
             <header className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="project-positions" className="text-xl font-semibold">Positions</h2>
               <span className="text-sm text-gray-text">{positions.length} {positions.length === 1 ? "role" : "roles"}</span>
