@@ -1,4 +1,5 @@
 import { SignUpForm } from "./signup-form";
+import { MicrosoftLoginForm } from "../login/microsoft-login-form";
 
 export default function SignUpPage() {
   return (
@@ -8,6 +9,7 @@ export default function SignUpPage() {
         <p className="mt-1 text-gray-text">Connect with KMUTT students by skills, roles, and projects.</p>
       </div>
       <SignUpForm />
+      <MicrosoftLoginForm />
     </div>
   );
 }

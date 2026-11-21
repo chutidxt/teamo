@@ -31,11 +31,12 @@ export function EmailForm({ kind }: { kind: "signup" | "recovery" }) {
           {state.message}
         </p>
       )}
-      <Field label="KMUTT email" htmlFor="email">
+      <Field label="KMUTT email" htmlFor="email" hint="Use your @kmutt.ac.th or @mail.kmutt.ac.th email.">
         <Input
           id="email"
           name="email"
           type="email"
+          placeholder="name@kmutt.ac.th"
           autoComplete="email"
           maxLength={254}
           required

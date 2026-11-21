@@ -23,7 +23,7 @@ export function LoginForm() {
   return (
     <form action={action} onSubmit={handleSubmit} className="flex flex-col gap-4">
       <FormError message={state.error} />
-      <Field label="Email" htmlFor="email">
+      <Field label="Email" htmlFor="email" hint="Use your @kmutt.ac.th or @mail.kmutt.ac.th email.">
         <Input
           id="email"
           name="email"

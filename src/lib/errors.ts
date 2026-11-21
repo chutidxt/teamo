@@ -26,7 +26,7 @@ export function toEnglishError(error: { message?: string } | null | undefined): 
 
 /** Safe Auth messages; never expose provider responses. */
 export function authError(error: { code?: string; message?: string }): string {
- if (error.message === "EMAIL_DOMAIN_NOT_ALLOWED") return "Use your KMUTT student email address.";
+ if (error.message === "EMAIL_DOMAIN_NOT_ALLOWED") return "Use your KMUTT student email address (@kmutt.ac.th or @mail.kmutt.ac.th).";
  switch (error.code) {
   case "oauth_failed": return "Microsoft sign-in was canceled or could not be completed. Try again with your KMUTT account.";
   case "email_not_confirmed": return "Confirm your email before logging in. Request a new confirmation link below.";

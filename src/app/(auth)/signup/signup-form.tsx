@@ -56,12 +56,12 @@ export function SignUpForm() {
   return (
     <form action={action} onSubmit={handleSubmit} className="flex flex-col gap-4">
       <FormError message={state.error} />
-      <Field label="Email" htmlFor="email" required hint="Use your KMUTT student email.">
+      <Field label="Email" htmlFor="email" required hint="Use your @kmutt.ac.th or @mail.kmutt.ac.th email.">
         <Input
           id="email"
           name="email"
           type="email"
-          placeholder="name.surname@kmutt.ac.th"
+          placeholder="name@kmutt.ac.th"
           autoComplete="email"
           required
           value={email}
