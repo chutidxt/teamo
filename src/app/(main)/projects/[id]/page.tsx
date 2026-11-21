@@ -58,6 +58,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
     { label: "Open seats", value: isAccepting ? String(openSeats) : "Closed" },
     { label: "Team size", value: project.max_members ? `${project.max_members} people` : "Not set" },
   ];
+  const stacked = facts.some(({ wide }) => wide);
   const eventLink = project.event_url ? (
     <a href={project.event_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-pure-white px-4 text-sm font-semibold text-primary transition-colors hover:border-primary hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
       {noun} page<ExternalLinkIcon className="size-4" /><span className="sr-only"> (opens in a new tab)</span>
@@ -95,10 +96,10 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
             {!isOwner && active?.application_status === "ACCEPTED" && <> · You&apos;re on this team.</>}
             {!isOwner && active?.application_status === "PENDING" && <> · Your application is awaiting a decision.</>}
           </p>
-          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:flex sm:flex-wrap sm:gap-x-10">
+          <dl className={cn("text-sm", stacked ? "mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-10" : "mt-4 flex flex-wrap gap-x-6 gap-y-1")}>
             {facts.map(({ label, value, wide }) => (
-              <div key={label} className={cn("flex min-w-0 flex-col gap-0.5", wide && "col-span-2 sm:basis-full")}>
-                <dt className="text-xs text-gray-text">{label}</dt>
+              <div key={label} className={cn("flex min-w-0", stacked ? "flex-col gap-0.5" : "gap-1.5", wide && "col-span-2 sm:basis-full")}>
+                <dt className={stacked ? "text-xs text-gray-text" : "text-gray-text"}>{label}</dt>
                 <dd className="wrap-break-word font-medium">{value}</dd>
               </div>
             ))}
