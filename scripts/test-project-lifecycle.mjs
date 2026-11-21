@@ -88,6 +88,8 @@ try {
   type = data(await owner.client.from("project_types").select("project_type_id").limit(1).single(), "Read reference project type");
   const today = data(await owner.client.rpc("bangkok_today"), "Read Bangkok date");
   const past = new Date(Date.parse(`${today}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
+  const future = new Date(Date.parse(`${today}T12:00:00Z`) + 10 * 86400000).toISOString().slice(0, 10);
+  const later = new Date(Date.parse(`${today}T12:00:00Z`) + 11 * 86400000).toISOString().slice(0, 10);
 
   await test("direct authenticated status and capacity writes are denied", async () => {
     const p = await project();
@@ -127,6 +129,24 @@ try {
     assert.equal(psql(`update public.projects set max_members = 5 where project_id = '${p.id}'`).error, null);
   });
 
+  await test("an event date needs an Apply by date on or before it in both RPCs, even when the app is bypassed", async () => {
+    const withEvent = (overrides = {}) => owner.client.rpc("create_project", { p_title: `Lifecycle event ${run}`,
+      p_project_type_id: type.project_type_id, p_max_members: 3, p_owner_position_id: roles[0].position_id,
+      p_positions: [{ position_id: roles[1].position_id, required_count: 2, skill_ids: [] }], p_event_date: future, ...overrides });
+    assert.equal((await withEvent()).error?.message, "VALIDATION_ERROR");
+    assert.equal((await withEvent({ p_deadline: later })).error?.message, "VALIDATION_ERROR", "Apply by cannot be after the event date");
+    projects.push(data(await withEvent({ p_deadline: future }), "Create an event project with an Apply by date"));
+    const p = await project();
+    assert.equal((await edit(owner, p.id, { p_event_date: future })).error?.message, "VALIDATION_ERROR");
+    assert.equal((await edit(owner, p.id, { p_event_date: future, p_deadline: later })).error?.message, "VALIDATION_ERROR", "Apply by cannot be after the event date");
+    data(await edit(owner, p.id, { p_event_date: future, p_deadline: future }), "Save an event date with its Apply by date");
+    const saved = await readProject(p.id);
+    assert.equal(saved.event_date, future);
+    assert.equal(saved.deadline, future);
+    data(await edit(owner, p.id, { p_event_date: null, p_deadline: null }), "Clear both dates");
+    assert.equal((await readProject(p.id)).deadline, null, "A project without an event may have no Apply by date");
+  });
+
   await test("only the owner may edit or change project status", async () => {
     const p = await project();
     assert.equal((await status(applicants[0], p.id, "COMPLETED")).error?.message, "NOT_FOUND");
@@ -138,14 +158,14 @@ try {
     await test(`both RPCs reject reopening a passed ${field} and allow repairing it`, async () => {
       const p = await project();
       data(await status(owner, p.id, "CLOSED"), "Close synthetic project");
-      assert.equal(psql(`update public.projects set ${field} = '${past}' where project_id = '${p.id}'`).error, null, "Set synthetic expired date");
+      assert.equal(psql(`alter table public.projects disable trigger require_apply_by_with_event_date; update public.projects set ${field} = '${past}' where project_id = '${p.id}'; alter table public.projects enable trigger require_apply_by_with_event_date`).error, null, "Set synthetic expired date");
       assert.equal((await status(owner, p.id, "OPEN")).error?.message, code);
       const saved = await readProject(p.id);
       assert.equal((await edit(owner, p.id, { p_title: "This edit must roll back", p_project_status: "OPEN" })).error?.message, code);
       const unchanged = await readProject(p.id);
       assert.equal(unchanged.project_status, "CLOSED");
       assert.equal(unchanged.title, saved.title, "Failed reopening must roll back the other edits");
-      data(await edit(owner, p.id, { p_project_status: "OPEN", [parameter]: today }), "Repair date and reopen atomically");
+      data(await edit(owner, p.id, { p_project_status: "OPEN", [parameter]: today, ...(field === "event_date" ? { p_deadline: today } : {}) }), "Repair date and reopen atomically");
       assert.equal((await readProject(p.id)).project_status, "OPEN");
     });
   }

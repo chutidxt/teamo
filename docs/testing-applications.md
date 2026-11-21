@@ -39,3 +39,15 @@ npm run build && npm run test:manage-ui
 Needs: local Supabase running (`npm run db:start`), Google Chrome installed (driven through the `playwright` dev dependency, no browser download), a free port 3013, and a build newer than your last edit under `src/` (the script stops with a message when the build is stale).
 
 It checks content and permissions (header card, tab badge, Open/Closed switch, filters, skill lines, non-owners and guests), layout (no sideways scroll, badge wording per width, End project buttons stacked on phones and right-aligned from 640 px, Team tab layout, bottom-sheet drawer), and behaviour (drawer, Accept, required-reason Reject, full-position notice, reviewed rows, Team tab, switch, End project confirmations, cancelling the project). It prints one PASS or FAIL line per scenario and exits with a non-zero code if any failed.
+
+## Recruiting rules browser test
+
+`scripts/test-recruiting-rules.mjs` checks that the Apply by date and open seats decide whether a project is recruiting, the same way on Explore and in the database. It uses two synthetic accounts and three synthetic projects (removed afterwards): one open with no Apply by date, one past its Apply by date, and one with every seat filled.
+
+```bash
+npm run build && npm run test:recruiting-rules
+```
+
+Needs: the same as the Manage Project test, with a free port 3017.
+
+It checks that Explore lists only the open project by default; that with "Show closed projects" ticked the open project comes first and the other two carry a Closed badge; that a project with no Apply by date stays listed and accepts applications; and that the database refuses an application after the Apply by date with `DEADLINE_PASSED`. It prints one PASS or FAIL line per scenario and exits with a non-zero code if any failed. The event date rules (an event needs an Apply by date on or before it) are covered by `npm run test:project-lifecycle` for the database trigger and `npm run test:project-rules` for form validation.

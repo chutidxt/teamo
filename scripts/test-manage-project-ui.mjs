@@ -355,6 +355,8 @@ try {
     const { context: ctx, page: pg } = await open(owner, viewports[2]);
     await pg.getByRole("link", { name: "Edit project" }).click();
     await pg.waitForURL(new RegExp(`/projects/${projectId}/edit\\?from=manage$`));
+    await pg.getByRole("button", { name: /Save changes/ }).waitFor();
+    assert.equal(await pg.getByRole("switch").count(), 0, "Edit has no recruiting switch; it lives on Manage");
     await pg.getByRole("button", { name: /Save changes/ }).click();
     await pg.waitForURL(new RegExp(`/projects/${projectId}/manage$`));
     await pg.goto(app + `/projects/${projectId}?from=explore`, { waitUntil: "networkidle" });

@@ -52,11 +52,6 @@ async function save(projectId: string, from: ProjectOrigin | null, _prev: FormSt
   if (!positions) return { error: "Check the positions you picked and try again." };
   if (!positions.some((p) => p.position_id === ownerPositionId)) return { error: "Your own position has to stay on the team." };
 
-  const switchable = project.project_status === "OPEN" || project.project_status === "CLOSED";
-  const requested = text(formData, "project_status");
-  if (switchable && requested !== "OPEN" && requested !== "CLOSED") return { error: "Check your information and try again." };
-  const status = switchable ? requested : project.project_status;
-
   const fieldErrors = validateProject({
     title: text(formData, "title"),
     typeId: isUuid(typeId) ? typeId : "",
@@ -74,7 +69,6 @@ async function save(projectId: string, from: ProjectOrigin | null, _prev: FormSt
     today: bangkokToday(),
     savedEventDate: project.event_date ?? "",
     savedDeadline: project.deadline ?? "",
-    accepting: switchable ? requested === "OPEN" : undefined,
   });
   if (Object.keys(fieldErrors).length > 0) return { fieldErrors };
 
@@ -87,7 +81,7 @@ async function save(projectId: string, from: ProjectOrigin | null, _prev: FormSt
     p_project_type_id: typeId,
     p_max_members: maxMembers,
     p_positions: withoutOwnerSkills(positions, ownerPositionId),
-    p_project_status: status,
+    p_project_status: project.project_status,
     p_description: text(formData, "description"),
     p_deadline: deadline || undefined,
     p_image_url: image.url ?? undefined,

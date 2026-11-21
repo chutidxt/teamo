@@ -118,7 +118,7 @@ export default async function ManageProjectPage({ params, searchParams }: { para
       }} />
       {recruiting.switchable ? (
         <RecruitingSwitch projectId={id} accepting={recruiting.accepting} full={recruiting.full}
-          deadlinePassed={recruiting.deadlinePassed} eventPassed={recruiting.eventPassed} text={recruiting.text} />
+          deadlinePassed={recruiting.deadlinePassed} text={recruiting.text} />
       ) : final && (project.project_status === "COMPLETED" || project.project_status === "CANCELLED") && <EndedNotice status={project.project_status} />}
       {loadFailed ? <Card role="alert">Could not load applicants and team members. Refresh this page to try again.</Card> : (
         <ManageTabs
