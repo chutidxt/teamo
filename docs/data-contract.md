@@ -32,7 +32,7 @@
   - สร้างแถวตอนผู้ใช้**กรอกโปรไฟล์เสร็จ** ไม่ใช่ตอนสมัคร login (`first_name`, `last_name`, `student_id`, `department_id` บังคับกรอก)
   - `email` ระบบดึงจากบัญชี login ให้เอง ไม่ต้องส่งจากฟอร์ม
   - insert/update ได้เฉพาะแถวของตัวเอง
-- `user_skills`: `user_id`, `skill_id`, `skill_level` — `skill_level` เป็น `Beginner`, `Intermediate`, `Advanced`
+- `user_skills`: `user_id`, `skill_id`, `skill_level` — `skill_level` เป็น `Beginner`, `Intermediate`, `Advanced` เขียนผ่าน `set_my_skills()` เท่านั้น (ต้องมีอย่างน้อย 1 skill, ไม่มีสิทธิ์ insert/update/delete ตรง)
 
 ### โปรเจกต์
 
@@ -46,7 +46,7 @@
   - โปรเจกต์ `COMPLETED`/`CANCELLED` แก้เนื้อหาไม่ได้ทั้งหมด: `update_project()` ตอบ `PROJECT_FINAL` และ trigger `lock_finished_project_content` กันการเขียนตรงเป็นด่านสุดท้าย
 - `project_positions`: `project_position_id`, `project_id`, `position_id`, `position_status`, `required_count`
   - หนึ่งตำแหน่งต่อโปรเจกต์ไม่ซ้ำ (unique `project_id + position_id`)
-  - `position_status`: `OPEN`, `FILLED`, `CLOSED` — ระบบตั้ง `OPEN`/`FILLED` ให้เองตามจำนวนที่รับแล้ว เจ้าของตั้ง `CLOSED` เองได้
+  - `position_status`: `OPEN`, `FILLED`, `CLOSED` — ระบบตั้ง `OPEN`/`FILLED` ให้เองตามจำนวนที่รับแล้ว ค่า `CLOSED` ยังอยู่ใน schema แต่เวอร์ชันนี้ไม่มีทางตั้งค่า (เจ้าของปิดรับทั้งโปรเจกต์ที่หน้า Manage แทน)
   - `required_count` นับรวมเจ้าของ ถ้าเจ้าของอยู่ตำแหน่งนั้น
   - เจ้าของเพิ่มตำแหน่งและแก้ `required_count` ผ่าน `create_project()` / `update_project()` เท่านั้น เพื่อให้ล็อกโปรเจกต์ก่อนแก้จำนวนรับทุกครั้ง ลบได้เฉพาะตำแหน่งที่ยังไม่มีใบสมัคร การลบตำแหน่ง แก้ `position_status` และเพิ่ม/ลบ skill แนะนำของตำแหน่งตรงผ่าน Data API ถูกยกเลิกสิทธิ์ ต้องผ่าน `update_project()` เท่านั้น
 - `project_position_skills`: `project_position_id`, `skill_id` — Skill ที่อยากได้ ไม่บังคับ (D-002)
@@ -64,14 +64,14 @@
 - **เจ้าของคือสมาชิกคนแรก:** `create_project()` สร้างใบสมัคร `ACCEPTED` ให้เจ้าของในตำแหน่งที่เจ้าของเลือก สมาชิกทีมจึงนับจากใบ `ACCEPTED` อย่างเดียว ไม่ต้องบวกเจ้าของเพิ่ม
 - **ขนาดทีม:** `max_members` ต้องไม่น้อยกว่า 2 (รวมเจ้าของ) ตรวจทั้งในฟอร์ม, server action และ trigger `require_min_team_size` (ตรวจเฉพาะตอนสร้างหรือเปลี่ยนค่า จึงไม่กระทบแถวเก่าที่เป็น 1)
 - **Skill แนะนำของตำแหน่งเจ้าของ:** ตำแหน่งที่เจ้าของโครงการเลือกเพิ่ม Skill แนะนำได้เมื่อมีอย่างน้อย 2 ที่นั่ง (มีที่นั่งให้คนอื่นด้วย) ถ้ามีที่เดียวคือเจ้าของเอง server action จะตัด Skill ของตำแหน่งนั้นทิ้ง
-- **จำนวนที่นั่ง:** `SUM(required_count)` ทุกตำแหน่ง ≤ `max_members` และรับคนเกิน `required_count` ไม่ได้ แม้กด Accept พร้อมกัน
+- **จำนวนที่นั่ง:** `SUM(required_count)` ทุกตำแหน่ง = `max_members` ตรวจในฟอร์ม, server action และ constraint trigger `require_full_team_plan` ตอนจบ transaction (ไม่เท่ากัน → `VALIDATION_ERROR`; เกินระหว่างแก้ → `CAPACITY_EXCEEDED`) โปรเจกต์เก่าที่ยังไม่เท่ากันถูกบังคับเมื่อแก้จำนวนครั้งถัดไป และรับคนเกิน `required_count` ไม่ได้ แม้กด Accept พร้อมกัน
 - **ใบสมัครซ้ำ (D-003 ฉบับแก้ 4 พ.ย. 2026):**
   - 1 คนมีใบ `PENDING`/`ACCEPTED` ได้ 1 ใบต่อโปรเจกต์ (สมัครโปรเจกต์อื่นได้)
   - ถูก `REJECTED` → สมัคร**ตำแหน่งเดิม**ในโปรเจกต์นั้นไม่ได้อีก แต่สมัครตำแหน่งอื่นได้
   - `CANCELLED` (ยกเลิกเอง) → สมัครตำแหน่งเดิมใหม่ได้
   - เจ้าของสมัครโปรเจกต์ตัวเองไม่ได้ (มีใบ `ACCEPTED` อยู่แล้ว)
 - **Deadline (D-007):** สมัครได้ถึง 23:59 เวลาไทยของวัน `deadline` เลยแล้วสมัครไม่ได้ แต่เจ้าของยัง Accept/Reject ได้ ระบบไม่เปลี่ยน `project_status` เอง ถ้าโปรเจกต์มี `event_date` ต้องมี `deadline` ด้วย (ฟอร์มใส่ให้เท่าวันงานเป็นค่าเริ่มต้น และ trigger `require_apply_by_with_event_date` บน `projects` ปฏิเสธด้วย `VALIDATION_ERROR` ถ้าบันทึกวันงานโดยไม่มี `deadline` หรือถ้า `deadline` เลยวันงาน โดยเช็กตอนสร้างหรือเมื่อวันทั้งสองเปลี่ยน) ส่วนโปรเจกต์ที่ไม่มี `deadline` ไม่หมดเขตตามเวลา และ `event_date` ไม่ใช้ปิดรับสมัคร
-- **ข้อมูลส่วนตัว (D-009):** `bio`, `contact_info`, `email`, `student_id` อ่านได้เฉพาะตัวเอง + เจ้าของโปรเจกต์ที่ผู้ใช้สมัครไป คนอื่นใช้ view `public_profiles`
+- **ข้อมูลส่วนตัว (D-009):** `bio`, `contact_info`, `email`, `student_id` อ่านได้เฉพาะตัวเอง + เจ้าของโปรเจกต์ที่ผู้ใช้สมัครไป **ขณะใบสมัครยัง `PENDING` หรือ `ACCEPTED`** เมื่อใบถูก `REJECTED`/`CANCELLED` เจ้าของเห็นเฉพาะข้อมูลใน `public_profiles` คนอื่นใช้ view `public_profiles`
 
 ## Views (อ่านด้วย `supabase.from('ชื่อ view')`)
 
@@ -81,9 +81,9 @@
 | `project_summaries` | ทุกฟิลด์ของ `projects` + `type_name`, `is_past_deadline` | การ์ดโปรเจกต์ หน้าค้นหา หน้า Detail |
 | `position_availability` | `project_position_id`, `project_id`, `position_id`, `position_name`, `position_status`, `required_count`, `accepted_count`, `remaining_count` | แสดงตำแหน่งพร้อมจำนวนที่ยังขาด |
 | `project_members` | `application_id`, `project_id`, `project_position_id`, `position_id`, `position_name`, `user_id`, `is_owner`, `accepted_at` | รายชื่อสมาชิกทีม (ไม่มีข้อความสมัคร) |
-| `project_applicant_counts` | `project_id`, `applicant_count` | จำนวนใบสมัครที่ยังดำเนินอยู่ต่อโปรเจกต์สำหรับการ์ด Explore |
+| `project_applicant_counts` | `project_id`, `applicant_count` | จำนวนใบสมัครที่รอพิจารณา (`PENDING`) ต่อโปรเจกต์สำหรับการ์ด Explore |
 
-`project_applicant_counts` นับแถว `applications` ที่เป็น `PENDING` หรือ `ACCEPTED` เท่านั้น รวมใบ `ACCEPTED` ที่ระบบสร้างให้เจ้าของด้วย ไม่รวม `REJECTED`/`CANCELLED` และไม่คืนแถวสำหรับโปรเจกต์ที่ไม่มีใบสมัครที่เข้าเกณฑ์ (หน้าจอแสดงเป็น 0 เมื่อโหลด view สำเร็จ) ผู้ใช้ที่ล็อกอิน (`authenticated`) อ่านยอดรวมได้ทุกโปรเจกต์ ส่วน `anon` ไม่มีสิทธิ์ View ใช้สิทธิ์เจ้าของเพื่อคำนวณยอดรวมข้าม RLS ของใบสมัคร แต่ไม่เปิดตัวตน ข้อความสมัคร หรือข้อมูลติดต่อของผู้สมัคร และไม่เปลี่ยนสิทธิ์การอ่านตาราง `applications` ตาม D-009
+`project_applicant_counts` นับแถว `applications` ที่เป็น `PENDING` เท่านั้น ไม่รวมใบ `ACCEPTED` ของเจ้าของและสมาชิก และไม่รวม `REJECTED`/`CANCELLED` และไม่คืนแถวสำหรับโปรเจกต์ที่ไม่มีใบสมัครที่เข้าเกณฑ์ (หน้าจอแสดงเป็น 0 เมื่อโหลด view สำเร็จ) ผู้ใช้ที่ล็อกอิน (`authenticated`) อ่านยอดรวมได้ทุกโปรเจกต์ ส่วน `anon` ไม่มีสิทธิ์ View ใช้สิทธิ์เจ้าของเพื่อคำนวณยอดรวมข้าม RLS ของใบสมัคร แต่ไม่เปิดตัวตน ข้อความสมัคร หรือข้อมูลติดต่อของผู้สมัคร และไม่เปลี่ยนสิทธิ์การอ่านตาราง `applications` ตาม D-009
 
 หน้าค้นหาซ่อนโปรเจกต์ที่เลย deadline โดยค่าเริ่มต้น: กรอง `is_past_deadline = false`
 

@@ -89,7 +89,7 @@ try {
   assert.equal(roles.length, 2, "Two reference positions are required.");
   assert.equal(type.length, 2, "Two reference project types are required.");
   projectId = data(await owner.client.rpc("create_project", { p_title: `ListSelect ${run}`, p_project_type_id: type[0].project_type_id,
-    p_max_members: 3, p_owner_position_id: roles[0].position_id, p_description: "Synthetic project for the dropdown test.",
+    p_max_members: 2, p_owner_position_id: roles[0].position_id, p_description: "Synthetic project for the dropdown test.",
     p_positions: [{ position_id: roles[1].position_id, required_count: 1, skill_ids: [] }] }), "Create synthetic project");
 
   web = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {
@@ -187,6 +187,18 @@ try {
       await page.getByRole("option", { name: type[1].type_name, exact: true }).click();
       const value = await page.locator('input[type="hidden"][name="project_type_id"]').inputValue();
       assert.equal(value, type[1].project_type_id);
+    } finally { await context.close(); }
+  });
+
+  await scenario("Create project: picking a type clears the missing-type error", async () => {
+    const { context, page } = await open(desktop, "/projects/new", owner);
+    try {
+      await page.getByRole("button", { name: /Publish project/ }).click();
+      await page.locator("#project_type_id-error").waitFor();
+      await page.getByRole("combobox", { name: /Project type/ }).click();
+      await page.getByRole("option", { name: type[0].type_name, exact: true }).click();
+      assert.equal(await page.locator("#project_type_id-error").count(), 0, "The type error should disappear after a pick");
+      assert.notEqual(await page.locator("#project_type_id").getAttribute("aria-invalid"), "true");
     } finally { await context.close(); }
   });
 
