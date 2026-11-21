@@ -58,11 +58,13 @@ export function RecentApplications({ applications }: { applications: RecentAppli
                   </span>
                 )}
               </span>
-              <Badge tone={badge.tone} className="text-[0.8125rem]">
-                {badge.icon}
-                {badge.label}
-              </Badge>
-              <ChevronRightIcon className="size-5 text-gray-text" />
+              <span className="ml-auto flex items-center gap-2">
+                <Badge tone={badge.tone} className="text-[0.8125rem]">
+                  {badge.icon}
+                  {badge.label}
+                </Badge>
+                <ChevronRightIcon className="size-5 text-gray-text" />
+              </span>
             </Link>
           </li>
         );

@@ -307,7 +307,7 @@ try {
       const back = pg.locator("section > div").first().getByRole("link");
       assert.equal((await back.innerText()).trim(), backText, `back label for "${query}"`);
       assert.equal(await back.getAttribute("href"), backHref, `back href for "${query}"`);
-      const header = pg.getByRole("complementary", { name: "Project summary" });
+      const header = pg.locator("section > header");
       for (const name of absent) assert.equal(await header.getByRole("link", { name }).count(), 0, `"${name}" is hidden for "${query}"`);
       for (const name of present) assert.equal(await header.getByRole("link", { name }).count(), 1, `"${name}" is shown for "${query}"`);
       await ctx.close();

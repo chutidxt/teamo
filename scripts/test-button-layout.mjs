@@ -148,11 +148,23 @@ try {
       } finally { await context.close(); }
     });
 
-    await scenario(`Project page, owner: Edit project then Manage project, a row below 1024px and stacked in the summary card above [${vp.name}]`, async () => {
+    await scenario(`Project page, owner: Edit project then Manage project in one row [${vp.name}]`, async () => {
       const { context, page } = await open(owner, vp, `/projects/${first.id}?from=explore`);
       try {
-        await expectOrder(page, vp, page.getByRole("link", { name: "Edit project" }), page.getByRole("link", { name: "Manage project" }), { phoneLayout: "row", wideLayout: "stack" });
+        await expectOrder(page, vp, page.getByRole("link", { name: "Edit project" }), page.getByRole("link", { name: "Manage project" }), { phoneLayout: "row" });
         await noOverflow(page);
+      } finally { await context.close(); }
+    });
+
+    await scenario(`Project page: the seat badge sits at the top right of each position [${vp.name}]`, async () => {
+      const { context, page } = await open(owner, vp, `/projects/${first.id}?from=explore`);
+      try {
+        const row = page.locator("#project-positions").locator("xpath=ancestor::section[1]").locator("li", { has: page.locator("h3") }).first();
+        const heading = await box(row.locator("h3").first());
+        const badge = await box(row.locator("span", { hasText: /seats? open|Filled|Closed/ }).first());
+        const rowBox = await box(row);
+        assert.ok(Math.abs(badge.y - heading.y) < 16, `The badge is ${Math.round(badge.y - heading.y)}px below the position name`);
+        assert.ok(rowBox.x + rowBox.width - (badge.x + badge.width) < 40, "The badge should sit at the right edge of the row");
       } finally { await context.close(); }
     });
 
