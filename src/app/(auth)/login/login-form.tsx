@@ -40,7 +40,6 @@ export function LoginForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => { setEmail(e.target.value); banner.dismiss(); }}
-          onBlur={() => errors.touch("email")}
           aria-invalid={errors.error("email") ? true : undefined}
           aria-describedby={describedById("email")}
         />
@@ -52,7 +51,6 @@ export function LoginForm() {
           autoComplete="current-password"
           value={password}
           onValueChange={(value) => { setPassword(value); banner.dismiss(); }}
-          onBlur={() => errors.touch("password")}
           aria-invalid={errors.error("password") ? true : undefined}
           aria-describedby={describedById("password")}
         />

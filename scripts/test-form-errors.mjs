@@ -96,6 +96,10 @@ try {
     await scenario(`Log in: empty submit shows errors under the fields and typing clears them [${vp.name}]`, async () => {
       const { context, page } = await open(vp, "/login");
       try {
+        await page.locator("#email").focus();
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Tab");
+        assert.equal(await page.getByText("Enter your email address.").count(), 0, "Tabbing through Log in should not show errors");
         await page.getByRole("button", { name: "Log in", exact: true }).click();
         await page.getByText("Enter your email address.").waitFor();
         await page.getByText("Enter your password.").waitFor();

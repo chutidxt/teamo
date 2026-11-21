@@ -57,7 +57,7 @@ export function ProjectCard({ project, origin = "explore" }: { project: ProjectC
   const status = displayStatus(project.status, project.isPastDeadline, project.allFilled);
   const inactive = status.value !== "OPEN";
   const hot = isHot(project);
-  const closes = !inactive && project.deadline ? closesLabel(project.deadline) : null;
+  const closes = origin === "home" && !inactive && project.deadline ? closesLabel(project.deadline) : null;
   const closesSoon = closes !== null && project.deadline !== null && daysUntil(project.deadline, bangkokToday()) <= CLOSES_SOON_DAYS;
   const matched = project.matchedSkills ?? [];
 
@@ -127,7 +127,7 @@ export function ProjectCard({ project, origin = "explore" }: { project: ProjectC
         )}
       </dl>
 
-      {!inactive && <TagGroup label="Open positions" items={project.positions} />}
+      {!inactive && <TagGroup label="Looking for" items={project.positions} />}
       {matched.length > 0 ? (
         <p className="rounded-lg bg-soft-peach px-3 py-2 text-xs text-navy">
           <span className="font-semibold">Matches {matched.length} of your skills:</span> {matched.join(", ")}

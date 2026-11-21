@@ -57,17 +57,17 @@ test('skill comparison follows the selected position without restricting applica
 
   assert.doesNotMatch(render(), /recommended skills/i);
   choose('frontend');
-  assert.match(render(), /You have 2 of 3 recommended skills/);
-  assert.match(render(), /Not in your profile yet.*JavaScript/);
+  assert.match(render(), /2\/3 in your profile/);
+  assert.match(render(), /JavaScript.*not in your profile/);
   assert.match(render(), /You can still apply/);
   assert.doesNotMatch(render(), /<button[^>]*disabled/);
-  assert.match(render(['html', 'css', 'js']), /You have 3 of 3 recommended skills/);
+  assert.match(render(['html', 'css', 'js']), /3\/3 in your profile/);
   assert.match(render(['html', 'css', 'js']), /You have all the recommended skills/);
-  assert.match(render([]), /You have 0 of 3 recommended skills/);
+  assert.match(render([]), /0\/3 in your profile/);
   assert.match(render(null), /Could not load your profile skills/);
-  assert.doesNotMatch(render(null), /You have|Not in your profile/);
+  assert.doesNotMatch(render(null), /0\/3|in your profile/);
   choose('design');
-  assert.match(render(), /You have 0 of 1 recommended skills/);
+  assert.match(render(), /0\/1 in your profile/);
   assert.doesNotMatch(render(), /HTML|JavaScript/);
   choose('other');
   assert.doesNotMatch(render(), /recommended skills|in your profile/i);

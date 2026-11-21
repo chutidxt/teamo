@@ -2,8 +2,8 @@
 
 import { startTransition, useActionState, useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Combobox } from "@/components/ui/combobox";
-import { cn } from "@/lib/cn";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { ContactInfoInput } from "@/components/ui/contact-info-input";
 import { describedById, Field, FormError, Input, Textarea } from "@/components/ui/field";
@@ -24,8 +24,7 @@ type RequiredKey = "first_name" | "last_name" | "department_id";
 
 const LETTERS_ONLY = "Letters only. Numbers and special characters are not allowed.";
 const BIO_MAX = 500;
-const SECTION = "flex flex-col gap-4 border-b border-border p-5 sm:p-6";
-const SECTION_TITLE = "text-base font-semibold";
+const SECTION_TITLE = "text-xl font-bold";
 const ORDER: RequiredKey[] = ["first_name", "last_name", "department_id"];
 
 type Props = AccountProfileProps & {
@@ -155,9 +154,8 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
 
       <FormError message={state.error} />
 
-      <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-pure-white">
-        <section aria-labelledby="photo-heading" className={SECTION}>
-          <h2 id="photo-heading" className={SECTION_TITLE}>Photo</h2>
+      <Card role="group" aria-labelledby="basic-heading" className="flex flex-col gap-4 p-4 sm:p-6">
+        <h2 id="basic-heading" className={SECTION_TITLE}>Photo and basic info</h2>
         {/* key: เมื่อบันทึกสำเร็จ URL รูปเปลี่ยน คอมโพเนนต์จะเริ่มใหม่และล้างรูปที่เลือกค้างไว้ */}
         <ImageUpload
           key={profile.profile_image_url ?? "none"}
@@ -168,10 +166,6 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
           hint="Saved when you save changes."
           onChange={setImageChanged}
         />
-        </section>
-
-        <section aria-labelledby="basic-heading" className={SECTION}>
-          <h2 id="basic-heading" className={SECTION_TITLE}>Basic info</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name" htmlFor="first_name" mark="required" error={shown("first_name")}>
             <Input
@@ -242,10 +236,10 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
             onChange={(e) => set("bio", e.target.value)}
           />
         </Field>
-        </section>
+      </Card>
 
-        <section aria-labelledby="skills-heading" className={SECTION}>
-          <h2 id="skills-heading" className={SECTION_TITLE}>Skills</h2>
+      <Card role="group" aria-labelledby="skills-heading" className="flex flex-col gap-4 p-4 sm:p-6">
+        <h2 id="skills-heading" className={SECTION_TITLE}>Skills</h2>
         <fieldset className="flex min-w-0 flex-col gap-1.5">
           <legend className="sr-only">Skills (required)</legend>
           <SkillsInput
@@ -263,10 +257,10 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
           ) : null}
           <p className="text-xs text-gray-text">Project owners see these when you apply.</p>
         </fieldset>
-        </section>
+      </Card>
 
-        <section aria-labelledby="contact-heading" className={cn(SECTION, "border-b-0")}>
-          <h2 id="contact-heading" className={SECTION_TITLE}>Contact</h2>
+      <Card role="group" aria-labelledby="contact-heading" className="flex flex-col gap-4 p-4 sm:p-6">
+        <h2 id="contact-heading" className={SECTION_TITLE}>Contact</h2>
         <Field
           label="Contact info"
           mark="optional"
@@ -283,8 +277,7 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
             aria-describedby={describedById("contact_info")}
           />
         </Field>
-        </section>
-      </div>
+      </Card>
 
       <div className="sticky bottom-3 z-10 flex flex-col gap-2 rounded-xl border border-border bg-pure-white p-3 shadow-picker sm:flex-row sm:justify-end">
         <Button type="button" variant="outline" disabled={pending} onClick={() => (dirty ? setConfirmDiscard(true) : onCancel())}>

@@ -28,9 +28,7 @@ export function ApplyForm({ projectId, positions, userSkillIds, backHref = `/pro
   });
   const selectedPosition = positions.find(({ id }) => id === positionId);
   const skills = selectedPosition?.skills;
-  const has = skills?.filter(({ id }) => userSkillIds?.includes(id)) ?? [];
-  const missing = skills?.filter(({ id }) => !userSkillIds?.includes(id)) ?? [];
-  const matchedCount = has.length;
+  const matchedCount = skills?.filter(({ id }) => userSkillIds?.includes(id)).length ?? 0;
 
   return (
     <form
@@ -64,32 +62,31 @@ export function ApplyForm({ projectId, positions, userSkillIds, backHref = `/pro
           <p className="text-sm text-gray-text">Could not load recommended skills. You can still apply.</p>
         ) : skills && skills.length > 0 ? (
           <section aria-labelledby="recommended-skills-heading" className="flex flex-col gap-3 rounded-xl border border-border bg-gray-bg/50 p-4 sm:p-5">
-            <h2 id="recommended-skills-heading" className="text-sm font-semibold">
-              {userSkillIds === null ? "Recommended skills" : `You have ${matchedCount} of ${skills.length} recommended skills`}
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="recommended-skills-heading" className="text-sm font-semibold">Recommended skills</h2>
+              {userSkillIds !== null && (
+                <span role="status" className="text-xs font-medium text-slate">{matchedCount}/{skills.length} in your profile</span>
+              )}
+            </div>
             <p className="text-xs text-gray-text">Skills the project owner recommends for {selectedPosition?.name}.</p>
-            {userSkillIds === null ? (
-              <SkillChips items={skills} tone="neutral" showAll={showAll} />
-            ) : (
-              <>
-                {has.length > 0 && (
-                  <div className="flex flex-col gap-1.5">
-                    <h3 className="text-xs font-semibold text-slate">In your profile</h3>
-                    <SkillChips items={has} tone="success" showAll={showAll} />
-                  </div>
-                )}
-                {missing.length > 0 && (
-                  <div className="flex flex-col gap-1.5">
-                    <h3 className="text-xs font-semibold text-slate">Not in your profile yet</h3>
-                    <SkillChips items={missing} tone="neutral" showAll={showAll} />
-                  </div>
-                )}
-              </>
-            )}
+            <ul className="flex flex-wrap gap-2">
+              {(showAll ? skills : skills.slice(0, CHIP_LIMIT)).map(({ id, name }) => {
+                const matched = userSkillIds?.includes(id);
+                return (
+                  <li key={id} className="min-w-0 max-w-full">
+                    <Badge tone={matched ? "success" : "neutral"} className="max-w-full whitespace-normal wrap-break-word">
+                      {matched && <CheckIcon className="size-3.5" />}
+                      {name}
+                      {userSkillIds !== null && <span className="sr-only"> ({matched ? "in your profile" : "not in your profile"})</span>}
+                    </Badge>
+                  </li>
+                );
+              })}
+            </ul>
             {skills.length > CHIP_LIMIT && !showAll && (
               <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => setShowAll(true)}>Show all {skills.length}</Button>
             )}
-            <p role="status" className="text-xs text-gray-text">
+            <p className="text-xs text-gray-text">
               {userSkillIds === null
                 ? "Could not load your profile skills. These skills are optional, and you can still apply."
                 : matchedCount === skills.length
@@ -112,18 +109,3 @@ export function ApplyForm({ projectId, positions, userSkillIds, backHref = `/pro
 
 const CHIP_LIMIT = 8;
 
-function SkillChips({ items, tone, showAll }: { items: { id: string; name: string }[]; tone: "success" | "neutral"; showAll: boolean }) {
-  const shown = showAll ? items : items.slice(0, CHIP_LIMIT);
-  return (
-    <ul className="flex flex-wrap gap-2">
-      {shown.map(({ id, name }) => (
-        <li key={id} className="min-w-0 max-w-full">
-          <Badge tone={tone} className="max-w-full whitespace-normal wrap-break-word">
-            {tone === "success" && <CheckIcon className="size-3.5" />}
-            {name}
-          </Badge>
-        </li>
-      ))}
-    </ul>
-  );
-}

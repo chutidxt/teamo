@@ -113,9 +113,9 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
           </section>
           {hasEvent && (
             <section aria-labelledby="project-event">
-              <h2 id="project-event" className="text-xl font-semibold">Event</h2>
-              <div className="mt-3 flex max-w-[68ch] flex-col gap-1.5 rounded-xl border border-border bg-pure-white p-5">
-                {project.event_name && <p className="wrap-break-word font-semibold">{project.event_name}</p>}
+              <h2 id="project-event" className="text-base font-semibold">Event</h2>
+              <div className="mt-2 flex max-w-[68ch] flex-col gap-1">
+                {project.event_name && <p className="wrap-break-word text-sm font-medium">{project.event_name}</p>}
                 {project.event_description && <p className="wrap-break-word whitespace-pre-wrap text-sm leading-6">{project.event_description}</p>}
                 {project.event_location && <p className="wrap-break-word text-sm text-gray-text">{project.event_location}</p>}
                 {project.event_url && (

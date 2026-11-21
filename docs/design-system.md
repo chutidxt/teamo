@@ -88,7 +88,7 @@ Every form follows one rule:
 
 - Forms use `noValidate`, so the browser never shows its own "Please fill out this field" bubble.
 - A required field uses `Field mark="required"` and an optional one `mark="optional"`.
-- An error shows under the field when the person leaves it or presses the submit button. The first invalid field gets focus.
+- An error shows under the field when the person leaves it or presses the submit button. The first invalid field gets focus. Log in is the exception: it checks only when the person presses Log in, so tabbing through an empty field shows nothing.
 - Once an error is showing, the field is checked again on every keystroke or choice, so fixing the value removes the message at once.
 - A server error shown in the `FormError` banner clears as soon as the person edits any field.
 - Messages say what to do: "Enter your email address.", "Choose the position you want to apply for.", "Passwords do not match."
@@ -111,7 +111,7 @@ On narrow screens, project rows keep the avatar beside the title and details, wi
 
 ## Project card
 
-Home and Explore use one `ProjectCard` (`src/components/projects/project-card.tsx`). The top row shows the closing date (orange when it is within 3 days) or the status, with the bold `TypeTag` on the right. Then the cover, title, two lines of description, members and applicants, the "Open positions" pills and a "View project" button. Home passes `origin="home"` and `matchedSkills`, which swaps the recommended skills for "Matches N of your skills". Cards use `rounded-xl`.
+Home and Explore use one `ProjectCard` (`src/components/projects/project-card.tsx`). The top row shows the status with the bold `TypeTag` on the right. Then the cover, title, two lines of description, members and applicants, the "Looking for" pills and a "View project" button. On Home (`origin="home"`) the status is the closing countdown ("Closes in 10 days", orange within 3 days) and `matchedSkills` replaces the recommended skills with "Matches N of your skills". On Explore it is the dot and "Open" or "Closed". Cards use `rounded-xl`.
 
 ## Explore components
 
@@ -149,6 +149,8 @@ Every submit button in the `(auth)` group and onboarding is `primary` (orange), 
 
 ## My Account
 
+The edit form is three separate cards with the same `Card` look and `text-xl font-bold` headings as the Create project sections, but without numbers because a profile is not a sequence: Photo and basic info, Skills, Contact. Cancel and Save changes sit in one sticky bar under the cards.
+
 `/account` is one page with two modes (`src/app/(main)/account/account-profile.tsx`); there is no `/account/edit` route. It opens read-only: the same fields in the same order as the edit form (photo, first and last name, student ID, department, bio, skills, contact info), each value in a `gray-bg` box the size of an input, inside a `<dl>`. `Edit profile` on the right of the heading is the page's one `primary` action; pressing it swaps the card for `EditProfileForm` and the button for `Save changes` (`primary`) with an `outline` Cancel before it. Saving returns to the read-only mode with a "Profile saved." status. Cancel asks with a `danger` `ConfirmModal` only when something changed. While there are unsaved edits the page also uses `useLeaveGuard` like sign up and the project form: link clicks, Back and F5 / Ctrl-Cmd+R ask with the same "Discard changes?" modal (Discard / Keep editing), and the toolbar reload button or closing the tab shows the browser's own prompt. The guard lives in `AccountProfile`, not the form, so one guard serves every edit session; the form reports its state through `onDirtyChange`, and nothing is asked once the edits are saved, discarded or typed back to the saved values. Focus moves to the form when editing starts and back to `Edit profile` when it ends.
 
 In the edit form, first name, last name, student ID (disabled, cannot be changed), department and skills carry the required mark. Names follow the sign-up rules (`nameError`, letters only), the department is the searchable `Combobox` from sign-up, and skills use `SkillsInput` with `keepOne`: a profile always keeps at least one skill. `updateProfile` (`account/actions.ts`) checks all of this again, saves the `users` row, then calls `set_my_skills` only when the skills changed; `npm run test:account` covers it. `Log out` is an `outline` button in its own card at the bottom of the page, under the signed-in email. The navigation bar's My Account link has a `soft-peach` background while this page is open.
@@ -158,7 +160,7 @@ The profile photo in the edit form is `ImageUpload` with `shape="circle"` and `c
 `ImageCropModal` (cover and profile photo) moves focus to the picture frame when it opens and returns it on close, keeps Tab inside the dialog, closes on Escape, and moves the picture with the arrow keys (Shift for bigger steps). It only pans; there is no zoom. Clicking the backdrop does nothing, so the page behind cannot be reached while it is open.
 ## Project page (`/projects/[id]`)
 
-The header has the cover (3:1 on wide screens), the type and status badges, the title and "by {owner}". Below it, from `lg` the page is two columns: About, Event (only when the owner filled it in) and Positions on the left, and on the right a summary card (Apply by, Event date, Open seats, Team size, then the role's buttons) above the team. The owner's Edit project and Manage project sit in one row below `lg` and stack (Edit above Manage) in the narrow card. On a phone the order is summary card, About, Event, Positions, team. The description is `text-base` and no wider than 68 characters. Preferred skills are explained once above the positions list. "All positions filled" is a green outline badge with the people icon.
+The header has the cover (3:1 on wide screens), the type and status badges, the title and "by {owner}". Below it, from `lg` the page is two columns: About, Event (only when the owner filled it in, plain text with no frame so it stays quieter than About) and Positions on the left, and on the right a summary card (Apply by, Event date, Open seats, Team size, then the role's buttons) above the team. The owner's Edit project and Manage project sit in one row below `lg` and stack (Edit above Manage) in the narrow card. On a phone the order is summary card, About, Event, Positions, team. The description is `text-base` and no wider than 68 characters. Preferred skills are explained once above the positions list. "All positions filled" is a green outline badge with the people icon.
 
 ## Manage Project (`/projects/[id]/manage`)
 
