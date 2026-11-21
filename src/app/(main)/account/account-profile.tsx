@@ -78,6 +78,7 @@ export function AccountProfile(props: AccountProfileProps) {
         <Button
           ref={editButton}
           type="button"
+          className="w-full sm:w-auto"
           onClick={() => {
             setEditing(true);
           }}

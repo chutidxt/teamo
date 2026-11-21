@@ -187,6 +187,23 @@ try {
       } finally { await context.close(); }
     });
 
+    await scenario(`My Account: Edit profile is full width on phones and fits its text from sm [${vp.name}]`, async () => {
+      const { context, page } = await open(owner, vp, "/account");
+      try {
+        const button = page.getByRole("button", { name: "Edit profile" });
+        const edit = await box(button);
+        const header = await box(page.locator("main header").first());
+        if (tablet) {
+          assert.ok(edit.width < header.width / 2, `Edit profile should fit its text (${Math.round(edit.width)}px of ${Math.round(header.width)}px)`);
+          await expectRightAligned(button, "header");
+        } else {
+          assert.ok(Math.abs(edit.width - header.width) < 2, `Edit profile should fill the header on phones (${Math.round(edit.width)}px of ${Math.round(header.width)}px)`);
+        }
+        assert.ok(edit.height >= 43.5, `Edit profile is at least 44px tall (${Math.round(edit.height)}px)`);
+        await noOverflow(page);
+      } finally { await context.close(); }
+    });
+
     await scenario(`Create project form: Cancel then Publish, one orange button [${vp.name}]`, async () => {
       const { context, page } = await open(owner, vp, "/projects/new");
       try {
