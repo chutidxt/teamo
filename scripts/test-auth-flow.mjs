@@ -224,7 +224,7 @@ try {
     changed.headers.get("location")?.includes("/login?password=updated"),
   );
   const oldLogin = await form(jar(), "/login", { email, password });
-  assert.ok((await oldLogin.text()).includes("email or password is incorrect"));
+  assert.ok((await oldLogin.text()).includes("Incorrect email or password"));
   const loggedIn = await form(jar(), "/login", { email, password: updated });
   assert.equal(new URL(loggedIn.headers.get("location"), app).pathname, "/");
   const noSession = await form(jar(), "/reset-password", {

@@ -13,7 +13,7 @@ import {
 export function EmailForm({ kind }: { kind: "signup" | "recovery" }) {
   const [email, setEmail] = useState("");
   const [state, action, pending] = useActionState<EmailState, FormData>(
-    (previous, data) => (kind === "signup" ? resendConfirmation : sendPasswordReset)(previous, data),
+    kind === "signup" ? resendConfirmation : sendPasswordReset,
     {},
   );
   const errors = useFieldErrors({ email }, {
