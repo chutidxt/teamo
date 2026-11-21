@@ -23,7 +23,7 @@ type Props = {
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 const ACCEPT = "image/jpeg,image/png,image/webp";
 const IMAGE_BUTTON =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-navy bg-pure-white px-3 text-sm font-semibold text-navy transition-colors group-hover:border-primary group-hover:bg-soft-peach group-hover:text-primary";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-navy bg-pure-white px-3 text-sm font-semibold text-navy transition-colors group-hover:border-primary group-hover:bg-soft-peach group-hover:text-primary";
 
 export function ImageUpload({ name, initialUrl, label, optional = false, maxSide = 512, shape = "circle", crop = false, hint = "Saved when you publish.", onChange }: Props) {
   const inputId = useId();
@@ -201,7 +201,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
               <span className="absolute inset-0 flex items-center justify-center bg-navy/60 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                 <span className={IMAGE_BUTTON}>
                   <PhotoIcon className="size-4" />
-                  {busy ? "Resizing..." : "Change image"}
+                  {busy ? "Resizing…" : "Change image"}
                 </span>
               </span>
             </>
@@ -209,7 +209,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
             <span className="flex size-full items-center justify-center">
               <span className={IMAGE_BUTTON}>
                 <PhotoIcon className="size-4" />
-                {busy ? "Resizing..." : "Choose image"}
+                {busy ? "Resizing…" : "Choose image"}
               </span>
             </span>
           )}
@@ -300,7 +300,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
               busy ? "cursor-wait opacity-60" : "cursor-pointer",
             )}
           >
-            {busy ? "Resizing..." : shown ? "Change image" : "Choose image"}
+            {busy ? "Resizing…" : shown ? "Change image" : "Choose image"}
           </label>
           <p className="text-xs text-gray-text">JPEG, PNG or WebP. Saved when you save the form.</p>
         </div>

@@ -1,7 +1,6 @@
 "use client";
-import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
 import {
   resendConfirmation,
@@ -44,16 +43,16 @@ export function EmailForm({ kind }: { kind: "signup" | "recovery" }) {
           onChange={(event) => setEmail(event.currentTarget.value)}
         />
       </Field>
-      <Button type="submit" variant="secondary" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {pending
           ? "Sending…"
           : kind === "signup"
             ? "Resend confirmation email"
             : "Send reset link"}
       </Button>
-      <Link href="/login" className="text-center text-sm underline">
+      <ButtonLink variant="ghost" href="/login" className="self-center">
         Back to log in
-      </Link>
+      </ButtonLink>
     </form>
   );
 }

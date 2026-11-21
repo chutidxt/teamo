@@ -1,5 +1,5 @@
 import { ButtonLink } from "@/components/ui/button";
-import { FolderSearchIcon } from "@/components/ui/icons";
+import { FolderSearchIcon, PlusIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/state";
 import { Pagination } from "@/components/ui/pagination";
 import { ProjectCard, type ProjectCardData } from "@/components/projects/project-card";
@@ -157,7 +157,6 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <p className="text-sm font-semibold uppercase tracking-wide text-primary">Explore</p>
         <h1 className="text-4xl font-bold">Explore Projects</h1>
         <p className="mt-2 text-gray-text">Find projects and teammates to build something together.</p>
       </header>
@@ -213,7 +212,8 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
             action={
               noProjectsAtAll ? (
                 <ButtonLink href="/projects/new?from=explore" variant="primary">
-                  Create a project
+                  <PlusIcon className="size-5" />
+                  Create project
                 </ButtonLink>
               ) : (
                 <ButtonLink href="/explore" variant="primary">

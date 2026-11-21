@@ -372,7 +372,7 @@ export function ProjectForm({
       </Section>
 
       <FormError message={state.error} />
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
         <Button type="button" variant="outline" onClick={requestLeave}>
           Cancel
         </Button>

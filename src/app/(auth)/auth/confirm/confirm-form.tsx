@@ -5,7 +5,7 @@ import { confirmEmail } from "./actions";
 function Submit() {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" variant="secondary" disabled={pending}>
+    <Button type="submit" disabled={pending}>
       {pending ? "Confirming…" : "Continue"}
     </Button>
   );

@@ -26,7 +26,7 @@ This is an RPC and server-rendered page check. Browser interactions and Server A
 
 When changing this flow, also check cancellation and rejection in the browser, and inspect the pages at 375, 768 and 1280 px.
 
-For cancellation focus regression testing: filter My Applications to Pending, open View Details, and confirm cancellation. The row should leave Pending, the Cancelled count should increase, and keyboard focus should return to the Pending filter. Under All, focus should return to the cancelled row's View Details button. The cancelled application must remain in history.
+For cancellation focus regression testing: filter My Applications to Pending, open Show details, and confirm cancellation. The row should leave Pending, the Cancelled count should increase, and keyboard focus should return to the Pending filter. Under All, focus should return to the cancelled row's View Details button. The cancelled application must remain in history.
 
 ## Manage Project browser test
 
@@ -51,3 +51,15 @@ npm run build && npm run test:recruiting-rules
 Needs: the same as the Manage Project test, with a free port 3017.
 
 It checks that Explore lists only the open project by default; that with "Show closed projects" ticked the open project comes first and the other two carry a Closed badge; that a project with no Apply by date stays listed and accepts applications; and that the database refuses an application after the Apply by date with `DEADLINE_PASSED`. It prints one PASS or FAIL line per scenario and exits with a non-zero code if any failed. The event date rules (an event needs an Apply by date on or before it) are covered by `npm run test:project-lifecycle` for the database trigger and `npm run test:project-rules` for form validation.
+
+## Button layout browser test
+
+`scripts/test-button-layout.mjs` checks the button rule in `docs/design-system.md` in a real Chrome at 375, 768 and 1280 px with two synthetic accounts and two synthetic projects (removed afterwards).
+
+```bash
+npm run build && npm run test:button-layout
+```
+
+Needs: the same as the Manage Project test, with a free port 3018.
+
+For My Projects, the project page (owner and applicant), the Apply form, the Create project form, Manage (End project, Reject and Accept, the confirm modal), My Applications (expanded) and the auth pages it checks that the secondary action comes first and the stronger one last (a row on wider screens, stacked on phones), that rows are right-aligned from 768 px, that the form has one orange button, that the auth submit buttons are orange, that every button is at least 44 px tall, and that no page scrolls sideways. It prints one PASS or FAIL line per scenario and exits with a non-zero code if any failed.

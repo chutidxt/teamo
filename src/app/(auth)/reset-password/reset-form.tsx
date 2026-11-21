@@ -1,7 +1,6 @@
 "use client";
-import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, FormError, Input } from "@/components/ui/field";
 import { PASSWORD_MIN, PASSWORD_MAX } from "@/lib/password";
 import { resetPassword, type ResetState } from "./actions";
@@ -50,12 +49,12 @@ export function ResetForm() {
           onChange={(event) => setConfirm(event.currentTarget.value)}
         />
       </Field>
-      <Button type="submit" variant="secondary" disabled={pending}>
+      <Button type="submit" disabled={pending}>
         {pending ? "Updating…" : "Update password"}
       </Button>
-      <Link href="/forgot-password" className="text-center text-sm underline">
+      <ButtonLink variant="ghost" href="/forgot-password" className="self-center">
         Request a new reset link
-      </Link>
+      </ButtonLink>
     </form>
   );
 }

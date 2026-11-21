@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { describedById, Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -35,8 +35,8 @@ export function SignUpForm() {
         <p className="text-sm text-gray-text">
           If this address can be registered, a confirmation link will be sent to <strong>{state.sentTo}</strong>. Check your inbox and junk folder.
         </p>
-        <Link href="/verify-email" className="text-sm underline">Resend confirmation email</Link>
-        <Link href="/login" className="text-sm underline">Back to log in</Link>
+        <ButtonLink variant="ghost" href="/verify-email" className="-ml-4 self-start">Resend confirmation email</ButtonLink>
+        <ButtonLink variant="ghost" href="/login" className="-ml-4 self-start">Back to log in</ButtonLink>
       </Card>
     );
   }
@@ -89,7 +89,7 @@ export function SignUpForm() {
           aria-describedby={describedById("password")}
         />
       </Field>
-      <Field label="Confirm Password" htmlFor="confirm" required error={showConfirmError || undefined}>
+      <Field label="Confirm password" htmlFor="confirm" required error={showConfirmError || undefined}>
         <PasswordInput
           id="confirm"
           name="confirm"
@@ -104,12 +104,12 @@ export function SignUpForm() {
           aria-describedby={describedById("confirm")}
         />
       </Field>
-      <Button type="submit" variant="secondary" disabled={pending}>
-        {pending ? "Signing up..." : "Continue"}
+      <Button type="submit" disabled={pending}>
+        {pending ? "Signing up…" : "Sign up"}
       </Button>
       <p className="text-center text-sm text-gray-text">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-navy underline">
+        <Link href="/login" className="font-semibold text-navy underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
           Log in
         </Link>
       </p>

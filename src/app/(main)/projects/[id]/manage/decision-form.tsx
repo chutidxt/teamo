@@ -12,7 +12,7 @@ export type Decision = "ACCEPTED" | "REJECTED";
 export function DecisionButtons({ hasSeat, onChoose, fill = false }: { hasSeat: boolean; onChoose: (decision: Decision) => void; fill?: boolean }) {
   const layout = hasSeat ? "grid-cols-2" : "grid-cols-1";
   return (
-    <div className={fill ? `grid ${layout} gap-2` : `grid ${layout} gap-2 sm:flex`}>
+    <div className={fill ? `grid ${layout} gap-2` : `grid ${layout} gap-2 sm:flex sm:justify-end`}>
       <Button type="button" variant="neutralOutline" onClick={() => onChoose("REJECTED")}>Reject</Button>
       {hasSeat && <Button type="button" onClick={() => onChoose("ACCEPTED")}>Accept</Button>}
     </div>
@@ -63,9 +63,9 @@ export function ConfirmDecision({ projectId, applicationId, decision, name, onBa
       )}
       <FormError message={error ?? undefined} />
       <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-        <Button type="button" variant="ghost" disabled={pending} onClick={onBack} autoFocus={accepting}>Go back</Button>
+        <Button type="button" variant="outline" disabled={pending} onClick={onBack} autoFocus={accepting}>Go back</Button>
         <Button ref={confirmButton} type="submit" variant={accepting ? "primary" : "danger"} disabled={pending}>
-          {pending ? "Saving..." : accepting ? "Confirm accept" : "Reject applicant"}
+          {pending ? "Saving…" : accepting ? "Confirm accept" : "Reject applicant"}
         </Button>
       </div>
     </form>

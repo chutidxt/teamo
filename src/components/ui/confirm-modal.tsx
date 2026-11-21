@@ -88,11 +88,11 @@ export function ConfirmModal({
           </p>
         </div>
         <div className="flex w-full flex-col gap-2">
-          <Button type="button" variant={tone === "danger" ? "danger" : confirmVariant ?? "primary"} onClick={onConfirm} disabled={busy}>
-            {confirmLabel}
-          </Button>
           <Button ref={cancelRef} type="button" variant="outline" onClick={onCancel} disabled={busy}>
             {cancelLabel}
+          </Button>
+          <Button type="button" variant={tone === "danger" ? "danger" : confirmVariant ?? "primary"} onClick={onConfirm} disabled={busy}>
+            {confirmLabel}
           </Button>
         </div>
       </div>

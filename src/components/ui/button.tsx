@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "slate" | "outline" | "ghost" | "danger" | "dangerOutline" | "neutralOutline";
+type Variant = "primary" | "secondary" | "slate" | "outline" | "muted" | "ghost" | "danger" | "dangerOutline" | "neutralOutline";
 type Size = "md" | "sm" | "icon";
 
 const base =
@@ -13,6 +13,7 @@ const variants: Record<Variant, string> = {
   secondary: "bg-navy text-pure-white hover:bg-navy/85 focus-visible:outline-primary",
   slate: "bg-slate text-pure-white hover:bg-slate/85 focus-visible:outline-primary",
   outline: "border border-navy bg-pure-white text-navy hover:bg-gray-bg focus-visible:outline-primary",
+  muted: "border border-border bg-pure-white text-gray-text hover:bg-gray-bg focus-visible:outline-primary",
   ghost: "text-navy hover:bg-gray-bg focus-visible:outline-primary",
   danger: "bg-danger text-pure-white hover:bg-danger/85 focus-visible:outline-navy",
   dangerOutline: "border border-danger bg-pure-white text-danger hover:bg-danger/10 focus-visible:outline-primary",

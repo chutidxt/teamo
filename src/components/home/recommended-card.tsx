@@ -1,8 +1,9 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/button";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { TypeTag } from "@/components/projects/project-card";
-import { ClockIcon, UsersIcon } from "@/components/ui/icons";
+import { ClockIcon, EyeIcon, UsersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
+import { projectHref } from "@/lib/project-origin";
 
 export type RecommendedCardData = {
   id: string;
@@ -87,13 +88,15 @@ export function RecommendedCard({ project }: { project: RecommendedCardData }) {
         </p>
       )}
 
-      <Link
-        href={`/projects/${project.id}`}
+      <ButtonLink
+        variant="outline"
+        href={projectHref(project.id, "home")}
         aria-label={`View project: ${project.title}`}
-        className="mt-auto inline-flex min-h-11 items-center justify-center rounded-lg border border-navy bg-pure-white px-4 text-sm font-semibold text-navy transition-colors hover:border-primary hover:bg-soft-peach hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        className="mt-auto"
       >
+        <EyeIcon className="size-4" />
         View project
-      </Link>
+      </ButtonLink>
     </article>
   );
 }

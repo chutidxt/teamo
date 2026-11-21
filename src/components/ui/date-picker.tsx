@@ -139,7 +139,7 @@ export function DatePicker({
   const firstWeekday = (new Date(Date.UTC(view.y, view.m, 1)).getUTCDay() + 6) % 7;
   const daysInMonth = new Date(Date.UTC(view.y, view.m + 1, 0)).getUTCDate();
   const years = Array.from({ length: Math.min(maxYear - minYear + 1, YEARS_SHOWN) }, (_, i) => minYear + i);
-  const nav = "flex size-11 items-center justify-center rounded-lg text-navy hover:bg-gray-bg disabled:text-gray-text/40 disabled:hover:bg-transparent";
+  const nav = "flex size-11 items-center justify-center rounded-lg text-navy hover:bg-gray-bg focus-visible:outline-2 focus-visible:outline-primary disabled:text-gray-text/40 disabled:hover:bg-transparent";
   const crumb = "inline-flex min-h-11 items-center gap-1 rounded-lg px-2.5 text-sm font-semibold text-navy transition-colors hover:bg-soft-peach focus-visible:outline-2 focus-visible:outline-primary aria-expanded:bg-soft-peach";
   const cell = "min-h-11 rounded-lg border text-sm transition-colors focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:border-transparent disabled:bg-gray-bg disabled:text-gray-text/40";
 
@@ -278,7 +278,7 @@ export function DatePicker({
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
               <span className="text-xs text-gray-text">Quick pick:</span>
               {QUICK_PICKS.filter((pick) => !max || addDays(today, pick.days) <= max).map((pick) => (
-                <button key={pick.days} type="button" onClick={() => choose(addDays(today, pick.days))} className="relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] min-h-9 rounded-full bg-gray-bg px-3 text-xs font-semibold text-navy hover:bg-soft-peach">
+                <button key={pick.days} type="button" onClick={() => choose(addDays(today, pick.days))} className="relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] min-h-9 rounded-full bg-gray-bg px-3 text-xs font-semibold text-navy hover:bg-soft-peach focus-visible:outline-2 focus-visible:outline-primary">
                   {pick.label}
                 </button>
               ))}

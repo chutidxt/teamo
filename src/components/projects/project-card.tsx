@@ -1,5 +1,5 @@
-import Link from "next/link";
-import { CodeIcon, DocumentIcon, FlameIcon, LightbulbIcon, TrophyIcon, UsersIcon } from "@/components/ui/icons";
+import { ButtonLink } from "@/components/ui/button";
+import { CodeIcon, DocumentIcon, EyeIcon, FlameIcon, LightbulbIcon, TrophyIcon, UsersIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { ProjectCover } from "./project-cover";
 import { projectHref } from "@/lib/project-origin";
@@ -124,16 +124,15 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
         <TagGroup label="Recommended Skills" items={project.skills} tone="bg-gray-bg text-slate" />
       )}
 
-      <Link
+      <ButtonLink
+        variant={inactive ? "muted" : "outline"}
         href={projectHref(project.id, "explore")}
         aria-label={`View project: ${project.title}`}
-        className={cn(
-          "mt-auto inline-flex min-h-11 items-center justify-center rounded-lg border bg-pure-white px-4 text-sm font-semibold transition-colors hover:border-primary hover:bg-soft-peach hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-          inactive ? "border-border text-gray-text" : "border-navy text-navy",
-        )}
+        className="mt-auto"
       >
+        <EyeIcon className="size-4" />
         View project
-      </Link>
+      </ButtonLink>
     </article>
   );
 }

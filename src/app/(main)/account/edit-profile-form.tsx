@@ -149,13 +149,13 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
       className="flex flex-col gap-6 outline-none"
     >
       <PageHeader headingId={ACCOUNT_HEADING_ID} title="My Account" description="Editing. Nothing changes until you save.">
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="ghost" disabled={pending} onClick={() => (dirty ? setConfirmDiscard(true) : onCancel())}>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <Button type="button" variant="outline" disabled={pending} onClick={() => (dirty ? setConfirmDiscard(true) : onCancel())}>
             Cancel
           </Button>
           <Button type="submit" disabled={pending}>
             <CheckIcon className="size-4" />
-            {pending ? "Saving..." : "Save changes"}
+            {pending ? "Saving…" : "Save changes"}
           </Button>
         </div>
       </PageHeader>

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { ProjectStatusBadge } from "@/components/projects/status-badge";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { EyeIcon, PlusIcon } from "@/components/ui/icons";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { EmptyState } from "@/components/ui/state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
@@ -30,7 +31,7 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
     <section aria-labelledby="my-projects-heading" className="flex flex-col gap-6">
       <PageHeader headingId="my-projects-heading" title="My Projects" description="Your work, your teams, all in one place.">
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:items-end">
-          <ButtonLink href="/projects/new?from=my-projects">Create project</ButtonLink>
+          <ButtonLink href="/projects/new?from=my-projects"><PlusIcon className="size-5" />Create project</ButtonLink>
           <p className="text-sm text-gray-text">{projects.length} {projects.length === 1 ? "project" : "projects"}</p>
         </div>
       </PageHeader>
@@ -57,8 +58,8 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
                   <div className="mt-3"><ProjectStatusBadge kind={project.kind} label={project.status} /></div>
                 </div>
                 <div className="col-span-2 grid w-full gap-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap sm:justify-end lg:w-88 lg:shrink-0">
-                  {project.owned && <ButtonLink variant="secondary" className="min-h-12" href={`/projects/${project.id}/manage`}>Manage project<span aria-hidden="true">→</span><span className="sr-only"> for {project.title}</span></ButtonLink>}
-                  <ButtonLink variant="outline" className="min-h-12" href={projectHref(project.id, "my-projects")}>View Details<span className="sr-only"> for {project.title}</span></ButtonLink>
+                  <ButtonLink variant="outline" className="min-h-12" href={projectHref(project.id, "my-projects")}><EyeIcon className="size-4" />View project<span className="sr-only"> for {project.title}</span></ButtonLink>
+                  {project.owned && <ButtonLink variant="secondary" className="min-h-12" href={`/projects/${project.id}/manage`}>Manage project<span className="sr-only"> for {project.title}</span></ButtonLink>}
                 </div>
               </li>
             );

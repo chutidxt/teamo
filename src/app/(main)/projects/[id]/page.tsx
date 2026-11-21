@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PencilIcon } from "@/components/ui/icons";
 import { EmptyState, LoadingState } from "@/components/ui/state";
 import { applicationDateFormat } from "@/lib/application-display";
 import { requireUser } from "@/lib/auth";
@@ -64,20 +65,20 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
           {!isOwner && active?.application_status === "PENDING" && <p className="mt-3 text-sm text-gray-text">Your application is awaiting a decision.</p>}
           <p className="mt-4 text-sm text-gray-text">Application deadline: {project.deadline ? <time dateTime={project.deadline}>{applicationDateFormat.format(new Date(`${project.deadline}T00:00:00+07:00`))} · 11:59 PM (Bangkok time)</time> : "No deadline set"}</p>
         </div>
-        <div className="flex w-full flex-col items-start gap-2 sm:w-auto sm:max-w-64">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
           {isOwner ? <>
-            {back.origin !== "manage" && <>
-              <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project <span aria-hidden="true">↗</span></ButtonLink>
-              <p className="text-xs leading-5 text-gray-text">Review applicants and build your team.</p>
-            </>}
-            {kind !== "completed" && kind !== "cancelled" && <ButtonLink variant={back.origin === "manage" ? "secondary" : "outline"} href={`/projects/${id}/edit?from=${back.origin}`}>Edit project</ButtonLink>}
+            <div className="flex gap-2 [&>a]:flex-1 sm:[&>a]:flex-none">
+              {kind !== "completed" && kind !== "cancelled" && <ButtonLink variant={back.origin === "manage" ? "secondary" : "outline"} href={`/projects/${id}/edit?from=${back.origin}`}><PencilIcon className="size-4" />Edit project</ButtonLink>}
+              {back.origin !== "manage" && <ButtonLink variant="secondary" href={`/projects/${id}/manage`}>Manage project</ButtonLink>}
+            </div>
+            {back.origin !== "manage" && <p className="text-xs leading-5 text-gray-text sm:max-w-64 sm:text-right">Review applicants and build your team.</p>}
           </> : active?.application_status === "ACCEPTED" ? (
             back.origin !== "my-projects" && <ButtonLink variant="outline" href="/my-projects">View My Projects</ButtonLink>
           ) : active?.application_status === "PENDING" ? (
             back.origin !== "applications" && <ButtonLink variant="outline" href="/applications">View applications</ButtonLink>
           ) : canApply ? <>
-            <ButtonLink variant="secondary" href={`/projects/${id}/apply?from=${back.origin}`}>Apply for a position <span aria-hidden="true">↗</span></ButtonLink>
-            <p className="text-xs leading-5 text-gray-text">One active application per project.</p>
+            <ButtonLink href={`/projects/${id}/apply?from=${back.origin}`}>Apply for a position</ButtonLink>
+            <p className="text-xs leading-5 text-gray-text sm:text-right">One active application per project.</p>
           </> : null}
         </div>
       </header>
@@ -124,7 +125,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
           </section>
         </div>
         <aside className="min-w-0 border-t border-border pt-6 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-7" aria-label="Project team">
-          <Suspense fallback={<LoadingState label="Loading team members..." />}>
+          <Suspense fallback={<LoadingState label="Loading team members…" />}>
             <ProjectMembers projectId={id} maxMembers={project.max_members} />
           </Suspense>
         </aside>
