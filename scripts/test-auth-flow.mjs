@@ -172,7 +172,11 @@ try {
     password,
     confirm: password,
   });
-  assert.ok((await registered.text()).includes("Check your email"));
+  const sent = await registered.text();
+  assert.ok(sent.includes("Check your email"));
+  const linkClass = (label) => sent.match(new RegExp(`<a[^>]*class="([^"]*)"[^>]*>${label}</a>`))?.[1] ?? "";
+  assert.match(linkClass("Resend confirmation email"), /border-navy/, "Resend is an outline button on the signup result");
+  assert.match(linkClass("Back to log in"), /bg-primary/, "Back to log in is the orange primary button on the signup result");
   const listed = await admin.auth.admin.listUsers({ perPage: 1000 });
   const user = listed.data.users.find((u) => u.email === email);
   assert.ok(user && !user.email_confirmed_at);
