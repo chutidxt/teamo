@@ -160,6 +160,35 @@ try {
       } finally { await context.close(); }
     });
 
+    await scenario(`Edit profile: removing a saved photo asks first and Keep leaves it [${vp.name}]`, async () => {
+      const photo = `${app}/saved-photo-for-test.png`;
+      data(await owner.client.from("users").update({ profile_image_url: photo }).eq("user_id", owner.id).select("user_id"), "Give the synthetic profile a saved photo");
+      const { context, page } = await open(vp, "/account", owner);
+      const pageErrors = [];
+      page.on("pageerror", (error) => pageErrors.push(error.message));
+      try {
+        await page.getByRole("button", { name: "Edit profile" }).click();
+        await page.locator("#first_name").waitFor();
+        const hidden = page.locator("input[name=profile_image_remove]");
+        assert.equal(await page.locator("form").locator(`img[src="${photo}"]`).count(), 1, "The saved photo is shown");
+        await page.getByRole("button", { name: "Remove image" }).click();
+        const dialog = page.getByRole("alertdialog");
+        await dialog.waitFor();
+        assert.match(await dialog.innerText(), /Remove your photo\?/);
+        await dialog.getByRole("button", { name: "Keep photo" }).click();
+        await dialog.waitFor({ state: "detached" });
+        assert.equal(await page.locator("form").locator(`img[src="${photo}"]`).count(), 1, "Keeping leaves the photo");
+        assert.equal(await hidden.inputValue(), "0", "Nothing is marked for removal");
+        await page.getByRole("button", { name: "Remove image" }).click();
+        await dialog.getByRole("button", { name: "Remove photo" }).click();
+        await dialog.waitFor({ state: "detached" });
+        assert.equal(await page.locator("form").locator(`img[src="${photo}"]`).count(), 0, "Removing hides the photo");
+        assert.equal(await hidden.inputValue(), "1", "The photo is marked for removal on save");
+        assert.equal(await page.getByRole("button", { name: "Save changes" }).isEnabled(), true);
+        assert.deepEqual(pageErrors, [], "No page errors");
+      } finally { await context.close(); }
+    });
+
     for (const field of ["event_name", "event_description"]) {
       await scenario(`Create project: switching to Personal Project after typing in ${field} asks first and the page stays usable [${vp.name}]`, async () => {
         const { context, page } = await open(vp, "/projects/new", owner);
