@@ -96,9 +96,9 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
             {!isOwner && active?.application_status === "ACCEPTED" && <> · You&apos;re on this team.</>}
             {!isOwner && active?.application_status === "PENDING" && <> · Your application is awaiting a decision.</>}
           </p>
-          <dl className={cn("text-sm", stacked ? "mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-10" : "mt-4 flex flex-wrap gap-x-6 gap-y-1")}>
+          <dl className={cn("text-sm", stacked ? "mt-5 grid grid-cols-2 gap-x-6 gap-y-4 sm:flex sm:flex-wrap sm:gap-x-10" : "mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 lg:flex lg:flex-wrap lg:gap-x-6")}>
             {facts.map(({ label, value, wide }) => (
-              <div key={label} className={cn("flex min-w-0", stacked ? "flex-col gap-0.5" : "gap-1.5", wide && "col-span-2 sm:basis-full")}>
+              <div key={label} className={cn(stacked ? "flex min-w-0 flex-col gap-0.5" : "contents lg:flex lg:gap-1.5", wide && "col-span-2 sm:basis-full")}>
                 <dt className={stacked ? "text-xs text-gray-text" : "text-gray-text"}>{label}</dt>
                 <dd className="wrap-break-word font-medium">{value}</dd>
               </div>
