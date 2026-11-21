@@ -165,6 +165,14 @@ try {
           const section = page.locator("section[aria-labelledby=project-event]");
           if (item.event.url) assert.equal(await section.getByRole("link", { name: new RegExp(`^${noun} page`) }).count(), 1, "Link pill uses the type word");
           if (item.event.name) assert.match(await section.innerText(), new RegExp(item.event.name.slice(0, 20)));
+          const expectedLabels = [...(item.event.location ? ["Location"] : []), ...(item.event.prize ? ["Prize"] : [])];
+          assert.deepEqual(await section.locator("dt").allInnerTexts(), expectedLabels, "Location and prize carry a label");
+          if (item.event.location) assert.equal((await section.locator("dd").first().innerText()).trim(), item.event.location, "Location value");
+          if (item.event.prize) assert.equal((await section.locator("dd").last().innerText()).trim(), item.event.prize, "Prize value");
+          if (!item.compact && expectedLabels.length === 2) {
+            const lefts = await section.locator("dd").evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+            assert.equal(new Set(lefts).size, 1, "Values line up in one column");
+          }
           if (item.compact) {
             assert.equal(await section.getByText("Organized by").count(), 0);
             const a = await page.locator("#project-event").boundingBox();

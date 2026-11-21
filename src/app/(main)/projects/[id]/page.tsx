@@ -64,13 +64,10 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
       {noun} page<ExternalLinkIcon className="size-4" /><span className="sr-only"> (opens in a new tab)</span>
     </a>
   ) : null;
-  const eventMeta = (
-    <>
-      {project.event_location && <span className="wrap-break-word text-sm text-gray-text">{project.event_location}</span>}
-      {project.prize && <span className="wrap-break-word text-sm text-gray-text">{project.prize}</span>}
-      {eventLink}
-    </>
-  );
+  const eventDetails = [
+    ...(project.event_location ? [{ label: "Location", value: project.event_location }] : []),
+    ...(project.prize ? [{ label: "Prize", value: project.prize }] : []),
+  ];
   const eventRow = "flex flex-wrap items-center gap-x-4 gap-y-2";
   const compactEvent = !project.event_description && !project.event_name && !project.organizer;
 
@@ -134,7 +131,16 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
               {compactEvent ? (
                 <div className={cn(eventRow, "justify-between")}>
                   <h2 id="project-event" className="text-xl font-semibold">{noun} details</h2>
-                  <div className={eventRow}>{eventMeta}</div>
+                  <div className={eventRow}>
+                    {eventDetails.length > 0 && (
+                      <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                        {eventDetails.map(({ label, value }) => (
+                          <div key={label} className="flex gap-1.5"><dt className="text-gray-text">{label}</dt><dd className="wrap-break-word font-medium">{value}</dd></div>
+                        ))}
+                      </dl>
+                    )}
+                    {eventLink}
+                  </div>
                 </div>
               ) : (
                 <>
@@ -142,7 +148,14 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
                   {project.event_name && <p className="mt-3 wrap-break-word font-semibold">{project.event_name}</p>}
                   {project.organizer && <p className="mt-0.5 wrap-break-word text-sm text-gray-text">Organized by {project.organizer}</p>}
                   {project.event_description && <p className="mt-2 max-w-[68ch] wrap-break-word whitespace-pre-wrap text-sm leading-6 text-slate">{project.event_description}</p>}
-                  <div className={cn(eventRow, "mt-2")}>{eventMeta}</div>
+                  {eventDetails.length > 0 && (
+                    <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                      {eventDetails.map(({ label, value }) => (
+                        <div key={label} className="contents"><dt className="text-gray-text">{label}</dt><dd className="min-w-0 wrap-break-word font-medium">{value}</dd></div>
+                      ))}
+                    </dl>
+                  )}
+                  {eventLink && <div className="mt-3">{eventLink}</div>}
                 </>
               )}
             </section>
