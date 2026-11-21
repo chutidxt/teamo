@@ -51,12 +51,12 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
 
   const showEvent = hasEventDetails(project);
   const noun = eventNoun(project.type_name);
-  const facts: [string, ReactNode][] = [
-    ["Apply by", project.deadline ? <time dateTime={project.deadline}>{dateFormat(project.deadline)}</time> : "No deadline"],
-    ...(!showEvent && project.event_name ? [[`${noun} name`, <span key="event-name" className="wrap-break-word">{project.event_name}</span>] as [string, ReactNode]] : []),
-    ...(project.event_date ? [[`${noun} date`, <time key="event" dateTime={project.event_date}>{dateFormat(project.event_date)}</time>] as [string, ReactNode]] : []),
-    ["Open seats", isAccepting ? String(openSeats) : "Closed"],
-    ["Team size", project.max_members ? `${project.max_members} people` : "Not set"],
+  const facts: { label: string; value: ReactNode; wide?: boolean }[] = [
+    ...(!showEvent && project.event_name ? [{ label: `${noun} name`, value: project.event_name, wide: true }] : []),
+    { label: "Apply by", value: project.deadline ? <time dateTime={project.deadline}>{dateFormat(project.deadline)}</time> : "No deadline" },
+    ...(project.event_date ? [{ label: `${noun} date`, value: <time dateTime={project.event_date}>{dateFormat(project.event_date)}</time> }] : []),
+    { label: "Open seats", value: isAccepting ? String(openSeats) : "Closed" },
+    { label: "Team size", value: project.max_members ? `${project.max_members} people` : "Not set" },
   ];
   const eventLink = project.event_url ? (
     <a href={project.event_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-pure-white px-4 text-sm font-semibold text-primary transition-colors hover:border-primary hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
@@ -95,11 +95,11 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
             {!isOwner && active?.application_status === "ACCEPTED" && <> · You&apos;re on this team.</>}
             {!isOwner && active?.application_status === "PENDING" && <> · Your application is awaiting a decision.</>}
           </p>
-          <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            {facts.map(([label, value]) => (
-              <div key={label} className="flex gap-1.5">
-                <dt className="text-gray-text">{label}</dt>
-                <dd className="font-medium">{value}</dd>
+          <dl className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 text-sm sm:flex sm:flex-wrap sm:gap-x-10">
+            {facts.map(({ label, value, wide }) => (
+              <div key={label} className={cn("flex min-w-0 flex-col gap-0.5", wide && "col-span-2 sm:basis-full")}>
+                <dt className="text-xs text-gray-text">{label}</dt>
+                <dd className="wrap-break-word font-medium">{value}</dd>
               </div>
             ))}
           </dl>
