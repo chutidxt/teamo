@@ -30,7 +30,7 @@ export type ProjectInitial = {
   event: EventInitial;
 };
 
-const BLANK_EVENT: EventInitial = { url: "", name: "", organizer: "", prize: "", location: "" };
+const BLANK_EVENT: EventInitial = { url: "", name: "", organizer: "", prize: "", location: "", description: "" };
 const BLANK: ProjectInitial = {
   title: "",
   description: "",
@@ -50,7 +50,7 @@ function snapshot(form: HTMLFormElement | null) {
 }
 
 const CHECK_ON_LEAVE = ["title", "project_type_id", "description", "max_members", "owner_position_id"];
-const EVENT_FIELDS = ["event_url", "event_name", "organizer", "event_date", "prize", "event_location"];
+const EVENT_FIELDS = ["event_url", "event_name", "organizer", "event_date", "prize", "event_location", "event_description"];
 const CAPACITY_PREFIX = "Needs at least";
 
 function Section({ step, title, children }: { step: number; title: string; children: ReactNode }) {
@@ -199,6 +199,7 @@ export function ProjectForm({
       eventDate: String(data.get("event_date") ?? ""),
       prize: String(data.get("prize") ?? ""),
       eventLocation: String(data.get("event_location") ?? ""),
+      eventDescription: String(data.get("event_description") ?? ""),
       maxMembers: raw === "" ? NaN : Number(raw),
       deadline: String(data.get("deadline") ?? ""),
       ownerPositionId: String(data.get("owner_position_id") ?? ""),

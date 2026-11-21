@@ -32,7 +32,7 @@ for (const [status, label] of [["CLOSED", "Recruitment closed"], ["COMPLETED", "
 console.log("PASS: recruitment status preserves deadlines, full/closed positions and project states");
 
 const base = {
-  title: "T", typeId: "type", description: "d", eventUrl: "", eventName: "", organizer: "", eventDate: "", prize: "", eventLocation: "",
+  title: "T", typeId: "type", description: "d", eventUrl: "", eventName: "", organizer: "", eventDate: "", prize: "", eventLocation: "", eventDescription: "",
   maxMembers: 2, deadline: "", ownerPositionId: "owner", plannedSeats: 2, today: "2026-11-15",
 };
 assert.equal(validateProject({ ...base, deadline: "2026-11-10", savedDeadline: "2026-11-10" }).deadline, undefined);
@@ -42,6 +42,10 @@ console.log("PASS: a saved past Apply by date may stay, a newly picked one may n
 assert.equal(validateProject({ ...base, eventDate: "2026-11-10", savedEventDate: "2026-11-10", deadline: "2026-11-10", savedDeadline: "2026-11-10" }).event_date, undefined);
 assert.equal(validateProject({ ...base, eventDate: "2026-11-10" }).event_date, "Pick a date that isn't in the past.");
 console.log("PASS: a saved past event date may stay, a newly picked one may not");
+
+assert.equal(validateProject({ ...base, eventDescription: "x".repeat(500) }).event_description, undefined);
+assert.equal(validateProject({ ...base, eventDescription: "x".repeat(501) }).event_description, "Keep this under 500 characters.");
+console.log("PASS: the event description is optional and limited to 500 characters");
 
 const APPLY_BY_NEEDED = "Set an Apply by date. It can be the event date.";
 assert.equal(validateProject({ ...base, eventDate: "2026-11-30" }).deadline, APPLY_BY_NEEDED);

@@ -63,18 +63,24 @@ imports["@/lib/notice"] = load("../src/lib/notice.ts");
 const { editProject, editProjectFrom } = load("../src/app/(main)/projects/[id]/edit/actions.ts");
 const form = new FormData();
 for (const [key, value] of Object.entries({ title: "Updated title", description: "Project description", project_type_id: projectId,
-  max_members: "2", event_name: "Event", positions: JSON.stringify([{ position_id: positionId, required_count: 2, skill_ids: [] }]) })) form.set(key, value);
+  max_members: "2", event_name: "Event", event_description: "About the event", positions: JSON.stringify([{ position_id: positionId, required_count: 2, skill_ids: [] }]) })) form.set(key, value);
 await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
-assert.equal(saved.p_event_description, project.event_description, "Saving other fields must preserve event details absent from the editor");
+assert.equal(saved.p_event_description, "About the event", "The event description comes from the form");
 assert.equal(redirectedTo, `/projects/${projectId}?notice=project-updated`);
 for (const [from, expected] of [["manage", `/projects/${projectId}/manage?notice=project-updated`], ["explore", `/projects/${projectId}?from=explore&notice=project-updated`], ["https://evil.example", `/projects/${projectId}?notice=project-updated`]]) {
   await assert.rejects(editProjectFrom(projectId, from, {}, form), /REDIRECT/);
   assert.equal(redirectedTo, expected, `saving after coming from ${from}`);
 }
-form.set("event_description", "Forged replacement");
+form.set("event_description", "Updated description");
 await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
-assert.equal(saved.p_event_description, project.event_description, "The omitted editor field must come from the database");
+assert.equal(saved.p_event_description, "Updated description", "Editing the description saves the new text");
+form.set("event_description", "x".repeat(501));
+assert.equal((await editProject(projectId, {}, form)).fieldErrors?.event_description, "Keep this under 500 characters.", "A description over 500 characters is rejected");
+form.set("event_description", "   ");
+await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
+assert.equal(saved.p_event_description, undefined, "A blank description is cleared");
 form.delete("event_name");
+form.delete("event_description");
 await assert.rejects(editProject(projectId, {}, form), /REDIRECT/);
 assert.equal(saved.p_event_description, undefined, "Removing the event section clears its description too");
 const statusAfterSave = async (stored, fields = {}) => {

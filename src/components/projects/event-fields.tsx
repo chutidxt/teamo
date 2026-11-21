@@ -2,9 +2,9 @@
 
 import { useRef, useState } from "react";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Field, Input } from "@/components/ui/field";
+import { Field, Input, Textarea } from "@/components/ui/field";
 import { CheckIcon, ExternalLinkIcon } from "@/components/ui/icons";
-import { INVALID_LINK, QUALIFY_PREFIX } from "@/lib/project-validation";
+import { EVENT_DESCRIPTION_MAX, INVALID_LINK, QUALIFY_PREFIX } from "@/lib/project-validation";
 
 export const NON_EVENT_TYPE = "Personal Project";
 
@@ -23,7 +23,7 @@ function hostOf(value: string): string | null {
   }
 }
 
-export type EventInitial = { url: string; name: string; organizer: string; prize: string; location: string };
+export type EventInitial = { url: string; name: string; organizer: string; prize: string; location: string; description: string };
 
 export function EventFields({
   today,
@@ -40,6 +40,7 @@ export function EventFields({
 }) {
   const [link, setLink] = useState(initial?.url ?? "");
   const [location, setLocation] = useState(initial?.location ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
   const locationInput = useRef<HTMLInputElement>(null);
   const trimmed = link.trim();
   const host = trimmed ? hostOf(trimmed) : null;
@@ -116,6 +117,17 @@ export function EventFields({
           value={location}
           onChange={(event) => setLocation(event.target.value)}
           aria-invalid={Boolean(errors.event_location) || undefined}
+        />
+      </Field>
+
+      <Field label="Event description" htmlFor="event_description" mark="optional" error={errors.event_description} hint={`${description.length} / ${EVENT_DESCRIPTION_MAX}`}>
+        <Textarea
+          id="event_description"
+          name="event_description"
+          placeholder="What happens at the event, who it is for, how teams are judged…"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+          aria-invalid={Boolean(errors.event_description) || undefined}
         />
       </Field>
     </div>
