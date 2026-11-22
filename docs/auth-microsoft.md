@@ -1,6 +1,6 @@
 # Microsoft sign-in
 
-Teamo supports Microsoft sign-in alongside existing email/password authentication. Supabase owns sessions and account linking; Next.js starts Azure OAuth from a Server Action with the `email` scope and PKCE. The existing `/auth/callback` exchanges the code and sends users through onboarding. Provider cancellation returns a safe login error without exposing provider details.
+Teamo supports Microsoft sign-in alongside existing email/password authentication. Supabase owns sessions and account linking; Next.js starts Azure OAuth from a Server Action with the `email` scope and PKCE. `/auth/callback` exchanges the code and redirects to Home, which sends users to the appropriate onboarding step if their profile or skills are missing. Provider cancellation returns a safe login error without exposing provider details.
 
 ## Registered application
 

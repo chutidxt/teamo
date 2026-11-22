@@ -45,7 +45,7 @@ export function confirmationType(value: unknown): "signup" | "recovery" | null {
 }
 
 export function callbackPath(value: string | null): string {
-  return value === "/reset-password" ? value : "/onboarding";
+  return value === "/reset-password" ? value : "/";
 }
 
 // Supabase tokens are opaque: PKCE hashes include a prefix and are not SHA-256 hex strings.
