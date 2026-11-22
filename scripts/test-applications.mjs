@@ -102,8 +102,8 @@ try {
   assert.ok(!(await page(applicant, explorePath + "&position=" + roles[0].position_id)).html.includes(cardLabel), "Filled owner role must not advertise an open position");
   assert.ok((await page(applicant, explorePath + "&skill=" + skill.skill_id)).html.includes(cardLabel));
   assert.ok(!(await page(applicant, "/explore?q=unmatched-" + run)).html.includes(cardLabel));
-  const counts = data(await applicant.client.from("project_applicant_counts").select("applicant_count").eq("project_id", projectId).single(), "Read aggregate count");
-  assert.equal(counts.applicant_count, 1);
+  const counts = data(await applicant.client.from("project_applicant_counts").select("applicant_count").eq("project_id", projectId).maybeSingle(), "Read aggregate count");
+  assert.equal(counts?.applicant_count ?? 0, 0, "Only pending applications count; the owner is not an applicant");
   const anonymous = createClient(api, local.PUBLISHABLE_KEY);
   assert.ok((await anonymous.from("project_applicant_counts").select("*")).error, "Anonymous users must not read counts");
   assert.ok(!explore.html.includes("Private bio " + run) && !explore.html.includes("Private contact " + run));
@@ -111,9 +111,12 @@ try {
 
   const submit = (viewer) => viewer.client.rpc("submit_application", { p_project_position_id: position.project_position_id, p_message: "Synthetic introduction" });
   const recommendedHome = (await page(applicant, "/")).html;
-  assert.ok(homeSection(recommendedHome, "picked-heading").includes("View project"), "Available projects produce recommendations before applying");
+  const picked = homeSection(recommendedHome, "picked-heading");
+  assert.ok(picked.includes("<article") && !picked.includes("No open projects to recommend yet"), "Available projects produce recommendations before applying");
   assert.ok(!recommendedHome.includes(`Private contact ${run}`) && !recommendedHome.includes(`Private bio ${run}`));
   const first = data(await submit(applicant), "Apply without preferred skills");
+  const pendingCount = data(await applicant.client.from("project_applicant_counts").select("applicant_count").eq("project_id", projectId).single(), "Read pending count");
+  assert.equal(pendingCount.applicant_count, 1, "The new pending application is counted, the owner is not");
   const pendingHome = (await page(applicant, "/")).html;
   const recentHome = homeSection(pendingHome, "apps-heading");
   assert.ok(recentHome.includes(title) && recentHome.includes("Pending review"));

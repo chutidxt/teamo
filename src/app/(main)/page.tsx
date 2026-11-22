@@ -1,20 +1,21 @@
 import Link from "next/link";
 import { RecentApplications, type RecentApplication } from "@/components/home/recent-applications";
-import { RecommendedCard, type RecommendedCardData } from "@/components/home/recommended-card";
+import { ProjectCard, type ProjectCardData } from "@/components/projects/project-card";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ArrowRightIcon, DocumentIcon, PlusIcon, SearchIcon, UsersIcon } from "@/components/ui/icons";
+import { ArrowRightIcon, DocumentIcon, FolderSearchIcon, PlusIcon, SearchIcon, UsersIcon } from "@/components/ui/icons";
+import { EmptyState } from "@/components/ui/state";
 import { requireProfile } from "@/lib/auth";
 import { isOpenPosition } from "@/lib/project-display";
 import { recommendProjects, type RecommendCandidate } from "@/lib/recommend";
-import { bangkokToday, closesLabel, daysUntil, timeAgo } from "@/lib/relative-time";
+import { timeAgo } from "@/lib/relative-time";
 import { readAll, readRelated } from "@/lib/supabase/read-related";
 import { createClient } from "@/lib/supabase/server";
+import { trustedImageUrl } from "@/lib/storage/r2";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 const RECENT_APPLICATIONS = 3;
-const CLOSES_SOON_DAYS = 3;
 
 export default async function HomePage() {
   const profile = await requireProfile();
@@ -31,21 +32,21 @@ export default async function HomePage() {
   const skillNameById = new Map((skillRows ?? []).map((s) => [s.skill_id, s.skills?.skill_name ?? ""]));
   const recommendations = await loadRecommendations(supabase, userId, skillNameById);
   const mySkillNames = [...skillNameById.values()].filter(Boolean).sort();
-  const anyMatch = recommendations.cards.some((c) => c.matchedSkills.length > 0);
+  const anyMatch = recommendations.cards.some((c) => (c.matchedSkills?.length ?? 0) > 0);
 
   return (
     <div className="flex flex-col gap-10">
       <section aria-labelledby="home-heading" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <h1 id="home-heading" className="text-3xl font-bold min-[520px]:text-4xl">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 flex-1 basis-80 flex-col gap-1">
+            <h1 id="home-heading" className="wrap-break-word text-3xl font-bold min-[520px]:text-4xl">
               Welcome back, {profile.first_name}
             </h1>
             <p className="text-gray-text">Find a project that fits your skills, or check how your applications are going.</p>
           </div>
-          <ButtonLink href="/projects/new" variant="primary" className="w-full min-[520px]:w-auto">
+          <ButtonLink href="/projects/new" variant="primary" className="w-full sm:w-auto">
             <PlusIcon className="size-5" />
-            Create Project
+            Create project
           </ButtonLink>
         </div>
 
@@ -108,7 +109,7 @@ export default async function HomePage() {
             <p className="font-semibold">
               {pending.total} {pending.total === 1 ? "applicant is" : "applicants are"} waiting for your decision
             </p>
-            <p className="text-sm text-gray-text">
+            <p className="wrap-break-word text-sm text-gray-text">
               {pending.projects
                 .map((p) => `${p.title} · ${p.count} ${p.count === 1 ? "applicant" : "applicants"}`)
                 .join("  |  ")}
@@ -138,7 +139,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/explore"
-            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:text-navy"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg font-semibold text-primary hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Explore all projects
             <ArrowRightIcon className="size-4" />
@@ -151,17 +152,12 @@ export default async function HomePage() {
             <p className="mt-1 text-sm text-gray-text">Refresh this page to try again.</p>
           </Card>
         ) : recommendations.cards.length === 0 ? (
-          <Card className="flex flex-col items-start gap-3">
-            <p className="font-semibold">No open projects to recommend yet</p>
-            <p className="text-sm text-gray-text">
-              New projects will show up here. You can also start one and find teammates yourself.
-            </p>
-          </Card>
+          <EmptyState icon={<FolderSearchIcon />} title="No open projects to recommend yet" description="New projects will show up here." />
         ) : (
           <ul className="grid grid-cols-1 gap-5 min-[640px]:grid-cols-2 lg:grid-cols-3">
             {recommendations.cards.map((card) => (
               <li key={card.id} className="flex">
-                <RecommendedCard project={card} />
+                <ProjectCard project={card} origin="home" />
               </li>
             ))}
           </ul>
@@ -181,7 +177,7 @@ export default async function HomePage() {
           {recent.items.length > 0 && (
             <Link
               href="/applications"
-              className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-primary hover:text-navy"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg font-semibold text-primary hover:text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               View all applications
               <ArrowRightIcon className="size-4" />
@@ -195,20 +191,7 @@ export default async function HomePage() {
             <p className="mt-1 text-sm text-gray-text">Refresh this page to try again.</p>
           </Card>
         ) : recent.items.length === 0 ? (
-          <div className="flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-border bg-pure-white p-5">
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-soft-peach text-primary">
-              <DocumentIcon className="size-6" />
-            </span>
-            <div className="min-w-0 flex-[999_1_18rem]">
-              <p className="font-semibold">You haven&apos;t applied to any project yet</p>
-              <p className="text-sm text-gray-text">
-                Pick a project above or browse all open positions. Your applications and their status will show here.
-              </p>
-            </div>
-            <ButtonLink href="/explore" variant="outline" className="w-full sm:w-auto">
-              Browse open positions
-            </ButtonLink>
-          </div>
+          <EmptyState icon={<DocumentIcon />} title="You haven't applied to any project yet" description="Pick a project above or browse all open positions." action={<ButtonLink href="/explore" variant="outline">Browse open positions</ButtonLink>} />
         ) : (
           <RecentApplications applications={recent.items} />
         )}
@@ -265,7 +248,7 @@ async function loadRecentApplications(supabase: Supabase, userId: string) {
       id: a.application_id,
       projectId: project.project_id,
       title: project.title,
-      imageUrl: project.image_url,
+      imageUrl: trustedImageUrl(project.image_url),
       position: a.project_positions.positions?.position_name ?? "",
       status: a.application_status,
       when,
@@ -293,7 +276,7 @@ async function loadRecommendations(supabase: Supabase, userId: string, skillName
       .order("application_id")
       .range(from, to)),
   ]).catch(() => null);
-  if (!root) return { cards: [] as RecommendedCardData[], error: true };
+  if (!root) return { cards: [] as ProjectCardData[], error: true };
   const [projects, myApplications] = root;
 
   // ตัดออก: เป็นเจ้าของหรือสมาชิก (ACCEPTED), สมัครอยู่ (PENDING), เคยถูกปฏิเสธ (REJECTED)
@@ -322,7 +305,7 @@ async function loadRecommendations(supabase: Supabase, userId: string, skillName
         .range(from, to),
     ),
   ]).catch(() => null);
-  if (!related) return { cards: [] as RecommendedCardData[], error: true };
+  if (!related) return { cards: [] as ProjectCardData[], error: true };
   const [availability, positionSkills] = related;
 
   const skillsByPosition = new Map(
@@ -354,18 +337,22 @@ async function loadRecommendations(supabase: Supabase, userId: string, skillName
 
   const picked = recommendProjects(candidates, [...skillNameById.keys()]);
 
-  const today = bangkokToday();
-  const cards: RecommendedCardData[] = picked.map(({ project, matchedSkillIds }) => ({
+  const cards: ProjectCardData[] = picked.map(({ project, matchedSkillIds }) => ({
     id: project.id,
     title: project.row.title,
     description: project.row.description,
-    imageUrl: project.row.image_url,
+    imageUrl: trustedImageUrl(project.row.image_url),
     typeName: project.typeName,
-    closes: closesLabel(project.deadline, today),
-    closesSoon: project.deadline !== null && daysUntil(project.deadline, today) <= CLOSES_SOON_DAYS,
+    status: "OPEN",
+    isPastDeadline: false,
+    allFilled: false,
+    deadline: project.deadline,
     acceptedCount: project.accepted,
     maxMembers: project.row.max_members ?? 0,
-    openPositions: project.openPositions.map((p) => p.name),
+    applicantCount: null,
+    positions: project.openPositions.map((p) => p.name),
+    skills: [],
+    openSeats: 0,
     matchedSkills: matchedSkillIds.map((id) => skillNameById.get(id) ?? "").filter(Boolean),
   }));
 

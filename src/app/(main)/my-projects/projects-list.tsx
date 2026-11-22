@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { ProjectCover } from "@/components/projects/project-cover";
 import { ProjectStatusBadge } from "@/components/projects/status-badge";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { EyeIcon, FolderSearchIcon, PlusIcon } from "@/components/ui/icons";
 import { InitialsAvatar } from "@/components/ui/initials-avatar";
 import { EmptyState } from "@/components/ui/state";
 import { FilterTabs } from "@/components/ui/filter-tabs";
@@ -29,19 +30,16 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
   return (
     <section aria-labelledby="my-projects-heading" className="flex flex-col gap-6">
       <PageHeader headingId="my-projects-heading" title="My Projects" description="Your work, your teams, all in one place.">
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:items-end">
-          <ButtonLink href="/projects/new?from=my-projects">Create project</ButtonLink>
-          <p className="text-sm text-gray-text">{projects.length} {projects.length === 1 ? "project" : "projects"}</p>
-        </div>
+        <ButtonLink href="/projects/new?from=my-projects" className="w-full sm:w-auto"><PlusIcon className="size-5" />Create project</ButtonLink>
       </PageHeader>
       <FilterTabs label="Filter projects" value={filter} onChange={setFilter}
         options={filters.map(({ value, label }) => ({ value, label, count: value === "all" ? projects.length : projects.filter((project) => project.owned === (value === "owned")).length,
           ref: value === "all" ? allButton : undefined }))} />
       <p role="status" aria-atomic="true" className="text-sm text-gray-text">Showing {visible.length} {visible.length === 1 ? "project" : "projects"} · {filters.find(({ value }) => value === filter)?.label}</p>
       {visible.length === 0 ? (
-        <EmptyState title={projects.length === 0 ? "No projects yet" : filter === "owned" ? "No projects owned by you" : "No joined projects yet"}
+        <EmptyState icon={<FolderSearchIcon />} title={projects.length === 0 ? "No projects yet" : filter === "owned" ? "No projects owned by you" : "No joined projects yet"}
           description={projects.length === 0 ? "Projects you own or join after acceptance will appear here." : filter === "owned" ? "You are a member of a team, but don't own a project yet." : "Projects will appear here after an owner accepts your application."}
-          action={projects.length ? <Button variant="outline" onClick={() => { setFilter("all"); allButton.current?.focus(); }}>Show all projects</Button> : undefined} />
+          action={projects.length ? <Button variant="outline" onClick={() => { setFilter("all"); allButton.current?.focus(); }}>Show all projects</Button> : <ButtonLink href="/explore" variant="outline">Explore projects</ButtonLink>} />
       ) : (
         <ul className="divide-y divide-border border-b border-border">
           {visible.map((project) => {
@@ -57,8 +55,8 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
                   <div className="mt-3"><ProjectStatusBadge kind={project.kind} label={project.status} /></div>
                 </div>
                 <div className="col-span-2 grid w-full gap-2 sm:ml-auto sm:flex sm:w-auto sm:flex-wrap sm:justify-end lg:w-88 lg:shrink-0">
-                  {project.owned && <ButtonLink variant="secondary" className="min-h-12" href={`/projects/${project.id}/manage`}>Manage project<span aria-hidden="true">→</span><span className="sr-only"> for {project.title}</span></ButtonLink>}
-                  <ButtonLink variant="outline" className="min-h-12" href={projectHref(project.id, "my-projects")}>View Details<span className="sr-only"> for {project.title}</span></ButtonLink>
+                  <ButtonLink variant="outline" className="min-h-12" href={projectHref(project.id, "my-projects")}><EyeIcon className="size-4" />View project<span className="sr-only"> for {project.title}</span></ButtonLink>
+                  {project.owned && <ButtonLink variant="secondary" className="min-h-12" href={`/projects/${project.id}/manage`}>Manage project<span className="sr-only"> for {project.title}</span></ButtonLink>}
                 </div>
               </li>
             );

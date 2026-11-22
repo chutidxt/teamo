@@ -14,6 +14,7 @@ import { ManageSummary } from "./manage-summary";
 import { ManageTabs } from "./manage-tabs";
 import { RecruitingSwitch } from "./recruiting-switch";
 import { TeamPanel } from "./team-panel";
+import { trustedImageUrl } from "@/lib/storage/r2";
 
 export default async function ManageProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const userId = await requireUser();
@@ -28,7 +29,7 @@ export default async function ManageProjectPage({ params, searchParams }: { para
   const [applications, skillRows, members, owner] = await Promise.all([
     supabase.from("applications")
       .select(`
-        application_id, project_position_id, application_status, message, applied_at, accepted_at, rejection_feedback,
+        application_id, user_id, project_position_id, application_status, message, applied_at, accepted_at, rejection_feedback,
         users(first_name, last_name, bio, contact_info, departments(department_name),
           user_skills(skill_level, skills(skill_id, skill_name)))
       `)
@@ -46,9 +47,12 @@ export default async function ManageProjectPage({ params, searchParams }: { para
       : Promise.resolve(null),
   ]);
 
-  const memberIds = [...new Set(members.data?.flatMap(({ user_id }) => (user_id ? [user_id] : [])))];
-  const profiles = memberIds.length
-    ? await supabase.from("public_profiles").select("user_id, first_name, last_name, department_name, profile_image_url").in("user_id", memberIds)
+  const profileIds = [...new Set([
+    ...(members.data ?? []).flatMap(({ user_id }) => (user_id ? [user_id] : [])),
+    ...(applications.data ?? []).map(({ user_id }) => user_id),
+  ])];
+  const profiles = profileIds.length
+    ? await supabase.from("public_profiles").select("user_id, first_name, last_name, department_name, profile_image_url").in("user_id", profileIds)
     : null;
   const profileByUser = new Map(profiles?.data?.map((profile) => [profile.user_id, profile]));
 
@@ -66,6 +70,7 @@ export default async function ManageProjectPage({ params, searchParams }: { para
   }] : []);
 
   const rows = (applications.data ?? []).map((row) => {
+    const profile = profileByUser.get(row.user_id);
     const recommended = skillsByPosition.get(row.project_position_id) ?? [];
     const recommendedIds = new Set(recommended.map((s) => s.skill_id));
     const skills = row.users?.user_skills.flatMap(({ skills, skill_level }) => (skills ? [{ id: skills.skill_id, name: skills.skill_name, level: skill_level }] : [])) ?? [];
@@ -77,14 +82,15 @@ export default async function ManageProjectPage({ params, searchParams }: { para
       acceptedAt: row.accepted_at,
       message: row.message,
       feedback: row.rejection_feedback,
-      name: row.users ? `${row.users.first_name} ${row.users.last_name}` : "Applicant profile unavailable",
-      department: row.users?.departments?.department_name ?? null,
+      name: row.users ? `${row.users.first_name} ${row.users.last_name}` : fullName(profile) || "Applicant profile unavailable",
+      department: row.users?.departments?.department_name ?? profile?.department_name ?? null,
       bio: row.users?.bio ?? null,
       contact: row.users?.contact_info ?? null,
       skills: skills.map(({ name, level }) => ({ name, level })),
       matched: skills.filter((s) => recommendedIds.has(s.id)).map((s) => s.name).sort(),
       recommended: recommended.map((skill) => skill.skill_name).sort(),
       recommendedCount: recommended.length,
+      imageUrl: trustedImageUrl(profile?.profile_image_url),
     };
   });
 
@@ -95,7 +101,7 @@ export default async function ManageProjectPage({ params, searchParams }: { para
       name: fullName(profile) || "Team member",
       positionName: member.position_name ?? "Not specified",
       department: profile?.department_name ?? null,
-      imageUrl: profile?.profile_image_url ?? null,
+      imageUrl: trustedImageUrl(profile?.profile_image_url),
       isOwner: Boolean(member.is_owner),
     };
   });
@@ -118,7 +124,7 @@ export default async function ManageProjectPage({ params, searchParams }: { para
       }} />
       {recruiting.switchable ? (
         <RecruitingSwitch projectId={id} accepting={recruiting.accepting} full={recruiting.full}
-          deadlinePassed={recruiting.deadlinePassed} eventPassed={recruiting.eventPassed} text={recruiting.text} />
+          deadlinePassed={recruiting.deadlinePassed} text={recruiting.text} />
       ) : final && (project.project_status === "COMPLETED" || project.project_status === "CANCELLED") && <EndedNotice status={project.project_status} />}
       {loadFailed ? <Card role="alert">Could not load applicants and team members. Refresh this page to try again.</Card> : (
         <ManageTabs

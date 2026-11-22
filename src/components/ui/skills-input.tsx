@@ -92,7 +92,7 @@ export function SkillsInput({ skills, selected, onSelectedChange, onDraftChange,
             options={SKILL_LEVELS.map((l) => ({ value: l, label: l }))}
           />
         </div>
-        <Button type="button" variant="secondary" onClick={add} disabled={!skillId || !level}>
+        <Button type="button" variant="outline" onClick={add} disabled={!skillId || !level}>
           Add
         </Button>
       </div>

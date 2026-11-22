@@ -54,7 +54,7 @@ export default async function ApplyPage({ params, searchParams }: PageProps<"/pr
         {unavailable ? (
           <div className="flex flex-col items-start gap-3">
             <p>{unavailable}</p>
-            <ButtonLink variant="ghost" href={backHref}>Back to Project</ButtonLink>
+            <ButtonLink variant="ghost" href={backHref}>Back to project</ButtonLink>
           </div>
         ) : <ApplyForm projectId={id} positions={formPositions} backHref={backHref} userSkillIds={userSkills?.error ? null : userSkills?.data?.map(({ skill_id }) => skill_id) ?? []} />}
       </Card>

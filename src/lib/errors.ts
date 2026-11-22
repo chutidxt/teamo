@@ -12,7 +12,8 @@ const ENGLISH_MESSAGES: Record<string, string> = {
   PREVIOUSLY_REJECTED: "You were previously declined for this position. Choose a different position.",
   CAPACITY_EXCEEDED: "Your team is bigger than the max size. Raise max members or remove an opening.",
   REQUIRED_BELOW_ACCEPTED: "A position can't have fewer openings than the people already accepted into it.",
-  EMAIL_DOMAIN_NOT_ALLOWED: "Only KMUTT student email addresses can sign up.",
+  EMAIL_DOMAIN_NOT_ALLOWED: "Use your KMUTT student email address.",
+  APPLICATION_NOT_PENDING: "This application has already been processed. Refresh to see its latest status.",
   PROJECT_FINAL: "This project has ended, so it can no longer be changed.",
   EVENT_PASSED: "The event date has passed. Pick a new one in Edit project to reopen applications.",
   POSITIONS_FULL: "All positions are filled. Add openings in Edit project to reopen applications.",
@@ -26,7 +27,7 @@ export function toEnglishError(error: { message?: string } | null | undefined): 
 
 /** Safe Auth messages; never expose provider responses. */
 export function authError(error: { code?: string; message?: string }): string {
- if (error.message === "EMAIL_DOMAIN_NOT_ALLOWED") return "Use your KMUTT student email address.";
+ if (error.message === "EMAIL_DOMAIN_NOT_ALLOWED") return "Use your KMUTT student email address (@kmutt.ac.th or @mail.kmutt.ac.th).";
  switch (error.code) {
   case "oauth_failed": return "Microsoft sign-in was canceled or could not be completed. Try again with your KMUTT account.";
   case "email_not_confirmed": return "Confirm your email before logging in. Request a new confirmation link below.";

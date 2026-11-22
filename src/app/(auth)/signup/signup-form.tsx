@@ -1,12 +1,15 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { describedById, Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
+import { EMAIL_MAX, validEmail } from "@/lib/auth-email";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
+import { useBannerError, useFieldErrors } from "@/lib/use-field-errors";
+import { AuthLink } from "../auth-link";
+import { MicrosoftLoginForm } from "../login/microsoft-login-form";
 import { signUp, type SignUpState } from "./actions";
 
 export function SignUpForm() {
@@ -15,18 +18,12 @@ export function SignUpForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [touched, setTouched] = useState({ password: false, confirm: false });
-  const [submitted, setSubmitted] = useState(false);
-
-  const passwordError =
-    password.length > 0 && password.length < PASSWORD_MIN ? `Password must be at least ${PASSWORD_MIN} characters.` : undefined;
-  const confirmError = confirm.length > 0 && confirm !== password ? "Passwords do not match." : undefined;
-  const showPasswordError = (touched.password || submitted) && passwordError;
-  const showConfirmError = (touched.confirm || submitted) && confirmError;
-  // รหัสไม่ตรงกันให้ไฮไลต์ทั้งสองช่อง (ข้อความแสดงใต้ช่องยืนยันช่องเดียว)
-  const passwordInvalid = Boolean(showPasswordError || showConfirmError);
-  // ช่องที่มี error แสดงวงแดงด้านในตลอด ไม่ใช่เฉพาะตอนเลือกช่อง ทั้งสองช่องจึงดูเด่นเท่ากัน
-  const invalidRing = "aria-invalid:ring-2 aria-invalid:ring-inset aria-invalid:ring-danger/20";
+  const errors = useFieldErrors({ email, password, confirm }, {
+    email: (value) => (value.trim() ? (validEmail(value.trim()) ? undefined : "Enter a valid email address.") : "Enter your email address."),
+    password: (value) => (value ? (value.length < PASSWORD_MIN ? `Password must be at least ${PASSWORD_MIN} characters.` : undefined) : "Enter a password."),
+    confirm: (value, values) => (value ? (value === values.password ? undefined : "Passwords do not match.") : "Confirm your password."),
+  });
+  const banner = useBannerError(state, state.error);
 
   if (state.sentTo) {
     return (
@@ -35,84 +32,85 @@ export function SignUpForm() {
         <p className="text-sm text-gray-text">
           If this address can be registered, a confirmation link will be sent to <strong>{state.sentTo}</strong>. Check your inbox and junk folder.
         </p>
-        <Link href="/verify-email" className="text-sm underline">Resend confirmation email</Link>
-        <Link href="/login" className="text-sm underline">Back to log in</Link>
+        <div className="mt-2 flex flex-col gap-3">
+          <ButtonLink variant="outline" href="/verify-email">Resend confirmation email</ButtonLink>
+          <ButtonLink href="/login">Back to log in</ButtonLink>
+        </div>
       </Card>
     );
   }
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    // ส่งเองแทน <form action> เพื่อไม่ให้ React ล้างค่าในฟอร์มหลังส่ง
     e.preventDefault();
-    setSubmitted(true);
-    if (passwordError || confirmError) {
-      document.getElementById(passwordError ? "password" : "confirm")?.focus();
-      return;
-    }
+    if (pending || !errors.submit()) return;
     const formData = new FormData(e.currentTarget);
     startTransition(() => action(formData));
   }
 
   return (
-    <form action={action} onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <FormError message={state.error} />
-      <Field label="Email" htmlFor="email" required hint="Use your KMUTT student email.">
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          placeholder="name.surname@kmutt.ac.th"
-          autoComplete="email"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-      </Field>
-      <Field
-        label="Password"
-        htmlFor="password"
-        required
-        hint={`${PASSWORD_MIN}–${PASSWORD_MAX} characters`}
-        error={showPasswordError || undefined}
-      >
-        <PasswordInput
-          id="password"
-          name="password"
-          autoComplete="new-password"
-          required
-          maxLength={PASSWORD_MAX}
-          value={password}
-          onValueChange={setPassword}
-          onBlur={() => setTouched((t) => ({ ...t, password: true }))}
-          aria-invalid={passwordInvalid || undefined}
-          className={invalidRing}
-          aria-describedby={describedById("password")}
-        />
-      </Field>
-      <Field label="Confirm Password" htmlFor="confirm" required error={showConfirmError || undefined}>
-        <PasswordInput
-          id="confirm"
-          name="confirm"
-          autoComplete="new-password"
-          required
-          maxLength={PASSWORD_MAX}
-          value={confirm}
-          onValueChange={setConfirm}
-          onBlur={() => setTouched((t) => ({ ...t, confirm: true }))}
-          aria-invalid={showConfirmError ? true : undefined}
-          className={invalidRing}
-          aria-describedby={describedById("confirm")}
-        />
-      </Field>
-      <Button type="submit" variant="secondary" disabled={pending}>
-        {pending ? "Signing up..." : "Continue"}
-      </Button>
+    <>
+      <form action={action} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <FormError message={banner.message} />
+        <Field
+          label="Email"
+          htmlFor="email"
+          mark="required"
+          hint="Use your @kmutt.ac.th or @mail.kmutt.ac.th email."
+          error={errors.error("email")}
+        >
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            maxLength={EMAIL_MAX}
+            autoComplete="email"
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); banner.dismiss(); }}
+            onBlur={() => errors.touch("email")}
+            aria-invalid={errors.error("email") ? true : undefined}
+            aria-describedby={describedById("email")}
+          />
+        </Field>
+        <Field
+          label="Password"
+          htmlFor="password"
+          mark="required"
+          hint={`${PASSWORD_MIN}–${PASSWORD_MAX} characters`}
+          error={errors.error("password")}
+        >
+          <PasswordInput
+            id="password"
+            name="password"
+            autoComplete="new-password"
+            maxLength={PASSWORD_MAX}
+            value={password}
+            onValueChange={(value) => { setPassword(value); banner.dismiss(); }}
+            onBlur={() => errors.touch("password")}
+            aria-invalid={errors.error("password") ? true : undefined}
+            aria-describedby={describedById("password")}
+          />
+        </Field>
+        <Field label="Confirm password" htmlFor="confirm" mark="required" error={errors.error("confirm")}>
+          <PasswordInput
+            id="confirm"
+            name="confirm"
+            autoComplete="new-password"
+            maxLength={PASSWORD_MAX}
+            value={confirm}
+            onValueChange={(value) => { setConfirm(value); banner.dismiss(); }}
+            onBlur={() => errors.touch("confirm")}
+            aria-invalid={errors.error("confirm") ? true : undefined}
+            aria-describedby={describedById("confirm")}
+          />
+        </Field>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Signing up…" : "Sign up"}
+        </Button>
+      </form>
+      <MicrosoftLoginForm />
       <p className="text-center text-sm text-gray-text">
-        Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-navy underline">
-          Log in
-        </Link>
+        Already have an account? <AuthLink href="/login" className="font-semibold text-navy">Log in</AuthLink>
       </p>
-    </form>
+    </>
   );
 }

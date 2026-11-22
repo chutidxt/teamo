@@ -23,7 +23,7 @@ type Props = {
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 const ACCEPT = "image/jpeg,image/png,image/webp";
 const IMAGE_BUTTON =
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-navy bg-pure-white px-3 text-sm font-semibold text-navy transition-colors group-hover:border-primary group-hover:bg-soft-peach group-hover:text-primary";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-navy bg-pure-white px-3 text-sm font-semibold text-navy transition-colors group-hover:border-primary group-hover:bg-soft-peach group-hover:text-primary";
 
 export function ImageUpload({ name, initialUrl, label, optional = false, maxSide = 512, shape = "circle", crop = false, hint = "Saved when you publish.", onChange }: Props) {
   const inputId = useId();
@@ -135,11 +135,28 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
     onChange?.(false);
   }
 
-  function requestCoverRemove() {
+  function requestRemove() {
     if (chosenUrl) discardChosen();
     else if (initialUrl) setConfirmRemove(true);
     else handleRemove();
   }
+
+  const cover = shape === "cover";
+  const removeModal = confirmRemove && (
+    <ConfirmModal
+      title={cover ? "Remove this image?" : "Remove your photo?"}
+      description={cover
+        ? "The cover image will be removed when you save. You can choose another one before then."
+        : "Your photo will be removed when you save changes. You can choose another one before then."}
+      confirmLabel={cover ? "Remove image" : "Remove photo"}
+      cancelLabel={cover ? "Keep image" : "Keep photo"}
+      onCancel={() => setConfirmRemove(false)}
+      onConfirm={() => {
+        setConfirmRemove(false);
+        handleRemove();
+      }}
+    />
+  );
 
   const errorText = error && (
     <p role="alert" className="text-sm text-danger">
@@ -201,7 +218,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
               <span className="absolute inset-0 flex items-center justify-center bg-navy/60 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
                 <span className={IMAGE_BUTTON}>
                   <PhotoIcon className="size-4" />
-                  {busy ? "Resizing..." : "Change image"}
+                  {busy ? "Resizing…" : "Change image"}
                 </span>
               </span>
             </>
@@ -209,7 +226,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
             <span className="flex size-full items-center justify-center">
               <span className={IMAGE_BUTTON}>
                 <PhotoIcon className="size-4" />
-                {busy ? "Resizing..." : "Choose image"}
+                {busy ? "Resizing…" : "Choose image"}
               </span>
             </span>
           )}
@@ -220,7 +237,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
             type="button"
             aria-label="Remove image"
             title="Remove image"
-            onClick={requestCoverRemove}
+            onClick={requestRemove}
             disabled={busy}
             className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-full bg-pure-white text-navy shadow-picker transition-colors hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
           >
@@ -231,19 +248,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
         <p className="text-xs text-gray-text">JPEG, PNG or WebP, up to 20 MB. {hint}</p>
         {errorText}
         {cropModal}
-        {confirmRemove && (
-          <ConfirmModal
-            title="Remove this image?"
-            description="The cover image will be removed when you save. You can choose another one before then."
-            confirmLabel="Remove image"
-            cancelLabel="Keep image"
-            onCancel={() => setConfirmRemove(false)}
-            onConfirm={() => {
-              setConfirmRemove(false);
-              handleRemove();
-            }}
-          />
-        )}
+        {removeModal}
         <input type="hidden" name={`${name}_remove`} value={removed ? "1" : "0"} />
       </div>
     );
@@ -284,7 +289,7 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
               type="button"
               aria-label="Remove image"
               title="Remove image"
-              onClick={handleRemove}
+              onClick={requestRemove}
               disabled={busy}
               className="absolute -right-1 -top-1 flex size-11 items-center justify-center rounded-full bg-pure-white text-navy shadow-picker transition-colors hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50"
             >
@@ -300,13 +305,14 @@ export function ImageUpload({ name, initialUrl, label, optional = false, maxSide
               busy ? "cursor-wait opacity-60" : "cursor-pointer",
             )}
           >
-            {busy ? "Resizing..." : shown ? "Change image" : "Choose image"}
+            {busy ? "Resizing…" : shown ? "Change image" : "Choose image"}
           </label>
-          <p className="text-xs text-gray-text">JPEG, PNG or WebP. Saved when you save the form.</p>
+          <p className="text-xs text-gray-text">JPEG, PNG or WebP, up to 20 MB. {hint}</p>
         </div>
       </div>
       {errorText}
       {cropModal}
+      {removeModal}
       <input type="hidden" name={`${name}_remove`} value={removed ? "1" : "0"} />
     </div>
   );

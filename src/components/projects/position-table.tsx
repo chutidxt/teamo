@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Combobox, ComboboxPill, type ComboboxOption } from "@/components/ui/combobox";
-import { CloseIcon, TrashIcon } from "@/components/ui/icons";
+import { CloseIcon, PlusIcon, TrashIcon } from "@/components/ui/icons";
 import { MIN_SEATS_FOR_OWNER_SKILLS } from "@/lib/project-validation";
 
 const STEP_BUTTON =
@@ -30,6 +30,8 @@ type Option = { id: string; name: string; group?: string };
 const toOptions = (list: Option[]): ComboboxOption[] => list.map((item) => ({ value: item.id, label: item.name, group: item.group }));
 
 const COLUMNS = "sm:grid-cols-[minmax(0,1.1fr)_9.5rem_minmax(0,1.8fr)_2.75rem]";
+
+const removeButton = "flex size-11 shrink-0 items-center justify-center rounded-lg text-danger hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 export function PositionTable({
   positions,
@@ -104,8 +106,9 @@ export function PositionTable({
             className="min-h-12"
           />
         </div>
-        <Button type="button" onClick={addPosition} disabled={!choice || full} className="sm:shrink-0">
-          + Add Position
+        <Button type="button" variant="outline" onClick={addPosition} disabled={!choice || full} className="sm:shrink-0">
+          <PlusIcon className="size-4" />
+          Add position
         </Button>
       </div>
 
@@ -142,7 +145,7 @@ export function PositionTable({
                     type="button"
                     aria-label={`Remove ${name}`}
                     onClick={remove}
-                    className="flex size-11 items-center justify-center rounded-lg text-danger hover:bg-danger/10 sm:hidden"
+                    className={`${removeButton} sm:hidden`}
                   >
                     <TrashIcon className="size-5" />
                   </button>
@@ -204,7 +207,7 @@ export function PositionTable({
                     type="button"
                     aria-label={`Remove ${name}`}
                     onClick={remove}
-                    className="flex size-11 items-center justify-center rounded-lg text-danger hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className={removeButton}
                   >
                     <TrashIcon className="size-5" />
                   </button>

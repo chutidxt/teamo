@@ -1,5 +1,5 @@
 import { ButtonLink } from "@/components/ui/button";
-import { FolderSearchIcon } from "@/components/ui/icons";
+import { FolderSearchIcon, PlusIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/state";
 import { Pagination } from "@/components/ui/pagination";
 import { ProjectCard, type ProjectCardData } from "@/components/projects/project-card";
@@ -8,6 +8,7 @@ import { getCurrentUserId } from "@/lib/auth";
 import { isUuid } from "@/lib/validation";
 import { readAll, readRelated } from "@/lib/supabase/read-related";
 import { createClient } from "@/lib/supabase/server";
+import { trustedImageUrl } from "@/lib/storage/r2";
 
 const PAGE_SIZE = 12;
 
@@ -131,7 +132,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
       id: p.project_id,
       title: p.title,
       description: p.description,
-      imageUrl: p.image_url,
+      imageUrl: trustedImageUrl(p.image_url),
       typeName: p.type_name ?? "",
       status: p.project_status ?? "OPEN",
       isPastDeadline: Boolean(p.is_past_deadline),
@@ -157,7 +158,6 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-1">
-        <p className="text-sm font-semibold uppercase tracking-wide text-primary">Explore</p>
         <h1 className="text-4xl font-bold">Explore Projects</h1>
         <p className="mt-2 text-gray-text">Find projects and teammates to build something together.</p>
       </header>
@@ -213,7 +213,8 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
             action={
               noProjectsAtAll ? (
                 <ButtonLink href="/projects/new?from=explore" variant="primary">
-                  Create a project
+                  <PlusIcon className="size-5" />
+                  Create project
                 </ButtonLink>
               ) : (
                 <ButtonLink href="/explore" variant="primary">

@@ -1,5 +1,7 @@
+export const EMAIL_MAX = 100;
+
 export function validEmail(email: string): boolean {
-  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return email.length <= EMAIL_MAX && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 /** Unknown accounts stay neutral; transport and configuration failures do not. */
@@ -43,7 +45,7 @@ export function confirmationType(value: unknown): "signup" | "recovery" | null {
 }
 
 export function callbackPath(value: string | null): string {
-  return value === "/reset-password" ? value : "/onboarding";
+  return value === "/reset-password" ? value : "/";
 }
 
 // Supabase tokens are opaque: PKCE hashes include a prefix and are not SHA-256 hex strings.

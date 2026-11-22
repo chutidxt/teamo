@@ -33,6 +33,14 @@ export function normalizeBase(publicUrl: string): string {
   return publicUrl.endsWith("/") ? publicUrl : `${publicUrl}/`;
 }
 
+/** True for a photo uploaded to our bucket by any environment (`images/<env>/<uuid>.<ext>`). */
+export function isBucketImageUrl(url: string, publicUrl: string): boolean {
+  if (!/^https:\/\//.test(publicUrl)) return false;
+  const base = normalizeBase(publicUrl);
+  if (!url.startsWith(base)) return false;
+  return new RegExp(`^images/[a-z0-9][a-z0-9-]{0,29}/${UUID}\\.(jpg|png|webp)$`).test(url.slice(base.length));
+}
+
 export function parseOwnImage(url: string, publicUrl: string, env: string): string | null {
   if (!isValidEnv(env)) return null;
   const base = normalizeBase(publicUrl);

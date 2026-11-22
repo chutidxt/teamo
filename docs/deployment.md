@@ -64,7 +64,7 @@ Wait for Vercel to show valid configuration and an issued HTTPS certificate. Con
 
 1. Check GitHub CI for the exact commit on `main`. In Vercel, check that the Production Branch is `main`.
 2. Run a Supabase migration dry run against `teamo-demo` from that commit. Apply pending migrations before assigning the production domain to the new deployment.
-3. Check that Vercel shows the intended Git SHA as the current production deployment. If a Git deployment is blocked, open its status in GitHub for the reason. A team member with deployment access can deploy the reviewed SHA from the Vercel dashboard.
+3. Check that Vercel shows the intended Git SHA as the current production deployment. For a private repository, make sure the author of the commit on the production branch has deployment access in Vercel. If GitHub reports a blocked deployment, a team member with deployment access can create a deployment for the reviewed SHA from the Vercel dashboard.
 4. Check that `/login` and `/signup` load, and that an anonymous visit to `/explore` redirects to login.
 
 ### Demo data and functional checks

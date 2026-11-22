@@ -2,9 +2,8 @@ export type FieldErrors = Record<string, string>;
 export type FormState = { error?: string; fieldErrors?: FieldErrors };
 
 export const INVALID_LINK = "Invalid link. Start with https://";
-export const REOPEN_EVENT = "Pick a new event date, or clear it, to reopen applications.";
-export const REOPEN_DEADLINE = "Pick a new Apply by date, or clear it, to reopen applications.";
 export const QUALIFY_PREFIX = "If we qualify:";
+export const EVENT_DESCRIPTION_MAX = 500;
 export const MIN_TEAM_MEMBERS = 2;
 export const MAX_TEAM_MEMBERS = 99;
 export const MIN_SEATS_FOR_OWNER_SKILLS = 2;
@@ -18,6 +17,7 @@ export const FIELD_ORDER = [
   "event_date",
   "prize",
   "event_location",
+  "event_description",
   "max_members",
   "deadline",
   "owner_position_id",
@@ -27,7 +27,7 @@ export const FIELD_ORDER = [
 export function isHttpLink(value: string): boolean {
   try {
     const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
+    return /^https?:\/\//i.test(value) && (url.protocol === "http:" || url.protocol === "https:");
   } catch {
     return false;
   }
@@ -45,6 +45,7 @@ export type ProjectValues = {
   eventDate: string;
   prize: string;
   eventLocation: string;
+  eventDescription: string;
   maxMembers: number;
   deadline: string;
   ownerPositionId: string;
@@ -52,7 +53,6 @@ export type ProjectValues = {
   today: string;
   savedEventDate?: string;
   savedDeadline?: string;
-  accepting?: boolean;
 };
 
 const tooLong = (limit: number) => `Keep this under ${limit} characters.`;
@@ -72,12 +72,13 @@ export function validateProject(v: ProjectValues): FieldErrors {
   if (v.prize.trim().length > 255) errors.prize = tooLong(255);
 
   const eventDate = v.eventDate.trim();
-  if (eventDate && v.accepting && isDay(eventDate) && eventDate < v.today) errors.event_date = REOPEN_EVENT;
-  else if (eventDate && (!isDay(eventDate) || (eventDate < v.today && eventDate !== v.savedEventDate))) errors.event_date = "Pick a date that isn't in the past.";
+  if (eventDate && (!isDay(eventDate) || (eventDate < v.today && eventDate !== v.savedEventDate))) errors.event_date = "Pick a date that isn't in the past.";
 
   const location = v.eventLocation.trim();
   if (location.toLowerCase() === QUALIFY_PREFIX.toLowerCase()) errors.event_location = "Add a place after “If we qualify:”, or clear this field.";
   else if (location.length > 255) errors.event_location = tooLong(255);
+
+  if (v.eventDescription.trim().length > EVENT_DESCRIPTION_MAX) errors.event_description = tooLong(EVENT_DESCRIPTION_MAX);
 
   const validMax = Number.isInteger(v.maxMembers) && v.maxMembers >= MIN_TEAM_MEMBERS;
   if (!validMax) {
@@ -93,9 +94,9 @@ export function validateProject(v: ProjectValues): FieldErrors {
   }
 
   const deadline = v.deadline.trim();
-  if (deadline && v.accepting && isDay(deadline) && deadline < v.today) errors.deadline = REOPEN_DEADLINE;
-  else if (deadline && (!isDay(deadline) || (deadline < v.today && deadline !== v.savedDeadline))) errors.deadline = "Pick a date that isn't in the past.";
+  if (deadline && (!isDay(deadline) || (deadline < v.today && deadline !== v.savedDeadline))) errors.deadline = "Pick a date that isn't in the past.";
   else if (deadline && eventDate && isDay(eventDate) && deadline > eventDate) errors.deadline = "Apply by must be on or before the event date.";
+  else if (!deadline && eventDate) errors.deadline = "Set an Apply by date. It can be the event date.";
 
   if (!v.ownerPositionId) errors.owner_position_id = "Choose your position.";
 

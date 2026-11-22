@@ -67,8 +67,8 @@ export default async function EditProjectPage({ params, searchParams }: PageProp
       organizer: project.organizer ?? "",
       prize: project.prize ?? "",
       location: project.event_location ?? "",
+      description: project.event_description ?? "",
     },
-    status: project.project_status,
     roles: (availability.data ?? []).map((row) => ({
       positionId: row.position_id ?? "",
       count: row.required_count ?? 1,
@@ -91,7 +91,6 @@ export default async function EditProjectPage({ params, searchParams }: PageProp
                 {back.label}
               </ButtonLink>
             </div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-primary">Edit</p>
             <h1 className="text-4xl font-bold">Edit project</h1>
             <p className="mt-2 text-gray-text">Update your project details and the people you need.</p>
           </div>

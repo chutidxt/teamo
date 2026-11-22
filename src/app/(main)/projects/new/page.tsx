@@ -31,7 +31,6 @@ export default async function CreateProjectPage({ searchParams }: PageProps<"/pr
             {back.label}
           </ButtonLink>
         </div>
-        <p className="text-sm font-semibold uppercase tracking-wide text-primary">Create</p>
         <h1 className="text-4xl font-bold">Create new project</h1>
         <p className="mt-2 text-gray-text">Describe your project and the people you need.</p>
       </div>

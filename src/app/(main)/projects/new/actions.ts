@@ -37,6 +37,7 @@ export async function createProject(_prev: FormState, formData: FormData): Promi
     eventDate,
     prize: text(formData, "prize"),
     eventLocation: text(formData, "event_location"),
+    eventDescription: text(formData, "event_description"),
     maxMembers,
     deadline,
     ownerPositionId: isUuid(ownerPositionId) ? ownerPositionId : "",

@@ -22,7 +22,7 @@ export default async function ResetPasswordPage() {
             Open a valid password reset link to continue. Your link may have
             expired.
           </p>
-          <ButtonLink href="/forgot-password" variant="secondary">
+          <ButtonLink href="/forgot-password">
             Request a reset link
           </ButtonLink>
         </>

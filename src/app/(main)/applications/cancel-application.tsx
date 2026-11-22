@@ -22,10 +22,10 @@ export function CancelApplication({ applicationId }: { applicationId: string }) 
   }, [pending]);
 
   return (
-    <div>
+    <div className="flex flex-col gap-2">
       <Button
         type="button"
-        variant="outline"
+        variant="dangerOutline"
         aria-haspopup="dialog"
         disabled={pending}
         onClick={() => setConfirming(true)}
@@ -37,7 +37,7 @@ export function CancelApplication({ applicationId }: { applicationId: string }) 
         <ConfirmModal
           title="Cancel application?"
           description="This will withdraw your application. It will remain in your history."
-          confirmLabel={pending ? "Cancelling..." : "Confirm cancellation"}
+          confirmLabel={pending ? "Cancelling…" : "Confirm cancellation"}
           cancelLabel="Keep application"
           busy={pending}
           onCancel={closeModal}

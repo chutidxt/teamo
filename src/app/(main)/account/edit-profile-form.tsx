@@ -12,7 +12,7 @@ import { ImageUpload } from "@/components/ui/image-upload";
 import { PageHeader } from "@/components/ui/page-header";
 import { SkillsInput, type SelectedSkill } from "@/components/ui/skills-input";
 import { contactInfoError, contactRowError, parseContactInfo, serializeContactInfo } from "@/lib/contact-info";
-import { nameError, sanitizeLetters, sanitizeName } from "@/lib/profile-validation";
+import { BIO_MAX, NAME_MAX, nameError, sanitizeLetters, sanitizeName } from "@/lib/profile-validation";
 import type { AccountProfileProps } from "./account-profile";
 import { updateProfile, type FormState } from "./actions";
 
@@ -23,6 +23,7 @@ type Values = { first_name: string; last_name: string; department_id: string; bi
 type RequiredKey = "first_name" | "last_name" | "department_id";
 
 const LETTERS_ONLY = "Letters only. Numbers and special characters are not allowed.";
+const SECTION_TITLE = "text-xl font-bold";
 const ORDER: RequiredKey[] = ["first_name", "last_name", "department_id"];
 
 type Props = AccountProfileProps & {
@@ -148,21 +149,12 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
       aria-labelledby={ACCOUNT_HEADING_ID}
       className="flex flex-col gap-6 outline-none"
     >
-      <PageHeader headingId={ACCOUNT_HEADING_ID} title="My Account" description="Editing. Nothing changes until you save.">
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="ghost" disabled={pending} onClick={() => (dirty ? setConfirmDiscard(true) : onCancel())}>
-            Cancel
-          </Button>
-          <Button type="submit" disabled={pending}>
-            <CheckIcon className="size-4" />
-            {pending ? "Saving..." : "Save changes"}
-          </Button>
-        </div>
-      </PageHeader>
+      <PageHeader headingId={ACCOUNT_HEADING_ID} title="My Account" description="Editing. Nothing changes until you save." />
 
       <FormError message={state.error} />
 
-      <Card className="flex flex-col gap-6">
+      <Card role="group" aria-labelledby="basic-heading" className="flex flex-col gap-4 p-4 sm:p-6">
+        <h2 id="basic-heading" className={SECTION_TITLE}>Photo and basic info</h2>
         {/* key: เมื่อบันทึกสำเร็จ URL รูปเปลี่ยน คอมโพเนนต์จะเริ่มใหม่และล้างรูปที่เลือกค้างไว้ */}
         <ImageUpload
           key={profile.profile_image_url ?? "none"}
@@ -170,16 +162,15 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
           label="Profile photo"
           initialUrl={profile.profile_image_url}
           crop
+          hint="Saved when you save changes."
           onChange={setImageChanged}
         />
-
-        <hr className="border-border" />
-
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="First name" htmlFor="first_name" mark="required" error={shown("first_name")}>
             <Input
               id="first_name"
               name="first_name"
+              maxLength={NAME_MAX}
               autoComplete="given-name"
               value={values.first_name}
               onChange={nameChange("first_name")}
@@ -193,6 +184,7 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
             <Input
               id="last_name"
               name="last_name"
+              maxLength={NAME_MAX}
               autoComplete="family-name"
               value={values.last_name}
               onChange={nameChange("last_name")}
@@ -204,9 +196,12 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
           </Field>
         </div>
 
-        <Field label="Student ID" htmlFor="student_id" mark="required" hint="Cannot be changed">
-          <Input id="student_id" value={profile.student_id} disabled readOnly aria-describedby={describedById("student_id")} />
-        </Field>
+        <div className="flex flex-col gap-1.5">
+          <p className="text-sm font-semibold text-navy">Student ID</p>
+          <p className="rounded-lg bg-gray-bg px-4 py-3 text-sm text-slate">
+            {profile.student_id} <span className="text-gray-text">· Can&apos;t be changed</span>
+          </p>
+        </div>
 
         <Field
           label="Department"
@@ -232,24 +227,22 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
           />
         </Field>
 
-        <Field label="Bio" htmlFor="bio">
+        <Field label="Bio" mark="optional" htmlFor="bio" hint={`${values.bio.length} / ${BIO_MAX}`}>
           <Textarea
             id="bio"
             name="bio"
-            placeholder="Tell us a bit about yourself..."
+            maxLength={BIO_MAX}
+            placeholder="Tell us a bit about yourself…"
             value={values.bio}
             onChange={(e) => set("bio", e.target.value)}
           />
         </Field>
+      </Card>
 
+      <Card role="group" aria-labelledby="skills-heading" className="flex flex-col gap-4 p-4 sm:p-6">
+        <h2 id="skills-heading" className={SECTION_TITLE}>Skills</h2>
         <fieldset className="flex min-w-0 flex-col gap-1.5">
-          <legend className="mb-1.5 text-sm font-semibold text-navy">
-            Skills
-            <span aria-hidden="true" className="ml-0.5 text-danger">
-              *
-            </span>
-            <span className="sr-only"> (required)</span>
-          </legend>
+          <legend className="sr-only">Skills (required)</legend>
           <SkillsInput
             skills={skills}
             selected={selected}
@@ -265,9 +258,13 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
           ) : null}
           <p className="text-xs text-gray-text">Project owners see these when you apply.</p>
         </fieldset>
+      </Card>
 
+      <Card role="group" aria-labelledby="contact-heading" className="flex flex-col gap-4 p-4 sm:p-6">
+        <h2 id="contact-heading" className={SECTION_TITLE}>Contact</h2>
         <Field
           label="Contact info"
+          mark="optional"
           htmlFor="contact_info"
           error={contactsTooLong}
           hint="Only owners of projects you apply to can see this."
@@ -282,6 +279,16 @@ export function EditProfileForm({ profile, departments, skills, mySkills, onDirt
           />
         </Field>
       </Card>
+
+      <div className="sticky bottom-3 z-10 flex flex-col gap-2 rounded-xl border border-border bg-pure-white p-3 shadow-picker sm:flex-row sm:justify-end">
+        <Button type="button" variant="outline" disabled={pending} onClick={() => (dirty ? setConfirmDiscard(true) : onCancel())}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={pending}>
+          <CheckIcon className="size-4" />
+          {pending ? "Saving…" : "Save changes"}
+        </Button>
+      </div>
 
       {confirmDiscard ? (
         <ConfirmModal

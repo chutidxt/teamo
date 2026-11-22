@@ -32,6 +32,8 @@ const imports = {
   "@/lib/supabase/read-related": reads, "@/lib/format": format, "@/lib/validation": validation,
   "@/lib/project-display": display, "@/lib/recommend": recommend, "@/lib/relative-time": relativeTime,
   "@/lib/auth": { getCurrentUserId: async () => "viewer", requireProfile: async () => ({ user_id: "viewer", first_name: "Test" }) },
+  // Photo filtering has its own test (test:storage); here it passes URLs through.
+  "@/lib/storage/r2": { trustedImageUrl: (url) => url ?? null },
 };
 const require = createRequire(import.meta.url);
 
@@ -95,7 +97,7 @@ assert.equal(elements(lastPage.tree, "ProjectCard").length, 5);
 assert.equal(elements(lastPage.tree, "Pagination")[0].props.totalPages, 84);
 
 const home = await renderPage(homeFile);
-assert.equal(elements(home.tree, "RecommendedCard")[0].props.project.id, "1000");
+assert.equal(elements(home.tree, "ProjectCard")[0].props.project.id, "1000");
 assert.ok(home.queries.filter(q => q.pathname.endsWith("project_summaries"))
   .every(q => q.searchParams.get("order") === "project_id.asc"));
 assert.ok(home.queries.filter(q => q.pathname.endsWith("applications") && !q.searchParams.get("select").includes("applied_at"))
@@ -103,16 +105,16 @@ assert.ok(home.queries.filter(q => q.pathname.endsWith("applications") && !q.sea
 const pendingBanner = elements(home.tree, "section").find(e => e.props["aria-label"] === "Applicants waiting for your decision");
 assert.ok(JSON.stringify(pendingBanner).includes("1001"), "Pending totals include the second page");
 const excluded = await renderPage(homeFile, {}, { exclude: true });
-assert.equal(elements(excluded.tree, "RecommendedCard").length, 0);
+assert.equal(elements(excluded.tree, "ProjectCard").length, 0);
 
 for (const file of [exploreFile, homeFile]) {
   const failed = await renderPage(file, {}, { fail: q => q.table === "project_summaries" && q.from === 1000 });
-  assert.equal(elements(failed.tree, file === exploreFile ? "ProjectCard" : "RecommendedCard").length, 0);
+  assert.equal(elements(failed.tree, "ProjectCard").length, 0);
   assert.ok(JSON.stringify(failed.tree).includes("load"));
   assert.ok(!JSON.stringify(failed.tree).includes("private database details"));
 }
 const failedExclusions = await renderPage(homeFile, {}, {
   exclude: true, fail: q => q.table === "applications" && q.select === "project_id" && q.from === 1000,
 });
-assert.equal(elements(failedExclusions.tree, "RecommendedCard").length, 0);
+assert.equal(elements(failedExclusions.tree, "ProjectCard").length, 0);
 console.log("PASS: Explore/Home page queries preserve >1,000 projects, exclusions and pending totals, stable ordering and safe later-page errors");

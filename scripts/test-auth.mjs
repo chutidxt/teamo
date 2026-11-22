@@ -34,14 +34,14 @@ assert.equal(confirmationType("recovery"), "recovery");
 for (const type of ["invite", "email_change", "magiclink", null, ["signup"]])
   assert.equal(confirmationType(type), null);
 assert.equal(callbackPath("/reset-password"), "/reset-password");
+assert.equal(callbackPath(null), "/", "Sign-in without a destination must go to Home.");
 for (const path of [
   "//evil.com",
   "/\\evil.com",
   "https://evil.com",
   "/account",
-  null,
 ])
-  assert.equal(callbackPath(path), "/onboarding");
+  assert.equal(callbackPath(path), "/");
 const previous = process.env.APP_URL;
 for (const url of [
   "https://teamo.example",

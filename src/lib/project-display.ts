@@ -18,14 +18,23 @@ export function getProjectRecruitment<T extends Availability>(project: { project
   return { isAccepting, openPositions, allFilled, recruiting, label, kind };
 }
 
+export const NON_EVENT_TYPE = "Personal Project";
+
+export function eventNoun(typeName: string | null | undefined) {
+  const name = typeName?.trim();
+  return name && name !== NON_EVENT_TYPE ? name : "Event";
+}
+
+export function hasEventDetails(project: { event_description: string | null; event_location: string | null; event_url: string | null }) {
+  return Boolean(project.event_description?.trim() || project.event_location?.trim() || project.event_url);
+}
+
 export const CLOSED_TEXT = "Closed. People can't apply, but you can still review applications you already have.";
 
-export function recruitingHints({ full, eventPassed, deadlinePassed }: { full: boolean; eventPassed: boolean; deadlinePassed: boolean }) {
+export function recruitingHints({ full, deadlinePassed }: { full: boolean; deadlinePassed: boolean }) {
   const hints: string[] = [];
   if (full) hints.push("All positions are filled.");
-  if (eventPassed && deadlinePassed) hints.push("Event and Apply by dates have passed. Update them to reopen.");
-  else if (deadlinePassed) hints.push("Apply by date has passed. Update it to reopen.");
-  else if (eventPassed) hints.push("Event date has passed. Update it to reopen.");
+  if (deadlinePassed) hints.push("Apply by date has passed. Update it to reopen.");
   return hints;
 }
 
@@ -38,8 +47,9 @@ export function getRecruitingSwitchState(
   const deadlinePassed = Boolean(project.deadline) && (project.deadline as string) < today;
   const eventPassed = Boolean(project.event_date) && (project.event_date as string) < today;
   const full = positions.length > 0 && positions.every((p) => (p.required_count ?? 0) <= (p.accepted_count ?? 0));
-  const accepting = project.project_status === "OPEN" && !deadlinePassed && !eventPassed && !full;
-  const hints = switchable && !accepting ? recruitingHints({ full, eventPassed, deadlinePassed }) : [];
-  const text = hints.length > 0 ? hints.join(" ") : accepting ? "People can apply until the deadline." : CLOSED_TEXT;
+  const accepting = project.project_status === "OPEN" && !deadlinePassed && !full;
+  const hints = switchable && !accepting ? recruitingHints({ full, deadlinePassed }) : [];
+  const open = project.deadline ? "People can apply until the Apply by date." : "People can apply until you close applications or the team is full.";
+  const text = hints.length > 0 ? hints.join(" ") : accepting ? open : CLOSED_TEXT;
   return { switchable, accepting, full, deadlinePassed, eventPassed, hints, text };
 }

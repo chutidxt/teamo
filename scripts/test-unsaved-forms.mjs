@@ -42,6 +42,7 @@ function harness(path, name, mocks, form, realGuard = false) {
     '@/components/ui/list-select': { ListSelect: 'list-select' },
     '@/components/ui/password-input': { PasswordInput: 'input' },
     '@/components/ui/badge': { Badge: 'span' },
+    '@/components/ui/icons': { CheckIcon: 'svg' },
     'next/link': { default: 'a' },
     ...mocks,
   };
@@ -208,6 +209,6 @@ test('onboarding Back to log in leaves immediately', () => {
     '@/components/ui/skills-input': { SkillsInput: 'skills-input' },
   });
   const tree = h.render({ skills: [], current: {} });
-  tree.props.children.find((c) => c?.type === 'button' && c.props?.type === 'button').props.onClick();
+  tree.props.children.find((c) => c?.props?.children === 'Back to log in').props.onClick();
   assert.equal(left, 1);
 });

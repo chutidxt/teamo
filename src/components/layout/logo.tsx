@@ -25,7 +25,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 font-bold text-navy" aria-label="TEAMO หน้าแรก">
+    <Link href="/" className="flex min-h-11 items-center gap-2 rounded-lg font-bold text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" aria-label="TEAMO หน้าแรก">
       <LogoMark />
       <span className="text-lg tracking-wide">TEAMO</span>
     </Link>

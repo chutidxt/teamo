@@ -19,13 +19,21 @@ export function daysUntil(deadline: string, today: string = bangkokToday()) {
   return Math.round((Date.parse(`${deadline}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY_MS);
 }
 
+/** นับถอยหลังเป็นวันได้ถึงกี่วัน หลังจากนั้นแสดงเป็นวันที่ (เดือนยาวไม่เท่ากัน จึงไม่แปลงเป็นเดือน) */
+export const CLOSES_COUNTDOWN_DAYS = 14;
+
+const closesDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const closesDateWithYear = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
 /** ข้อความวันปิดรับสำหรับโปรเจกต์ที่ยังเปิดรับ หรือ null ถ้าไม่มี deadline */
 export function closesLabel(deadline: string | null, today: string = bangkokToday()) {
   if (!deadline) return null;
   const days = daysUntil(deadline, today);
   if (days <= 0) return "Closes today";
   if (days === 1) return "Closes tomorrow";
-  return `Closes in ${days} days`;
+  if (days <= CLOSES_COUNTDOWN_DAYS) return `Closes in ${days} days`;
+  const format = deadline.slice(0, 4) === today.slice(0, 4) ? closesDate : closesDateWithYear;
+  return `Closes ${format.format(new Date(`${deadline}T00:00:00Z`))}`;
 }
 
 /** เช่น "3 hours ago", "yesterday", "2 weeks ago" */

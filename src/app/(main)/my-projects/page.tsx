@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { trustedImageUrl } from "@/lib/storage/r2";
 import { getProjectRecruitment } from "@/lib/project-display";
 import { ProjectsList } from "./projects-list";
 
@@ -36,7 +37,7 @@ export default async function MyProjectsPage() {
     return [{
       id: project.project_id,
       title: project.title ?? "Untitled project",
-      imageUrl: project.image_url,
+      imageUrl: trustedImageUrl(project.image_url),
       position: membership?.position_name ?? "Not specified",
       owned: membership?.is_owner === true,
       type: project.type_name ?? "Project",

@@ -31,8 +31,8 @@ export function EndProjectZone({ projectId, pending: pendingCount, status }: { p
       <h2 id="end-title" className="text-base font-semibold">End this project</h2>
       <p className="mt-1 text-sm text-slate">End the project when the work is done, or cancel it if it won&apos;t go ahead. This can&apos;t be undone.</p>
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:justify-end">
-        <Button variant="secondary" onClick={() => setTarget("COMPLETED")}>Mark as completed</Button>
         <Button variant="dangerOutline" onClick={() => setTarget("CANCELLED")}>Cancel project</Button>
+        <Button variant="secondary" onClick={() => setTarget("COMPLETED")}>Mark as completed</Button>
       </div>
       <div className="mt-3"><FormError message={error ?? undefined} /></div>
       {target && (
@@ -40,7 +40,7 @@ export function EndProjectZone({ projectId, pending: pendingCount, status }: { p
           tone={completing ? "neutral" : "danger"} confirmVariant="secondary" busy={saving}
           title={completing ? "Mark as completed?" : "Cancel this project?"}
           description={`${completing ? "The project will be closed as completed." : "The project will be closed as cancelled."}${waiting} This can't be undone.`}
-          confirmLabel={completing ? "Mark as completed" : "Cancel project"} cancelLabel="Go back"
+          confirmLabel={completing ? "Mark as completed" : "Cancel project"} cancelLabel={completing ? "Cancel" : "Keep project"}
           onCancel={() => setTarget(null)}
           onConfirm={() => { const data = new FormData(); data.set("status", target); startTransition(() => action(data)); }}
         />

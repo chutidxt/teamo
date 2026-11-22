@@ -3,7 +3,7 @@ import { ProjectStatusBadge } from "@/components/projects/status-badge";
 import { ButtonLink } from "@/components/ui/button";
 import { EyeIcon, PencilIcon } from "@/components/ui/icons";
 import { applicationDateFormat } from "@/lib/application-display";
-import type { ProjectStatusKind } from "@/lib/project-display";
+import { eventNoun, type ProjectStatusKind } from "@/lib/project-display";
 import { projectHref } from "@/lib/project-origin";
 
 export type SummaryProject = {
@@ -34,7 +34,7 @@ export function ManageSummary({ project }: { project: SummaryProject }) {
       <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border px-4 py-3 text-sm sm:flex sm:flex-wrap sm:px-5 sm:gap-x-8">
         <div><dt className="text-gray-text">Owner</dt><dd className="wrap-break-word font-medium">{project.ownerName || "Unavailable"}</dd></div>
         <div><dt className="text-gray-text">Team</dt><dd className="font-medium">{project.members} / {project.maxMembers}</dd></div>
-        {project.eventDate && <div><dt className="text-gray-text">Event date</dt><dd className={project.eventPassed ? "font-medium text-danger" : "font-medium"}>{day(project.eventDate)}</dd></div>}
+        {project.eventDate && <div><dt className="text-gray-text">{eventNoun(project.typeName)} date</dt><dd className={project.eventPassed ? "font-medium text-danger" : "font-medium"}>{day(project.eventDate)}</dd></div>}
         <div><dt className="text-gray-text">Application valid until</dt><dd className={project.deadlinePassed ? "font-medium text-danger" : "font-medium"}>{project.deadline ? day(project.deadline) : "No deadline"}</dd></div>
       </dl>
     </div>

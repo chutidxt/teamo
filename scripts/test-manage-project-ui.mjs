@@ -238,12 +238,12 @@ try {
       assert.equal(await bg(cancel), "rgb(255, 255, 255)");
       const [z, a, b] = [await zone.boundingBox(), await complete.boundingBox(), await cancel.boundingBox()];
       if (phone) {
-        assert.ok(Math.abs(a.x - b.x) < 2 && a.y < b.y, "buttons stack, completed first");
+        assert.ok(Math.abs(a.x - b.x) < 2 && b.y < a.y, "buttons stack, the darker Mark as completed last");
         assert.ok(a.width > z.width * 0.85 && b.width > z.width * 0.85, "buttons use the full width");
       } else {
-        assert.ok(Math.abs(a.y - b.y) < 2 && a.x < b.x, "buttons share a row, completed first");
-        assert.ok(z.x + z.width - (b.x + b.width) < 24, "buttons are right-aligned");
-        assert.ok(a.x > z.x + z.width / 2, "buttons sit in the right half");
+        assert.ok(Math.abs(a.y - b.y) < 2 && b.x < a.x, "buttons share a row, the darker Mark as completed last");
+        assert.ok(z.x + z.width - (a.x + a.width) < 24, "buttons are right-aligned");
+        assert.ok(b.x > z.x + z.width / 2, "buttons sit in the right half");
       }
     });
 
@@ -328,7 +328,7 @@ try {
     await pg.getByRole("link", { name: "← Manage project" }).click();
     await pg.waitForURL(new RegExp(`/projects/${projectId}/manage$`));
     await pg.goto(app + "/my-projects", { waitUntil: "networkidle" });
-    const link = pg.getByRole("link", { name: new RegExp(`View Details for ${title}`) });
+    const link = pg.getByRole("link", { name: new RegExp(`View project for ${title}`) });
     assert.match(await link.getAttribute("href"), new RegExp(`/projects/${projectId}\\?from=my-projects$`));
     await ctx.close();
   });
@@ -347,14 +347,16 @@ try {
     assert.deepEqual(await backOf(owner, `${edit}?from=manage`, /Manage project/), ["← Manage project", `/projects/${projectId}/manage`]);
     assert.deepEqual(await backOf(owner, `${edit}?from=my-projects`, /Back to project/), ["← Back to project", `/projects/${projectId}?from=my-projects`]);
     assert.deepEqual(await backOf(owner, `${edit}?from=https://evil.example`, /Back to project/), ["← Back to project", `/projects/${projectId}`]);
-    assert.deepEqual(await backOf(outsider, `${apply}?from=explore`, /Back to Project/), ["Back to Project", `/projects/${projectId}?from=explore`]);
-    assert.deepEqual(await backOf(outsider, apply, /Back to Project/), ["Back to Project", `/projects/${projectId}`]);
+    assert.deepEqual(await backOf(outsider, `${apply}?from=explore`, /Back to project/), ["Back to project", `/projects/${projectId}?from=explore`]);
+    assert.deepEqual(await backOf(outsider, apply, /Back to project/), ["Back to project", `/projects/${projectId}`]);
   });
 
   await scenario("Edit and Apply are reached with the right origin and saving returns to Manage", async () => {
     const { context: ctx, page: pg } = await open(owner, viewports[2]);
     await pg.getByRole("link", { name: "Edit project" }).click();
     await pg.waitForURL(new RegExp(`/projects/${projectId}/edit\\?from=manage$`));
+    await pg.getByRole("button", { name: /Save changes/ }).waitFor();
+    assert.equal(await pg.getByRole("switch").count(), 0, "Edit has no recruiting switch; it lives on Manage");
     await pg.getByRole("button", { name: /Save changes/ }).click();
     await pg.waitForURL(new RegExp(`/projects/${projectId}/manage$`));
     await pg.goto(app + `/projects/${projectId}?from=explore`, { waitUntil: "networkidle" });
@@ -362,7 +364,7 @@ try {
     const { context: c2, page: p2 } = await open(outsider, viewports[2], `/projects/${projectId}?from=explore`);
     await p2.getByRole("link", { name: /Apply for a position/ }).click();
     await p2.waitForURL(new RegExp(`/projects/${projectId}/apply\\?from=explore$`));
-    await p2.getByRole("link", { name: "Back to Project" }).click();
+    await p2.getByRole("link", { name: "Back to project" }).click();
     await p2.waitForURL(new RegExp(`/projects/${projectId}\\?from=explore$`));
     await c2.close();
   });
@@ -372,7 +374,7 @@ try {
 
   await scenario("filters: Accepted empty state, Rejected row with chevron, All lists everyone", async () => {
     await pill(page, "Accepted").click();
-    await page.getByText("No accepted applicants yet.").waitFor();
+    await page.getByText("No accepted applicants yet").waitFor();
     await pill(page, "Rejected").click();
     await page.getByText("Declined. The applicant can see your reason.").waitFor();
     const row = page.getByRole("button", { name: "View eve Test's profile" });
@@ -507,19 +509,23 @@ try {
     assert.equal(await projectStatus(), "OPEN");
   });
 
-  await scenario("End this project: both buttons ask first (navy / red confirm) and Go back changes nothing", async () => {
+  await scenario("End this project: both buttons ask first (navy / red confirm) and the way back changes nothing", async () => {
     const zone = page.locator('section[aria-labelledby="end-title"]');
     await zone.getByRole("button", { name: "Mark as completed" }).click();
     let dialog = page.getByRole("alertdialog");
     await dialog.getByText("Mark as completed?").waitFor();
     assert.ok((await dialog.innerText()).includes("2 pending applications will be rejected automatically."), "dialog states the pending count");
     assert.equal(await bg(dialog.getByRole("button", { name: "Mark as completed" })), NAVY);
-    await dialog.getByRole("button", { name: "Go back" }).click();
+    const confirm = dialog.getByRole("button", { name: "Mark as completed" });
+    const dismiss = dialog.getByRole("button", { name: "Cancel", exact: true });
+    assert.ok((await dismiss.boundingBox()).y < (await confirm.boundingBox()).y, "Cancel sits above the confirm button");
+    await dismiss.click();
     await dialog.waitFor({ state: "detached" });
     await zone.getByRole("button", { name: "Cancel project" }).click();
     dialog = page.getByRole("alertdialog");
     await dialog.getByText("Cancel this project?").waitFor();
     assert.equal(await bg(dialog.getByRole("button", { name: "Cancel project" })), DANGER, "cancel confirm is solid red");
+    await dialog.getByRole("button", { name: "Keep project" }).waitFor();
     await page.keyboard.press("Escape");
     await delay(300);
     assert.equal(await projectStatus(), "OPEN", "nothing changed without a confirm");
@@ -545,7 +551,7 @@ try {
     assert.equal(await page.getByText("End this project").count(), 0, "no End project card on an ended project");
     assert.equal(await page.getByText(/This project has ended/).count(), 0, "no second ended message above the list");
     await pill(page, "Pending").click();
-    await page.getByText("No one is waiting for your decision.").waitFor();
+    await page.getByText("No one is waiting for your decision").waitFor();
     assert.equal(await page.getByText("Accept or reject them here.").count(), 0, "no 'accept or reject' hint over an empty Pending list");
     await pill(page, "All").click();
     assert.equal(await page.getByRole("button", { name: "Accept", exact: true }).count(), 0, "decisions are locked");

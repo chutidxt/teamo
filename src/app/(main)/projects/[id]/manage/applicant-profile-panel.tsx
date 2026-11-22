@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckIcon, CloseIcon, CopyIcon } from "@/components/ui/icons";
-import { InitialsAvatar } from "@/components/ui/initials-avatar";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { useToast } from "@/components/ui/toast";
 import { applicationDateFormat, applicationStatusLabels } from "@/lib/application-display";
 import { parseContactInfo } from "@/lib/contact-info";
@@ -78,6 +78,7 @@ export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat
     ? new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Bangkok" }).format(applied)
     : applicationDateFormat.format(applied);
   const pending = applicant.status === "PENDING";
+  const detailsHidden = applicant.status === "REJECTED" || applicant.status === "CANCELLED";
   const have = applicant.recommended.filter((name) => applicant.matched.includes(name));
   const other = applicant.skills.filter((skill) => !applicant.recommended.includes(skill.name));
   const levelOf = (name: string) => applicant.skills.find((skill) => skill.name === name)?.level;
@@ -109,7 +110,7 @@ export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat
           onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={(event) => dragEnd(event)} onPointerCancel={(event) => dragEnd(event, true)}>
           <div aria-hidden="true" className="mx-auto -mt-1 mb-3 h-1.5 w-10 rounded-full bg-border sm:hidden" />
           <div className="flex items-start gap-3">
-            <InitialsAvatar name={applicant.name} className="size-12 rounded-full bg-soft-peach text-base font-bold" />
+            <UserAvatar name={applicant.name} imageUrl={applicant.imageUrl} className="size-12 rounded-full bg-soft-peach text-base font-bold" />
             <div className="min-w-0 flex-1">
               <h2 id="profile-title" className="wrap-break-word text-lg font-bold">{applicant.name}</h2>
               {applicant.department && <p className="wrap-break-word text-sm text-gray-text">{applicant.department}</p>}
@@ -134,6 +135,9 @@ export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat
             </div>
           </section>
 
+          {detailsHidden ? (
+            <p className="rounded-xl bg-gray-bg p-4 text-sm leading-6 text-slate">Skills, bio and contact details are hidden once an application is rejected or withdrawn.</p>
+          ) : (<>
           <section>
             <h3 className={`${heading} mb-2`}>Skills</h3>
             {have.length > 0 && (
@@ -156,6 +160,7 @@ export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat
           </section>
 
           <ContactSection contact={applicant.contact} />
+          </>)}
 
           {applicant.feedback && (
             <section>

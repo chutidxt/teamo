@@ -88,6 +88,8 @@ try {
   type = data(await owner.client.from("project_types").select("project_type_id").limit(1).single(), "Read reference project type");
   const today = data(await owner.client.rpc("bangkok_today"), "Read Bangkok date");
   const past = new Date(Date.parse(`${today}T12:00:00Z`) - 86400000).toISOString().slice(0, 10);
+  const future = new Date(Date.parse(`${today}T12:00:00Z`) + 10 * 86400000).toISOString().slice(0, 10);
+  const later = new Date(Date.parse(`${today}T12:00:00Z`) + 11 * 86400000).toISOString().slice(0, 10);
 
   await test("direct authenticated status and capacity writes are denied", async () => {
     const p = await project();
@@ -124,7 +126,70 @@ try {
     assert.equal(created.error?.message, "VALIDATION_ERROR");
     const p = await project();
     assert.match(psql(`update public.projects set max_members = 1 where project_id = '${p.id}'`).error ?? "", /VALIDATION_ERROR/);
-    assert.equal(psql(`update public.projects set max_members = 5 where project_id = '${p.id}'`).error, null);
+    assert.equal(psql(`update public.projects set max_members = 3 where project_id = '${p.id}'`).error, null);
+    assert.match(psql(`update public.projects set max_members = 5 where project_id = '${p.id}'`).error ?? "", /VALIDATION_ERROR/, "Openings must add up to the team size");
+  });
+
+  await test("an event date needs an Apply by date on or before it in both RPCs, even when the app is bypassed", async () => {
+    const withEvent = (overrides = {}) => owner.client.rpc("create_project", { p_title: `Lifecycle event ${run}`,
+      p_project_type_id: type.project_type_id, p_max_members: 3, p_owner_position_id: roles[0].position_id,
+      p_positions: [{ position_id: roles[1].position_id, required_count: 2, skill_ids: [] }], p_event_date: future, ...overrides });
+    assert.equal((await withEvent()).error?.message, "VALIDATION_ERROR");
+    assert.equal((await withEvent({ p_deadline: later })).error?.message, "VALIDATION_ERROR", "Apply by cannot be after the event date");
+    projects.push(data(await withEvent({ p_deadline: future }), "Create an event project with an Apply by date"));
+    const p = await project();
+    assert.equal((await edit(owner, p.id, { p_event_date: future })).error?.message, "VALIDATION_ERROR");
+    assert.equal((await edit(owner, p.id, { p_event_date: future, p_deadline: later })).error?.message, "VALIDATION_ERROR", "Apply by cannot be after the event date");
+    data(await edit(owner, p.id, { p_event_date: future, p_deadline: future }), "Save an event date with its Apply by date");
+    const saved = await readProject(p.id);
+    assert.equal(saved.event_date, future);
+    assert.equal(saved.deadline, future);
+    data(await edit(owner, p.id, { p_event_date: null, p_deadline: null }), "Clear both dates");
+    assert.equal((await readProject(p.id)).deadline, null, "A project without an event may have no Apply by date");
+  });
+
+  await test("openings must add up to the team size in both RPCs, even when the app is bypassed", async () => {
+    const short = await owner.client.rpc("create_project", { p_title: `Lifecycle short ${run}`, p_project_type_id: type.project_type_id,
+      p_max_members: 4, p_owner_position_id: roles[0].position_id, p_positions: [{ position_id: roles[1].position_id, required_count: 2, skill_ids: [] }] });
+    assert.equal(short.error?.message, "VALIDATION_ERROR", "Create with fewer openings than the team must fail");
+    const p = await project();
+    assert.equal((await edit(owner, p.id, { p_max_members: 4 })).error?.message, "VALIDATION_ERROR", "Raising the team without openings must fail");
+    data(await edit(owner, p.id, { p_max_members: 4, p_positions: [{ position_id: roles[0].position_id, required_count: 1, skill_ids: [] },
+      { position_id: roles[1].position_id, required_count: 3, skill_ids: [] }] }), "Raise the team and the openings together");
+    assert.equal((await readProject(p.id)).max_members, 4);
+  });
+
+  await test("owners see private applicant details only while the application is pending or accepted", async () => {
+    const p = await project();
+    const applicant = applicants[1];
+    const application = data(await applicant.client.rpc("submit_application", { p_project_position_id: p.positionId, p_message: "privacy check" }), "Apply");
+    const privateRow = async () => data(await owner.client.from("users").select("bio, contact_info").eq("user_id", applicant.id), "Read applicant").length;
+    assert.equal(await privateRow(), 1, "A pending applicant is visible to the owner");
+    assert.equal(data(await owner.client.from("project_applicant_counts").select("applicant_count").eq("project_id", p.id).single(), "Count").applicant_count, 1, "Only the pending application is counted");
+    data(await applicant.client.rpc("cancel_application", { p_application_id: application.application_id }), "Cancel");
+    assert.equal(await privateRow(), 0, "A cancelled applicant's private details are hidden");
+    assert.equal(data(await owner.client.from("public_profiles").select("first_name").eq("user_id", applicant.id), "Public profile").length, 1, "The public name stays visible");
+    assert.equal(data(await owner.client.from("project_applicant_counts").select("project_id").eq("project_id", p.id), "Count after cancel").length, 0);
+
+    const decided = async (decision) => {
+      const q = await project();
+      const app = data(await applicant.client.rpc("submit_application", { p_project_position_id: q.positionId, p_message: `privacy ${decision}` }), "Apply again");
+      data(await owner.client.rpc("decide_application", { p_application_id: app.application_id, p_decision: decision,
+        p_rejection_feedback: decision === "REJECTED" ? "Synthetic feedback" : null }), `Decide ${decision}`);
+      return privateRow();
+    };
+    assert.equal(await decided("REJECTED"), 0, "A rejected applicant's private details are hidden");
+    assert.equal(await decided("ACCEPTED"), 1, "An accepted member stays visible to the owner");
+  });
+
+  await test("skills change only through set_my_skills", async () => {
+    const user = applicants[0];
+    const skill = data(await user.client.from("skills").select("skill_id").limit(1).single(), "Read a skill");
+    data(await user.client.rpc("set_my_skills", { p_skills: [{ skill_id: skill.skill_id, skill_level: "Beginner" }] }), "Set skills through the RPC");
+    assert.equal((await user.client.from("user_skills").delete().eq("user_id", user.id)).error?.code, "42501", "Direct delete must be denied");
+    assert.equal((await user.client.from("user_skills").insert({ user_id: user.id, skill_id: skill.skill_id, skill_level: "Advanced" })).error?.code, "42501", "Direct insert must be denied");
+    assert.equal(data(await user.client.from("user_skills").select("skill_id").eq("user_id", user.id), "Read skills").length, 1);
+    assert.equal((await user.client.rpc("set_my_skills", { p_skills: [] })).error?.message, "VALIDATION_ERROR", "At least one skill is required");
   });
 
   await test("only the owner may edit or change project status", async () => {
@@ -138,14 +203,14 @@ try {
     await test(`both RPCs reject reopening a passed ${field} and allow repairing it`, async () => {
       const p = await project();
       data(await status(owner, p.id, "CLOSED"), "Close synthetic project");
-      assert.equal(psql(`update public.projects set ${field} = '${past}' where project_id = '${p.id}'`).error, null, "Set synthetic expired date");
+      assert.equal(psql(`alter table public.projects disable trigger require_apply_by_with_event_date; update public.projects set ${field} = '${past}' where project_id = '${p.id}'; alter table public.projects enable trigger require_apply_by_with_event_date`).error, null, "Set synthetic expired date");
       assert.equal((await status(owner, p.id, "OPEN")).error?.message, code);
       const saved = await readProject(p.id);
       assert.equal((await edit(owner, p.id, { p_title: "This edit must roll back", p_project_status: "OPEN" })).error?.message, code);
       const unchanged = await readProject(p.id);
       assert.equal(unchanged.project_status, "CLOSED");
       assert.equal(unchanged.title, saved.title, "Failed reopening must roll back the other edits");
-      data(await edit(owner, p.id, { p_project_status: "OPEN", [parameter]: today }), "Repair date and reopen atomically");
+      data(await edit(owner, p.id, { p_project_status: "OPEN", [parameter]: today, ...(field === "event_date" ? { p_deadline: today } : {}) }), "Repair date and reopen atomically");
       assert.equal((await readProject(p.id)).project_status, "OPEN");
     });
   }

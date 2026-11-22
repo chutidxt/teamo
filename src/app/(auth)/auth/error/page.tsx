@@ -7,7 +7,7 @@ export default function AuthErrorPage() {
         The link may have expired or already been used. Request a new one and
         open the most recent email.
       </p>
-      <ButtonLink href="/verify-email" variant="secondary">
+      <ButtonLink href="/verify-email">
         Resend confirmation email
       </ButtonLink>
       <ButtonLink href="/forgot-password" variant="outline">

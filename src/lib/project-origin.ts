@@ -1,6 +1,6 @@
-export type ProjectOrigin = "explore" | "my-projects" | "applications" | "manage";
+export type ProjectOrigin = "home" | "explore" | "my-projects" | "applications" | "manage";
 
-const origins: ProjectOrigin[] = ["explore", "my-projects", "applications", "manage"];
+const origins: ProjectOrigin[] = ["home", "explore", "my-projects", "applications", "manage"];
 
 export function parseOrigin(value: unknown): ProjectOrigin | null {
   return typeof value === "string" && (origins as string[]).includes(value) ? (value as ProjectOrigin) : null;
@@ -13,6 +13,7 @@ export function projectHref(projectId: string, from: ProjectOrigin) {
 export function backTarget(projectId: string, from: ProjectOrigin | null, isOwner: boolean): { origin: ProjectOrigin; href: string; label: string } {
   const origin = from ?? (isOwner ? "my-projects" : "explore");
   switch (origin) {
+    case "home": return { origin, href: "/", label: "← Home" };
     case "explore": return { origin, href: "/explore", label: "← Explore" };
     case "applications": return { origin, href: "/applications", label: "← My Applications" };
     case "manage": return { origin, href: `/projects/${projectId}/manage`, label: "← Manage project" };
