@@ -32,6 +32,8 @@ const imports = {
   "@/lib/supabase/read-related": reads, "@/lib/format": format, "@/lib/validation": validation,
   "@/lib/project-display": display, "@/lib/recommend": recommend, "@/lib/relative-time": relativeTime,
   "@/lib/auth": { getCurrentUserId: async () => "viewer", requireProfile: async () => ({ user_id: "viewer", first_name: "Test" }) },
+  // Photo filtering has its own test (test:storage); here it passes URLs through.
+  "@/lib/storage/r2": { trustedImageUrl: (url) => url ?? null },
 };
 const require = createRequire(import.meta.url);
 
