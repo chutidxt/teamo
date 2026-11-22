@@ -113,7 +113,7 @@ On narrow screens, project rows keep the avatar beside the title and details, wi
 
 ## Project card
 
-Home and Explore use one `ProjectCard` (`src/components/projects/project-card.tsx`). The top row shows the status with the bold `TypeTag` on the right. Then the cover, title, two lines of description, members and applicants, the "Looking for" pills and a "View project" button. On Home (`origin="home"`) the status is the closing countdown ("Closes in 10 days", orange within 3 days) and `matchedSkills` replaces the recommended skills with "Matches N of your skills". On Explore it is the dot and "Open" or "Closed". Cards use `rounded-xl`.
+Home and Explore use one `ProjectCard` (`src/components/projects/project-card.tsx`). The top row shows the status with the bold `TypeTag` on the right. Then the cover, title, two lines of description, members and applicants, the "Looking for" pills and a "View project" button. On Home (`origin="home"`) the status is the closing label ("Closes in 10 days" up to 14 days, then the date such as "Closes 8 Jan", with the year only when it is not this year; orange within 3 days) and `matchedSkills` replaces the recommended skills with "Matches N of your skills". On Explore it is the dot and "Open" or "Closed". Cards use `rounded-xl`.
 
 ## Explore components
 

@@ -36,9 +36,7 @@ export function ApplicationsList({ applications }: { applications: Application[]
 
   return (
     <section aria-labelledby="applications-heading" className="flex flex-col gap-6">
-      <PageHeader headingId="applications-heading" title="My Applications" description="Keep track of your next team, from first hello to accepted.">
-        <p className="text-sm text-gray-text">{applications.length} {applications.length === 1 ? "application" : "applications"}</p>
-      </PageHeader>
+      <PageHeader headingId="applications-heading" title="My Applications" description="Keep track of your next team, from first hello to accepted." />
       <FilterTabs label="Filter applications" value={filter} onChange={setFilter} wrap={false}
         options={filters.map(({ status, label }) => ({ value: status, label, count: status === "All" ? applications.length : applications.filter((application) => application.status === status).length,
           ref: filter === status ? activeFilter : undefined }))} />
