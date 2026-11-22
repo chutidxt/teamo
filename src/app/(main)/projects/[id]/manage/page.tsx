@@ -14,6 +14,7 @@ import { ManageSummary } from "./manage-summary";
 import { ManageTabs } from "./manage-tabs";
 import { RecruitingSwitch } from "./recruiting-switch";
 import { TeamPanel } from "./team-panel";
+import { trustedImageUrl } from "@/lib/storage/r2";
 
 export default async function ManageProjectPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const userId = await requireUser();
@@ -89,7 +90,7 @@ export default async function ManageProjectPage({ params, searchParams }: { para
       matched: skills.filter((s) => recommendedIds.has(s.id)).map((s) => s.name).sort(),
       recommended: recommended.map((skill) => skill.skill_name).sort(),
       recommendedCount: recommended.length,
-      imageUrl: profile?.profile_image_url ?? null,
+      imageUrl: trustedImageUrl(profile?.profile_image_url),
     };
   });
 
@@ -100,7 +101,7 @@ export default async function ManageProjectPage({ params, searchParams }: { para
       name: fullName(profile) || "Team member",
       positionName: member.position_name ?? "Not specified",
       department: profile?.department_name ?? null,
-      imageUrl: profile?.profile_image_url ?? null,
+      imageUrl: trustedImageUrl(profile?.profile_image_url),
       isOwner: Boolean(member.is_owner),
     };
   });

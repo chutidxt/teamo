@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { UsersIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/state";
 import { createClient } from "@/lib/supabase/server";
+import { trustedImageUrl } from "@/lib/storage/r2";
 import { UserAvatar } from "@/components/ui/user-avatar";
 
 export async function ProjectMembers({ projectId, maxMembers }: { projectId: string; maxMembers: number | null }) {
@@ -33,7 +34,7 @@ export async function ProjectMembers({ projectId, maxMembers }: { projectId: str
               const name = [profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || "Team member";
               return (
                 <li key={member.application_id} className="flex min-w-0 items-start gap-3 py-4">
-                  <UserAvatar name={name} imageUrl={profile?.profile_image_url} className="size-10 rounded-full bg-gray-bg text-xs font-semibold" />
+                  <UserAvatar name={name} imageUrl={trustedImageUrl(profile?.profile_image_url)} className="size-10 rounded-full bg-gray-bg text-xs font-semibold" />
                   <div className="min-w-0 flex-1">
                     <h3 className="wrap-break-word text-sm font-semibold">{name}</h3>
                     <p className="mt-1 wrap-break-word text-xs leading-5 text-gray-text">Position: {member.position_name ?? "Not specified"}</p>
