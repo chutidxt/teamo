@@ -2,16 +2,15 @@ import { callbackPath } from "@/lib/auth-email";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-// ลิงก์ในอีเมล (ยืนยันอีเมล / ตั้งรหัสผ่านใหม่) พากลับมาที่นี่
-// ส่งต่อไปหน้าใน ?next= เช่น /auth/callback?next=/reset-password (ค่าเริ่มต้น /onboarding)
+// Microsoft OAuth และลิงก์ PKCE ในอีเมลกลับมาที่นี่
+// หน้าหลักจะส่งผู้ใช้ไปทำ onboarding หากยังตั้งค่าไม่ครบ
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   if (searchParams.has("error")) {
     return NextResponse.redirect(`${origin}/login?microsoft=failed`);
   }
   const code = searchParams.get("code");
-  const nextParam = searchParams.get("next") ?? "";
-  const next = callbackPath(nextParam);
+  const next = callbackPath(searchParams.get("next"));
 
   if (code) {
     const supabase = await createClient();
