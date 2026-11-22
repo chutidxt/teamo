@@ -61,7 +61,7 @@ export function LoginForm() {
           aria-describedby={describedById("password")}
         />
       </Field>
-      <AuthLink href="/forgot-password" className="-mt-2 self-end py-1 text-sm font-medium text-navy">
+      <AuthLink href="/forgot-password" className="-mt-3 self-end py-1 text-xs font-medium text-navy">
         Forgot password?
       </AuthLink>
       <Button type="submit" disabled={pending}>
