@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CheckIcon, CloseIcon, CopyIcon } from "@/components/ui/icons";
-import { InitialsAvatar } from "@/components/ui/initials-avatar";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { useToast } from "@/components/ui/toast";
 import { applicationDateFormat, applicationStatusLabels } from "@/lib/application-display";
 import { parseContactInfo } from "@/lib/contact-info";
@@ -110,7 +110,7 @@ export function ApplicantProfilePanel({ applicant, projectId, canDecide, hasSeat
           onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={(event) => dragEnd(event)} onPointerCancel={(event) => dragEnd(event, true)}>
           <div aria-hidden="true" className="mx-auto -mt-1 mb-3 h-1.5 w-10 rounded-full bg-border sm:hidden" />
           <div className="flex items-start gap-3">
-            <InitialsAvatar name={applicant.name} className="size-12 rounded-full bg-soft-peach text-base font-bold" />
+            <UserAvatar name={applicant.name} imageUrl={applicant.imageUrl} className="size-12 rounded-full bg-soft-peach text-base font-bold" />
             <div className="min-w-0 flex-1">
               <h2 id="profile-title" className="wrap-break-word text-lg font-bold">{applicant.name}</h2>
               {applicant.department && <p className="wrap-break-word text-sm text-gray-text">{applicant.department}</p>}

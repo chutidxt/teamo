@@ -89,6 +89,7 @@ export default async function ManageProjectPage({ params, searchParams }: { para
       matched: skills.filter((s) => recommendedIds.has(s.id)).map((s) => s.name).sort(),
       recommended: recommended.map((skill) => skill.skill_name).sort(),
       recommendedCount: recommended.length,
+      imageUrl: profile?.profile_image_url ?? null,
     };
   });
 

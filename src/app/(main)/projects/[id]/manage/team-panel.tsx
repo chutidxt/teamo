@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { UsersIcon } from "@/components/ui/icons";
 import { EmptyState } from "@/components/ui/state";
-import { InitialsAvatar } from "@/components/ui/initials-avatar";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { ApplicantProfilePanel } from "./applicant-profile-panel";
 import type { Applicant } from "./applicant-row";
 import { TeamSummary, type OpenSeat } from "./team-summary";
@@ -30,10 +30,7 @@ export function TeamPanel({ projectId, members, maxMembers, needs, applicants }:
             const profile = member.isOwner ? undefined : byId.get(member.id);
             const content = (
               <>
-                {member.imageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- user-supplied profile URL
-                  <img src={member.imageUrl} alt="" className="size-10 flex-none rounded-full object-cover" />
-                ) : <InitialsAvatar name={member.name} className="size-10 rounded-full bg-soft-peach text-sm font-bold" />}
+                <UserAvatar name={member.name} imageUrl={member.imageUrl} className="size-10 rounded-full bg-soft-peach text-sm font-bold" />
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2 font-semibold"><span className="wrap-break-word">{member.name}</span>{member.isOwner && <Badge tone="brand">Owner</Badge>}</span>
                   <span className="block wrap-break-word text-sm text-gray-text">{member.positionName}{member.department ? ` · ${member.department}` : ""}</span>
