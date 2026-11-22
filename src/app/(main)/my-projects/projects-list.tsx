@@ -30,10 +30,7 @@ export function ProjectsList({ projects }: { projects: Project[] }) {
   return (
     <section aria-labelledby="my-projects-heading" className="flex flex-col gap-6">
       <PageHeader headingId="my-projects-heading" title="My Projects" description="Your work, your teams, all in one place.">
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:items-end">
-          <ButtonLink href="/projects/new?from=my-projects"><PlusIcon className="size-5" />Create project</ButtonLink>
-          <p className="text-sm text-gray-text">{projects.length} {projects.length === 1 ? "project" : "projects"}</p>
-        </div>
+        <ButtonLink href="/projects/new?from=my-projects" className="w-full sm:w-auto"><PlusIcon className="size-5" />Create project</ButtonLink>
       </PageHeader>
       <FilterTabs label="Filter projects" value={filter} onChange={setFilter}
         options={filters.map(({ value, label }) => ({ value, label, count: value === "all" ? projects.length : projects.filter((project) => project.owned === (value === "owned")).length,
