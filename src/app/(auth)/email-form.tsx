@@ -47,7 +47,6 @@ export function EmailForm({ kind }: { kind: "signup" | "recovery" }) {
           id="email"
           name="email"
           type="email"
-          placeholder="name@kmutt.ac.th"
           autoComplete="email"
           maxLength={EMAIL_MAX}
           value={email}

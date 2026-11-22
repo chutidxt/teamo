@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,6 +8,8 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { EMAIL_MAX, validEmail } from "@/lib/auth-email";
 import { PASSWORD_MAX, PASSWORD_MIN } from "@/lib/password";
 import { useBannerError, useFieldErrors } from "@/lib/use-field-errors";
+import { AuthLink } from "../auth-link";
+import { MicrosoftLoginForm } from "../login/microsoft-login-form";
 import { signUp, type SignUpState } from "./actions";
 
 export function SignUpForm() {
@@ -47,70 +48,69 @@ export function SignUpForm() {
   }
 
   return (
-    <form action={action} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-      <FormError message={banner.message} />
-      <Field
-        label="Email"
-        htmlFor="email"
-        mark="required"
-        hint="Use your @kmutt.ac.th or @mail.kmutt.ac.th email."
-        error={errors.error("email")}
-      >
-        <Input
-          id="email"
-          name="email"
-          type="email"
-          maxLength={EMAIL_MAX}
-          placeholder="name@kmutt.ac.th"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => { setEmail(e.target.value); banner.dismiss(); }}
-          onBlur={() => errors.touch("email")}
-          aria-invalid={errors.error("email") ? true : undefined}
-          aria-describedby={describedById("email")}
-        />
-      </Field>
-      <Field
-        label="Password"
-        htmlFor="password"
-        mark="required"
-        hint={`${PASSWORD_MIN}–${PASSWORD_MAX} characters`}
-        error={errors.error("password")}
-      >
-        <PasswordInput
-          id="password"
-          name="password"
-          autoComplete="new-password"
-          maxLength={PASSWORD_MAX}
-          value={password}
-          onValueChange={(value) => { setPassword(value); banner.dismiss(); }}
-          onBlur={() => errors.touch("password")}
-          aria-invalid={errors.error("password") ? true : undefined}
-          aria-describedby={describedById("password")}
-        />
-      </Field>
-      <Field label="Confirm password" htmlFor="confirm" mark="required" error={errors.error("confirm")}>
-        <PasswordInput
-          id="confirm"
-          name="confirm"
-          autoComplete="new-password"
-          maxLength={PASSWORD_MAX}
-          value={confirm}
-          onValueChange={(value) => { setConfirm(value); banner.dismiss(); }}
-          onBlur={() => errors.touch("confirm")}
-          aria-invalid={errors.error("confirm") ? true : undefined}
-          aria-describedby={describedById("confirm")}
-        />
-      </Field>
-      <Button type="submit" disabled={pending}>
-        {pending ? "Signing up…" : "Sign up"}
-      </Button>
+    <>
+      <form action={action} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <FormError message={banner.message} />
+        <Field
+          label="Email"
+          htmlFor="email"
+          mark="required"
+          hint="Use your @kmutt.ac.th or @mail.kmutt.ac.th email."
+          error={errors.error("email")}
+        >
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            maxLength={EMAIL_MAX}
+            autoComplete="email"
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); banner.dismiss(); }}
+            onBlur={() => errors.touch("email")}
+            aria-invalid={errors.error("email") ? true : undefined}
+            aria-describedby={describedById("email")}
+          />
+        </Field>
+        <Field
+          label="Password"
+          htmlFor="password"
+          mark="required"
+          hint={`${PASSWORD_MIN}–${PASSWORD_MAX} characters`}
+          error={errors.error("password")}
+        >
+          <PasswordInput
+            id="password"
+            name="password"
+            autoComplete="new-password"
+            maxLength={PASSWORD_MAX}
+            value={password}
+            onValueChange={(value) => { setPassword(value); banner.dismiss(); }}
+            onBlur={() => errors.touch("password")}
+            aria-invalid={errors.error("password") ? true : undefined}
+            aria-describedby={describedById("password")}
+          />
+        </Field>
+        <Field label="Confirm password" htmlFor="confirm" mark="required" error={errors.error("confirm")}>
+          <PasswordInput
+            id="confirm"
+            name="confirm"
+            autoComplete="new-password"
+            maxLength={PASSWORD_MAX}
+            value={confirm}
+            onValueChange={(value) => { setConfirm(value); banner.dismiss(); }}
+            onBlur={() => errors.touch("confirm")}
+            aria-invalid={errors.error("confirm") ? true : undefined}
+            aria-describedby={describedById("confirm")}
+          />
+        </Field>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Signing up…" : "Sign up"}
+        </Button>
+      </form>
+      <MicrosoftLoginForm />
       <p className="text-center text-sm text-gray-text">
-        Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-navy underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
-          Log in
-        </Link>
+        Already have an account? <AuthLink href="/login" className="font-semibold text-navy">Log in</AuthLink>
       </p>
-    </form>
+    </>
   );
 }

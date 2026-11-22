@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { startTransition, useActionState, useState, type FormEvent } from "react";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { describedById, Field, FormError, Input } from "@/components/ui/field";
 import { PasswordInput } from "@/components/ui/password-input";
 import { EMAIL_MAX, validEmail } from "@/lib/auth-email";
 import { useBannerError, useFieldErrors } from "@/lib/use-field-errors";
+import { AuthLink } from "../auth-link";
 import { logIn, type FormState } from "./actions";
 
 export function LoginForm() {
@@ -43,7 +43,6 @@ export function LoginForm() {
           name="email"
           type="email"
           maxLength={EMAIL_MAX}
-          placeholder="name@kmutt.ac.th"
           autoComplete="email"
           value={email}
           onChange={(e) => { setEmail(e.target.value); banner.dismiss(); }}
@@ -62,24 +61,12 @@ export function LoginForm() {
           aria-describedby={describedById("password")}
         />
       </Field>
-      <ButtonLink variant="ghost" href="/forgot-password" className="-mr-4 self-end">
+      <AuthLink href="/forgot-password" className="-mt-2 self-end py-1 text-sm font-medium text-navy">
         Forgot password?
-      </ButtonLink>
+      </AuthLink>
       <Button type="submit" disabled={pending}>
         {pending ? "Logging in…" : "Log in"}
       </Button>
-      <p className="text-center text-sm text-gray-text">
-        Don&apos;t have an account?{" "}
-        <Link href="/signup" className="font-semibold text-navy underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
-          Sign up
-        </Link>
-      </p>
-      <p className="text-center text-sm text-gray-text">
-        Haven&apos;t confirmed your email?{" "}
-        <Link href="/verify-email" className="underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded-sm">
-          Resend confirmation email
-        </Link>
-      </p>
     </form>
   );
 }

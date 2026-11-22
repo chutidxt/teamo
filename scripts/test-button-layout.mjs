@@ -269,6 +269,27 @@ try {
     });
   }
   for (const vp of [...widths, { name: "phone 600px", width: 600, height: 900 }]) {
+    await scenario(`Auth pages: email form, then "or", then Microsoft, then the footer links [${vp.name}]`, async () => {
+      for (const [path, submitName, footerLink] of [["/login", "Log in", "Sign up"], ["/signup", "Sign up", "Log in"]]) {
+        const { context, page } = await open(null, vp, path);
+        try {
+          const submit = await box(page.getByRole("button", { name: submitName, exact: true }));
+          const divider = await box(page.getByRole("separator", { name: "or" }));
+          const microsoftButton = page.getByRole("button", { name: "Continue with Microsoft" });
+          const microsoft = await box(microsoftButton);
+          const footer = await box(page.getByRole("link", { name: footerLink, exact: true }));
+          assert.ok(submit.y < divider.y && divider.y < microsoft.y && microsoft.y < footer.y, `${path}: expected submit < or < Microsoft < footer link, got y ${[submit.y, divider.y, microsoft.y, footer.y].map(Math.round)}`);
+          assert.ok(microsoft.width >= submit.width - 2, `${path}: Microsoft should be as wide as the submit button`);
+          assert.ok(microsoft.height >= 44, `${path}: Microsoft button is ${Math.round(microsoft.height)}px tall`);
+          const style = await microsoftButton.evaluate((el) => ({ border: getComputedStyle(el).borderTopWidth, background: getComputedStyle(el).backgroundColor }));
+          assert.equal(style.border, "1px", `${path}: Microsoft should be an outline Button`);
+          assert.equal(style.background, "rgb(255, 255, 255)", `${path}: Microsoft should have a white background`);
+          await noOverflow(page);
+        } finally { await context.close(); }
+      }
+    });
+  }
+  for (const vp of [...widths, { name: "phone 600px", width: 600, height: 900 }]) {
     const tablet = vp.width >= 640;
     await scenario(`Home and My Projects: Create project is full width below sm and fits its text from sm [${vp.name}]`, async () => {
       for (const path of ["/", "/my-projects"]) {
