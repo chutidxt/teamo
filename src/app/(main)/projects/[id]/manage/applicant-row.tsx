@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { InitialsAvatar } from "@/components/ui/initials-avatar";
+import { UserAvatar } from "@/components/ui/user-avatar";
 import { applicationDateFormat, applicationStatusLabels } from "@/lib/application-display";
 import { ConfirmDecision, DecisionButtons, type Decision } from "./decision-form";
 
@@ -10,7 +10,7 @@ export type Applicant = {
   id: string; positionId: string; status: string; appliedAt: string; acceptedAt: string | null;
   name: string; department: string | null; message: string | null; bio: string | null;
   contact: string | null; feedback: string | null; skills: { name: string; level: string }[];
-  matched: string[]; recommended: string[]; recommendedCount: number;
+  matched: string[]; recommended: string[]; recommendedCount: number; imageUrl: string | null;
 };
 
 export const statusTone = (status: string) => status === "ACCEPTED" ? "success" : status === "REJECTED" || status === "CANCELLED" ? "danger" : "neutral";
@@ -30,7 +30,7 @@ export function ApplicantRow({ applicant, projectId, canDecide, hasSeat, onOpen,
         onClick={(event) => onOpen(applicant.id, event.currentTarget)}
         className="group grid min-h-14 w-full cursor-pointer grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary sm:px-5"
       >
-        <InitialsAvatar name={applicant.name} className="size-10 rounded-full bg-soft-peach text-sm font-bold" />
+        <UserAvatar name={applicant.name} imageUrl={applicant.imageUrl} className="size-10 rounded-full bg-soft-peach text-sm font-bold" />
         <span className="min-w-0">
           <span className="block wrap-break-word font-semibold group-hover:underline">{applicant.name}</span>
           <span className="block wrap-break-word text-sm text-gray-text">
