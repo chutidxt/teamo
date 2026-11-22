@@ -5,6 +5,7 @@ import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client
 import {
   buildKey,
   DEFAULT_ENV,
+  isBucketImageUrl,
   isValidEnv,
   normalizeBase,
   parseOwnImage,
@@ -78,6 +79,16 @@ export async function deleteImage(url: string): Promise<"deleted" | "skipped"> {
 
   await getClient(config).send(new DeleteObjectCommand({ Bucket: config.bucketName, Key: key }));
   return "deleted";
+}
+
+/**
+ * The URL to render for a stored photo, or null when it is not in our bucket.
+ * Pages show other people's photos with a plain <img>, so a URL set through the API to
+ * another server would tell that server the viewer's IP address.
+ */
+export function trustedImageUrl(url: string | null | undefined): string | null {
+  const publicUrl = process.env.R2_PUBLIC_URL?.trim();
+  return url && publicUrl && isBucketImageUrl(url, publicUrl) ? url : null;
 }
 
 export function isOwnImageUrl(url: string): boolean {

@@ -3,6 +3,7 @@ import {
   extensionFor,
   hasValidImageSignature,
   IMAGE_MAX_SIZE_BYTES,
+  isBucketImageUrl,
   isImageContentType,
   isValidEnv,
   normalizeBase,
@@ -104,3 +105,13 @@ for (const url of rejected) assert.equal(parseOwnImage(url, BASE, ENV), null, ur
 assert.equal(parseOwnImage(`${BASE}/images/${ENV}/${id}.webp`, BASE, ""), null);
 assert.equal(parseOwnImage(`${BASE}/images/.*/${id}.webp`, BASE, ".*"), null);
 console.log("PASS: only images this environment uploaded (images/<R2_ENV>/<uuid>.<ext>) are accepted or deletable");
+
+// --- Rendering: any environment's photo in our bucket is shown; anything else is dropped so an
+// API-set URL on another server cannot learn a viewer's IP address.
+assert.ok(isBucketImageUrl(`${BASE}/images/${ENV}/${id}.webp`, BASE));
+assert.ok(isBucketImageUrl(`${BASE}/images/other-env/${id}.jpg`, `${BASE}/`));
+for (const url of rejected.filter((u) => !u.includes("/images/other-env/"))) assert.equal(isBucketImageUrl(url, BASE), false, url);
+assert.equal(isBucketImageUrl("https://tracker.example.com/pixel.png", BASE), false);
+assert.equal(isBucketImageUrl(`${BASE}/images/${ENV}/${id}.webp`, ""), false); // storage not configured
+assert.equal(isBucketImageUrl(`http://pub.example/images/${ENV}/${id}.webp`, "http://pub.example"), false); // https only
+console.log("PASS: pages render only photos stored in our bucket");

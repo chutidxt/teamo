@@ -11,6 +11,7 @@ import { recommendProjects, type RecommendCandidate } from "@/lib/recommend";
 import { timeAgo } from "@/lib/relative-time";
 import { readAll, readRelated } from "@/lib/supabase/read-related";
 import { createClient } from "@/lib/supabase/server";
+import { trustedImageUrl } from "@/lib/storage/r2";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -247,7 +248,7 @@ async function loadRecentApplications(supabase: Supabase, userId: string) {
       id: a.application_id,
       projectId: project.project_id,
       title: project.title,
-      imageUrl: project.image_url,
+      imageUrl: trustedImageUrl(project.image_url),
       position: a.project_positions.positions?.position_name ?? "",
       status: a.application_status,
       when,
@@ -340,7 +341,7 @@ async function loadRecommendations(supabase: Supabase, userId: string, skillName
     id: project.id,
     title: project.row.title,
     description: project.row.description,
-    imageUrl: project.row.image_url,
+    imageUrl: trustedImageUrl(project.row.image_url),
     typeName: project.typeName,
     status: "OPEN",
     isPastDeadline: false,

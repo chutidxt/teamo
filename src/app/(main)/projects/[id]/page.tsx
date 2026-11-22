@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { applicationDateFormat } from "@/lib/application-display";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { trustedImageUrl } from "@/lib/storage/r2";
 import { ProjectStatusBadge } from "@/components/projects/status-badge";
 import { eventNoun, getProjectRecruitment, hasEventDetails, isOpenPosition } from "@/lib/project-display";
 import { backTarget, parseOrigin } from "@/lib/project-origin";
@@ -75,7 +76,7 @@ export default async function ProjectDetailPage({ params, searchParams }: { para
     <section className="flex flex-col gap-8">
       <div><ButtonLink variant="ghost" className="-ml-4" href={back.href}>{back.label}</ButtonLink></div>
       <ProjectCover
-        imageUrl={project.image_url}
+        imageUrl={trustedImageUrl(project.image_url)}
         title={project.title}
         projectId={id}
         className="max-h-64 sm:aspect-3/1"

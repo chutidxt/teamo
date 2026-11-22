@@ -8,6 +8,7 @@ import { getCurrentUserId } from "@/lib/auth";
 import { isUuid } from "@/lib/validation";
 import { readAll, readRelated } from "@/lib/supabase/read-related";
 import { createClient } from "@/lib/supabase/server";
+import { trustedImageUrl } from "@/lib/storage/r2";
 
 const PAGE_SIZE = 12;
 
@@ -131,7 +132,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
       id: p.project_id,
       title: p.title,
       description: p.description,
-      imageUrl: p.image_url,
+      imageUrl: trustedImageUrl(p.image_url),
       typeName: p.type_name ?? "",
       status: p.project_status ?? "OPEN",
       isPastDeadline: Boolean(p.is_past_deadline),
