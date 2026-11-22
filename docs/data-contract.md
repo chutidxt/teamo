@@ -12,7 +12,7 @@
 - วันที่/เวลาเก็บเป็น UTC (`timestamptz`) แสดงผลเป็นเวลาไทย ส่วน `deadline` และ `event_date` เป็น `date`
 - ค่าที่ไม่มีใช้ `null`, รายการว่างใช้ `[]`
 - ทุกตารางมี `created_at`; ตาราง `users`, `user_skills`, `projects`, `project_positions`, `applications` มี `updated_at` ระบบตั้งค่าเองทั้งคู่ ไม่รับจากฟอร์ม
-- ลิงก์รูป (`profile_image_url`, `image_url`) และ `event_url` ต้องขึ้นต้นด้วย `http://` หรือ `https://` รูปที่อัปโหลดผ่านเว็บเก็บบน Cloudflare R2 และบันทึกเป็น URL (รูปแบบ `images/<R2_ENV>/<uuid>.<jpg|png|webp>` ใต้ `R2_PUBLIC_URL`) ดู D-013
+- ลิงก์รูป (`profile_image_url`, `image_url`) และ `event_url` ต้องขึ้นต้นด้วย `http://` หรือ `https://` รูปที่อัปโหลดผ่านเว็บเก็บบน Cloudflare R2 และบันทึกเป็น URL (รูปแบบ `images/<R2_ENV>/<uuid>.<jpg|png|webp>` ใต้ `R2_PUBLIC_URL`) ดู D-013 หน้าที่แสดงรูปของคนอื่น (Home, Explore, My Projects, หน้าโปรเจกต์และหน้า Manage) แสดงเฉพาะ URL ในรูปแบบนี้ใต้ `R2_PUBLIC_URL` (ทุก `R2_ENV`) ผ่าน `trustedImageUrl` ลิงก์อื่นที่ตั้งผ่าน API จะแสดงเป็นตัวอักษรย่อหรือไม่มีรูปปก เพื่อไม่ให้ server ภายนอกรู้ IP ของคนที่เปิดดู
 - ต้อง login ก่อนเข้าถึงข้อมูลทุกอย่าง (D-010)
 
 ## 10 ตาราง
