@@ -133,7 +133,6 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
       { stdio: "pipe" },
     );
     await p.goto(originalLink);
-    await p.getByRole("button", { name: "Continue", exact: true }).click();
     await p.waitForURL("**/auth/error");
     console.log("PASS expired confirmation rejected");
     await p.goto("http://localhost:3000/verify-email");
@@ -144,7 +143,6 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
     const link = await mail("Confirm");
     assert.notEqual(link, originalLink);
     await p.goto(originalLink);
-    await p.getByRole("button", { name: "Continue", exact: true }).click();
     await p.waitForURL("**/auth/error");
     console.log("PASS superseded confirmation link rejected");
     await p.goto("http://localhost:3000/login");
@@ -155,19 +153,23 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
     assert.equal(await p.locator("#email").inputValue(), email);
     assert.equal(await p.locator("#password").inputValue(), password);
     console.log("PASS unconfirmed login denied");
+    // A link scanner opens the page without running JavaScript, so the
+    // automatic POST never fires and the one-time token stays unused.
+    const scanner = await browser.newContext({ javaScriptEnabled: false });
+    const s = await scanner.newPage();
+    await s.goto(link);
+    await s.getByRole("heading", { name: "Confirm your email" }).waitFor();
+    await s.reload();
+    await s.getByRole("heading", { name: "Confirm your email" }).waitFor();
+    await scanner.close();
     const other = await browser.newContext();
     const q = await other.newPage();
     await q.goto(link);
-    await q.getByRole("heading", { name: "Confirm your email" }).waitFor();
-    await q.reload();
-    await q.getByRole("heading", { name: "Confirm your email" }).waitFor();
-    await q.getByRole("button", { name: "Continue", exact: true }).click();
     await q.waitForURL("**/onboarding");
     console.log(
-      "PASS confirmation in different browser, scanner GET/reload does not consume token",
+      "PASS scanner GET/reload does not consume token; confirmation in a different browser needs no click",
     );
     await p.goto(link);
-    await p.getByRole("button", { name: "Continue", exact: true }).click();
     await p.waitForURL("**/auth/error");
     console.log("PASS consumed token rejected");
     await other.close();
@@ -190,12 +192,11 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
     await check("If this email has an account");
     const recovery = await mail("Reset");
     await p.goto(recovery);
-    await p.getByRole("button", { name: "Continue", exact: true }).click();
     await p.waitForURL("**/reset-password");
     await p.locator("#password").fill(updated);
     await p.locator("#confirm").fill("mismatch-password");
     await submit();
-    await check("Your passwords do not match");
+    await check("Passwords do not match");
     await p.locator("#password").fill(updated);
     await p.locator("#confirm").fill(updated);
     await submit();
@@ -204,7 +205,7 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
     await p.locator("#email").fill(email);
     await p.locator("#password").fill(password);
     await submit();
-    await check("email or password is incorrect");
+    await check("Incorrect email or password");
     await p.locator("#email").fill(email);
     await p.locator("#password").fill(updated);
     await submit();
@@ -239,7 +240,6 @@ const { chromium } = require(path.join(root, "node_modules/playwright"));
     console.log("PASS profile, skills, real logout and protected account");
     await ctx.clearCookies();
     await p.goto(recovery);
-    await p.getByRole("button", { name: "Continue", exact: true }).click();
     await p.waitForURL("**/auth/error");
     console.log("PASS recovery replay denied");
     for (const width of [375, 768, 1280]) {
