@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { CheckIcon, ChevronRightIcon, ClockIcon, CloseIcon } from "@/components/ui/icons";
 import { coverColor } from "@/components/projects/cover-fallback";
+import { applicationStatusLabels } from "@/lib/application-display";
 import { cn } from "@/lib/cn";
 
 export type RecentApplication = {
@@ -16,10 +17,11 @@ export type RecentApplication = {
   feedback: string | null;
 };
 
-const statusBadge: Record<string, { label: string; tone: "neutral" | "success" | "danger"; icon: ReactNode }> = {
-  PENDING: { label: "Pending review", tone: "neutral", icon: <ClockIcon className="size-3.5" /> },
-  ACCEPTED: { label: "Accepted", tone: "success", icon: <CheckIcon className="size-3.5" /> },
-  REJECTED: { label: "Not selected", tone: "danger", icon: <CloseIcon className="size-3.5" /> },
+// Labels come from the shared map so Home matches My applications and the manage board.
+const statusBadge: Record<string, { tone: "neutral" | "success" | "danger"; icon: ReactNode }> = {
+  PENDING: { tone: "neutral", icon: <ClockIcon className="size-3.5" /> },
+  ACCEPTED: { tone: "success", icon: <CheckIcon className="size-3.5" /> },
+  REJECTED: { tone: "danger", icon: <CloseIcon className="size-3.5" /> },
 };
 
 function initials(title: string) {
@@ -30,7 +32,8 @@ export function RecentApplications({ applications }: { applications: RecentAppli
   return (
     <ul className="overflow-hidden rounded-2xl border border-border bg-pure-white">
       {applications.map((app) => {
-        const badge = statusBadge[app.status] ?? { label: app.status, tone: "neutral" as const, icon: null };
+        const badge = statusBadge[app.status] ?? { tone: "neutral" as const, icon: null };
+        const label = applicationStatusLabels[app.status] ?? app.status;
         return (
           <li key={app.id} className="border-b border-border last:border-b-0">
             <Link
@@ -61,7 +64,7 @@ export function RecentApplications({ applications }: { applications: RecentAppli
               <span className="ml-auto flex items-center gap-2">
                 <Badge tone={badge.tone} className="text-[0.8125rem]">
                   {badge.icon}
-                  {badge.label}
+                  {label}
                 </Badge>
                 <ChevronRightIcon className="size-5 text-gray-text" />
               </span>

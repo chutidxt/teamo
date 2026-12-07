@@ -18,7 +18,7 @@ export default async function ContinuePage() {
           : "Confirm your email"}
       </h1>
       <p className="text-gray-text">
-        Continue to securely access your Teamo account.
+        Confirming your Teamo account. If nothing happens, press Continue.
       </p>
       <ConfirmForm />
     </div>

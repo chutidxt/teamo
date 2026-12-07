@@ -55,6 +55,6 @@ supabase/
 
 ## Authentication email
 
-Supabase Auth owns accounts, confirmation tokens and sessions. Email delivery uses local Mailpit or configured Resend Custom SMTP. Confirmation and recovery templates link to /auth/confirm; an explicit POST verifies the one-time token before creating a session. Legacy PKCE links remain supported by /auth/callback. See [setup and testing](auth-email.md). No email-delivery dependency is added to Next.js.
+Supabase Auth owns accounts, confirmation tokens and sessions. Email delivery uses local Mailpit or configured Resend Custom SMTP. Confirmation and recovery templates link to /auth/confirm; a POST, sent automatically by the page with a Continue fallback, verifies the one-time token before creating a session; a scanner GET does not. Legacy PKCE links remain supported by /auth/callback. See [setup and testing](auth-email.md). No email-delivery dependency is added to Next.js.
 
 Microsoft sign-in uses the same Supabase Auth sessions and `/auth/callback` PKCE exchange. A Server Action starts the Azure provider with the `email` scope. Entra restricts the app to the KMUTT tenant; the existing database signup hook continues to restrict email domains. See [Microsoft setup and verification](auth-microsoft.md).

@@ -119,7 +119,7 @@ try {
   assert.equal(pendingCount.applicant_count, 1, "The new pending application is counted, the owner is not");
   const pendingHome = (await page(applicant, "/")).html;
   const recentHome = homeSection(pendingHome, "apps-heading");
-  assert.ok(recentHome.includes(title) && recentHome.includes("Pending review"));
+  assert.ok(recentHome.includes(title) && recentHome.includes(">Pending<"));
   assert.ok(!homeSection(pendingHome, "picked-heading").includes(title), "Applied project is excluded from recommendations");
   const ownerHome = (await page(owner, "/")).html;
   assert.ok(ownerHome.includes("1 applicant is waiting for your decision"));
@@ -149,7 +149,7 @@ try {
   const acceptedHome = homeSection((await page(applicant, "/")).html, "apps-heading");
   assert.ok(acceptedHome.includes(title) && acceptedHome.includes("Accepted"));
   const rejectedHome = homeSection((await page(other, "/")).html, "apps-heading");
-  assert.ok(rejectedHome.includes("Synthetic feedback") && rejectedHome.includes("Not selected"));
+  assert.ok(rejectedHome.includes("Synthetic feedback") && rejectedHome.includes("Rejected") && !rejectedHome.includes("Not selected"));
   console.log("PASS: Home accepted/rejected application states and feedback");
   const mine = await page(applicant, "/my-projects");
   assert.ok(mine.html.includes(title) && mine.html.includes("2/2 members") && !mine.html.includes("Manage applications"));
