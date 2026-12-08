@@ -17,9 +17,6 @@ export default async function ContinuePage() {
           ? "Reset your password"
           : "Confirm your email"}
       </h1>
-      <p className="text-gray-text">
-        Confirming your Teamo account. If nothing happens, press Continue.
-      </p>
       <ConfirmForm />
     </div>
   );
