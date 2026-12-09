@@ -34,12 +34,13 @@ Run commands from this checkout. Keep other checkouts from changing the shared t
 ## Flows to verify
 
 - Sign up with a permitted university domain. Expect a neutral check-email message. Try logging in before confirmation: access must be denied.
-- Open the confirmation email. The page must wait for Continue before consuming the token; merely opening it must not log in. Continue leads to profile onboarding, then skills, then the app.
+- Open the confirmation link with JavaScript disabled to simulate an email scanner. The page should offer Continue. Reload without pressing it to verify that a GET leaves the token usable.
+- Open the same link in a browser with JavaScript enabled. The page should confirm automatically and lead to profile onboarding, then skills, then the app. With JavaScript disabled, pressing Continue submits the confirmation manually.
 - Open the link in a different browser: token-hash templates do not depend on the original browser's PKCE verifier.
 - Reuse a consumed link or open a malformed/expired link: show the link-unavailable page with actions to resend or reset.
 - Request a new confirmation at /verify-email. Check the newest email after the server's cooldown. Existing, missing, or confirmed accounts must not be identified by the success message.
 - Complete profile and skills; log out from My Account. Open a protected URL: return to login. Log in with the confirmed account and correct password. Wrong credentials must fail.
-- Request a reset at /forgot-password. Open the newest recovery email, Continue, then submit matching new passwords. Signup and reset share the 8–64 character policy in `src/lib/password.ts`. Short, overlong, mismatched and unchanged passwords must fail safely. On success return to login with a confirmation message.
+- Request a reset at /forgot-password. Open the newest recovery link. It should proceed automatically to the reset form with JavaScript enabled. Submit matching new passwords. Signup and reset share the 8–64 character policy in `src/lib/password.ts`. Short, overlong, mismatched and unchanged passwords must fail safely. On success return to login with a confirmation message.
 - Old password must fail, new password must work. Logged-out direct visits to /reset-password must ask for a new link; direct calls to the action must also require a verified session. An already authenticated user may change their own password here.
 - Submit a valid-looking address without an account for reset/resend: show the same neutral success wording. Rapid requests must show a safe rate-limit message when the provider rejects them.
 - Verify the database hook rejects non-KMUTT signup domains. Do not create a second frontend list.
