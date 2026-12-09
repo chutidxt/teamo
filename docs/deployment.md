@@ -86,7 +86,7 @@ Record which cases were exercised on production and which require an external pr
 
 1. From another device, open `https://teamo.chutidxt.com/signup` and sign up using an owned KMUTT email and a new demo password. Cloud signup is separate from the parked local account.
 2. Login before confirmation must fail. Find the newest Gmail-sent message in Outlook Inbox/Junk; its link must point to the hosted domain, not localhost.
-3. Open the confirmation link in a second browser. GET/reload must wait for Continue; Continue leads to onboarding. Complete profile and skills.
+3. Open and reload the confirmation link with JavaScript disabled without pressing Continue. Then open the same link in a second browser with JavaScript enabled. It should confirm automatically and lead to onboarding. Complete profile and skills.
 4. Log out, log back in, and confirm pages can read cloud data under the existing RLS. Check password recovery and token replay denial.
 5. As the project owner, inspect Supabase Dashboard → Authentication → Users for the account and Table Editor → `public.users` for the completed profile. Never share database credentials or a service-role key with the professor.
 6. Open the link with the local computer shut down to confirm hosting does not depend on localhost.
